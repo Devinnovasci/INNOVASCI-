@@ -56,13 +56,13 @@ jobs:
         run: supabase test db
       - name: Publish e2e fixture
         run: |
-          eval "$(supabase status -o env)"
+          eval "$(supabase status -o env | grep -E '^[A-Z0-9_]+=')"
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/fixtures/e2e_publish.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/fixtures/research_e2e.sql
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/fixtures/media_e2e.sql
       - name: Export environment
         run: |
-          eval "$(supabase status -o env)"
+          eval "$(supabase status -o env | grep -E '^[A-Z0-9_]+=')"
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
