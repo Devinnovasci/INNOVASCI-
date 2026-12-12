@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { ContentCategory } from "@innovasci/db";
+import type { BranchGroup } from "@/lib/branches";
 import type { MenuCategory, PipelineMenuItem } from "@/lib/data";
 import { NAV_ITEMS } from "@/lib/site";
+import { BranchTrackedLink } from "./branch-tracked-link";
 import { Logo } from "./logo";
 
 function MegaMenu({ categories, compact = false }: { categories: MenuCategory[]; compact?: boolean }) {
@@ -142,6 +144,74 @@ function mediaCategoryHref(category: ContentCategory): string {
   }
 }
 
+function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; compact?: boolean }) {
+  return (
+    <div
+      className={
+        compact
+          ? "mt-2 space-y-4 border-l border-line pl-4"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,60rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+      }
+    >
+      {groups.length === 0 ? (
+        <p className="text-sm text-ink-muted">Branches will be published here.</p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-6">
+          {groups.map((group) => (
+            <div key={group.id}>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                <Link
+                  href="/branches"
+                  className="rounded-sm hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                >
+                  {group.name}
+                </Link>
+              </p>
+              <ul className="mt-3 space-y-2">
+                {group.branches.map((branch) => (
+                  <li key={branch.id}>
+                    {branch.destinationType === "EXTERNAL" && branch.externalUrl ? (
+                      <BranchTrackedLink
+                        id={branch.id}
+                        href={branch.externalUrl}
+                        external
+                        newTab={branch.launchBehavior === "new_tab"}
+                        className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                      >
+                        {branch.name} <span aria-hidden="true">↗</span>
+                        {branch.launchBehavior === "new_tab" ? (
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        ) : null}
+                      </BranchTrackedLink>
+                    ) : branch.internalRoute ? (
+                      <BranchTrackedLink
+                        id={branch.id}
+                        href={branch.internalRoute}
+                        external={false}
+                        className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                      >
+                        {branch.name} <span aria-hidden="true">→</span>
+                      </BranchTrackedLink>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="mt-5 border-t border-line pt-4">
+        <Link
+          href="/branches"
+          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+        >
+          VIEW ALL BRANCHES →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function MediaMegaMenu({ categories, compact = false }: { categories: ContentCategory[]; compact?: boolean }) {
   return (
     <div
@@ -183,10 +253,12 @@ function MediaMegaMenu({ categories, compact = false }: { categories: ContentCat
 function DesktopNav({
   categories,
   pipelineMenu,
+  branchMenu,
   mediaMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
+  branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
 }) {
   return (
@@ -215,6 +287,19 @@ function DesktopNav({
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
                   <PipelinesMegaMenu items={pipelineMenu} />
+                </details>
+              </li>
+            );
+          }
+          if (item.megaMenu === "branches") {
+            return (
+              <li key={item.href} className="relative">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                  </summary>
+                  <BranchesMegaMenu groups={branchMenu} />
                 </details>
               </li>
             );
@@ -251,10 +336,12 @@ function DesktopNav({
 function MobileNav({
   categories,
   pipelineMenu,
+  branchMenu,
   mediaMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
+  branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
 }) {
   return (
@@ -285,6 +372,18 @@ function MobileNav({
                       {item.label}
                     </summary>
                     <PipelinesMegaMenu items={pipelineMenu} compact />
+                  </details>
+                </li>
+              );
+            }
+            if (item.megaMenu === "branches") {
+              return (
+                <li key={item.href}>
+                  <details>
+                    <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                      {item.label}
+                    </summary>
+                    <BranchesMegaMenu groups={branchMenu} compact />
                   </details>
                 </li>
               );
@@ -321,10 +420,12 @@ function MobileNav({
 export function SiteHeader({
   categories,
   pipelineMenu,
+  branchMenu,
   mediaMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
+  branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
 }) {
   return (
@@ -332,8 +433,8 @@ export function SiteHeader({
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="ml-auto flex items-center gap-2">
-          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} mediaMenu={mediaMenu} />
-          <MobileNav categories={categories} pipelineMenu={pipelineMenu} mediaMenu={mediaMenu} />
+          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} />
+          <MobileNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} />
         </div>
       </div>
     </header>

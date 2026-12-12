@@ -102,7 +102,26 @@ Database rules are covered by `supabase/tests/0700_media_insights_test.sql` and
 the browser flow by `apps/web/e2e/media-insights.spec.ts`. Details are in
 `docs/media-insights.md`.
 
+## Branches
+
+PAGE_05 is implemented. `/branches` renders published branch categories and
+entities from `v_public_branches`, grouped in `display_order`; the mega menu
+uses the same view. Launch links derive from `destination_type` and
+`launch_behavior`, with external cards using `↗`, `rel="noopener noreferrer"`,
+and an announced new-tab label. `seo_meta` feeds the page metadata and the
+`CollectionPage` / `ItemList` JSON-LD. Admin CRUD lives at `/branches` in BPMS;
+category, routing, URL, ordering and publish columns are Super-Admin-gated by
+`branch_columns_guard`. External publication requires an HTTPS URL plus a
+successful link check or an explicit audited confirmation. Unregistered internal
+routes require a Super Admin override recorded in `audit_log`. ISCF and
+LabSynape are rejected as branches by `branch_guard`. Revalidate with tags
+`branches` and `nav` through `supabase/functions/revalidate-branches`; URL checks
+use `supabase/functions/check-external-url`. Test fixture:
+`supabase/fixtures/branches_e2e.sql`; database rules:
+`supabase/tests/0800_branches_test.sql`; browser flow:
+`apps/web/e2e/branches.spec.ts`.
+
 ## Next phase
 
-Implement the remaining public pages: Branches, About, Benchmarks,
-Collaborations, Careers, Investors and PAGE_12.
+Implement the remaining public pages: About, Benchmarks, Collaborations,
+Careers, Investors and PAGE_12.
