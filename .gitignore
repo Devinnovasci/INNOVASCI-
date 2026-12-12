@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+.lighthouseci/
+supabase/.branches/
+supabase/.temp/
+.DS_Store

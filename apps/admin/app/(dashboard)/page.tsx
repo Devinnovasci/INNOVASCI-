@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/auth";
+import { StatusBadge } from "../ui";
+
+export const metadata = { title: "Overview" };
+
+export default async function OverviewPage() {
+  const { supabase, profile } = await requireAdmin();
+  const [platforms, categories, approvals, audit] = await Promise.all([
+    supabase.from("platforms").select("id, name, slug, status, updated_at").order("display_order"),
+    supabase.from("platform_categories").select("id, name, status").order("display_order"),
+    supabase.from("publish_approvals").select("id, status").eq("status", "pending"),
+    profile.role === "content_admin"
+      ? Promise.resolve({ data: [] as { id: number; table_name: string; action: string; at: string }[] })
+      : supabase.from("audit_log").select("id, table_name, action, at").order("at", { ascending: false }).limit(8),
+  ]);
+
+  const rows = platforms.data ?? [];
+  const count = (status: string) => rows.filter((row) => row.status === status).length;
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold text-ink">Platforms overview</h1>
+        <p className="mt-1 text-sm text-ink-muted">
+          Public visibility is driven by record status. Drafts never leave the admin domain.
+        </p>
+      </div>
+
+      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          { label: "Platforms", value: rows.length },
+          { label: "Published", value: count("published") },
+          { label: "In review", value: count("in_review") },
+          { label: "Pending approvals", value: approvals.data?.length ?? 0 },
+        ].map((stat) => (
+          <div key={stat.label} className="rounded-lg border border-line bg-white p-5">
+            <dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{stat.label}</dt>
+            <dd className="mt-2 text-3xl font-semibold text-ink">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-lg border border-line bg-white">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 className="font-semibold text-ink">Recently updated platforms</h2>
+            <Link className="text-sm font-semibold text-brand-deep" href="/platforms">
+              Open registry
+            </Link>
+          </div>
+          <ul className="divide-y divide-line">
+            {rows.slice(0, 6).map((platform) => (
+              <li key={platform.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <Link className="text-sm font-medium text-ink hover:text-brand-deep" href={`/platforms/${platform.id}`}>
+                  {platform.name}
+                </Link>
+                <StatusBadge status={platform.status} />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-lg border border-line bg-white">
+          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+            <h2 className="font-semibold text-ink">Categories</h2>
+            <Link className="text-sm font-semibold text-brand-deep" href="/categories">
+              Manage
+            </Link>
+          </div>
+          <ul className="divide-y divide-line">
+            {(categories.data ?? []).map((category) => (
+              <li key={category.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                <span className="text-sm text-ink">{category.name}</span>
+                <StatusBadge status={category.status} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="rounded-lg border border-line bg-white">
+        <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <h2 className="font-semibold text-ink">Recent audit events</h2>
+          <Link className="text-sm font-semibold text-brand-deep" href="/audit">
+            Open audit
+          </Link>
+        </div>
+        {profile.role === "content_admin" ? (
+          <p className="px-5 py-4 text-sm text-ink-muted">Audit history is restricted to reviewer roles.</p>
+        ) : (audit.data ?? []).length === 0 ? (
+          <p className="px-5 py-4 text-sm text-ink-muted">No audit events yet.</p>
+        ) : (
+          <ul className="divide-y divide-line">
+            {(audit.data ?? []).map((entry) => (
+              <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                <span className="font-medium text-ink">
+                  {entry.action} · {entry.table_name}
+                </span>
+                <time className="text-xs text-ink-muted">{new Date(entry.at).toLocaleString()}</time>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

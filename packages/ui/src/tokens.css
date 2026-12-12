@@ -1,0 +1,42 @@
+/* InnovaSci design tokens — foundation §2. Light surfaces are the default. */
+:root {
+  --brand-purple: #780afa;
+  --brand-blue: #067ff2;
+  --brand-deep-blue: #035df7;
+  --brand-cyan: #03c9ca;
+  --brand-electric-blue: #3a31f8;
+  --brand-white: #ffffff;
+  --brand-navy: #102a72;
+
+  --surface: var(--brand-white);
+  --surface-muted: #f4f6fc;
+  --surface-inverse: var(--brand-navy);
+  --text: var(--brand-navy);
+  --text-muted: #4a5a86;
+  --text-inverse: var(--brand-white);
+  --border: #d8e0f2;
+  --border-strong: #b6c4e4;
+
+  --focus-ring: var(--brand-electric-blue);
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --space-page: clamp(1rem, 4vw, 2.5rem);
+  --measure: 68ch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

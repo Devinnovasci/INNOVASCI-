@@ -1,0 +1,29 @@
+{
+  "name": "innovasci",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @innovasci/web",
+    "dev:admin": "npm run dev -w @innovasci/admin",
+    "build": "npm run build -w @innovasci/web",
+    "lint": "npm run lint -w @innovasci/web",
+    "typecheck": "npm run typecheck -w @innovasci/web",
+    "test": "npm run test -w @innovasci/web",
+    "test:db": "bash scripts/db/run_local.sh",
+    "test:e2e": "npm run test:e2e -w @innovasci/web",
+    "lighthouse": "lhci autorun --config=apps/web/lighthouserc.json",
+    "build:admin": "npm run build -w @innovasci/admin"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
