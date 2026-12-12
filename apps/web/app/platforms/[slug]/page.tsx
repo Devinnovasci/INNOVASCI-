@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { MediaGrid } from "@/components/media-cards";
 import { ViewTracker } from "@/components/view-tracker";
 import { getPlatformDetail, getPlatformSlugs } from "@/lib/data";
+import { emptyMediaFilters, getMediaSearch } from "@/lib/media";
 import { buildPlatformJsonLd } from "@/lib/seo";
 import { PLATFORM_TYPE_LABELS, RELATIONSHIP_LABELS } from "@/lib/site";
 
@@ -67,6 +69,7 @@ export default async function PlatformDetailPage({ params }: { params: Promise<P
   if (!detail) notFound();
 
   const { platform, category, capabilities, components, technologies, relationships, branches, pipeline } = detail;
+  const relatedMedia = await getMediaSearch({ ...emptyMediaFilters(), platform: platform.id ?? "" });
   return (
     <>
       <JsonLd data={buildPlatformJsonLd(platform, category?.name ?? null)} />
@@ -221,6 +224,27 @@ export default async function PlatformDetailPage({ params }: { params: Promise<P
                 );
               })}
             </ul>
+          </section>
+        ) : null}
+
+        {relatedMedia.length > 0 ? (
+          <section aria-labelledby="platform-media-heading" className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h2 id="platform-media-heading" className="text-xl font-semibold text-ink">
+                Media &amp; Insights
+              </h2>
+              <Link
+                href={`/media-insights?platform=${encodeURIComponent(platform.id ?? "")}`}
+                className="text-sm font-semibold text-brand-deep underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+              >
+                View all media →
+              </Link>
+            </div>
+            <MediaGrid
+              items={relatedMedia.slice(0, 4)}
+              emptyTitle="No related media"
+              emptyMessage="Media linked to this platform will appear here after publication."
+            />
           </section>
         ) : null}
 

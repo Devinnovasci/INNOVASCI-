@@ -1,6 +1,6 @@
 # Media & Insights
 
-PAGE_07 implements the public Media & Insights hub, its CPMS editing surface, and
+PAGE_07 implements the public Media & Insights hub, its Media & Insights Management System (MMS) editing surface, and
 the database rules that keep media content separate from canonical records.
 
 ## Public routes
@@ -41,7 +41,7 @@ only.
 
 Publishing is approval-gated. The database trigger checks the matrix and
 requires distinct approvers; Content Admin cannot publish, System Admin cannot
-edit content, and Super Admin publishes only after approvals. The CPMS server
+edit content, and Super Admin publishes only after approvals. The MMS server
 actions repeat the approval check so a Super Admin cannot skip the workflow.
 
 ## Newsletter
@@ -68,10 +68,12 @@ browser.
 
 `/api/track-view` stores only `(content_item_id, day, views)` using the salted
 rate-limit bucket; no IP, user id, or personal data is stored. The
-`revalidate-media` Edge Function forwards webhook payloads with tags `media`,
-`nav`, and `research` and the public media paths.
+`revalidate-media` Edge Function derives tags `media`, `media:<type>`, and
+`media:platform:<slug>` (plus pipeline tags) from the webhook row, revalidates
+the affected detail and canonical platform/pipeline pages, and falls back to the
+public media paths.
 
-## CPMS
+## MMS
 
 `/media-insights` in `apps/admin` manages content drafts, status transitions,
 approval requests and decisions, approval scopes, categories, authors, event and
@@ -92,9 +94,13 @@ supabase test db
 npm run test:e2e --workspace @innovasci/web -- e2e/media-insights.spec.ts
 ```
 
-Database rules are covered by `supabase/tests/0700_media_insights_test.sql`.
-Browser coverage is `apps/web/e2e/media-insights.spec.ts`: locked sections,
-no-JavaScript search and filters, canonical detail data, JSON-LD, draft
+Database rules are covered by `supabase/tests/0700_media_insights_test.sql`,
+including every approval matrix gate, dual-scope pipeline updates, scope
+separation, author self-approval, Content Admin publishing, and publication
+metadata verification. Browser coverage is
+`apps/web/e2e/media-insights.spec.ts`: locked sections, no-JavaScript search and
+filters, canonical detail data, separate blog and insight routes, event
+JSON-LD, RMS publication edits after revalidation, platform media lists, draft
 invisibility, double opt-in, unsubscribe, and accessibility.
 
 `supabase/fixtures/media_e2e.sql` is test data only. Never load fixtures in

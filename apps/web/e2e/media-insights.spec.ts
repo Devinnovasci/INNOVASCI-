@@ -15,7 +15,10 @@ const MEDIA_PATHS = [
 ];
 
 async function refresh(request: Parameters<typeof revalidate>[0]) {
-  await revalidate(request, { tags: ["media", "nav", "research"], paths: MEDIA_PATHS });
+  await revalidate(request, {
+    tags: ["media", "nav", "research", "media:platform:lifesynthara"],
+    paths: [...MEDIA_PATHS, "/platforms/lifesynthara"],
+  });
 }
 
 test("media landing renders the locked sections and published data", async ({ page }) => {
@@ -94,6 +97,56 @@ test("detail pages expose canonical data, external coverage and publication over
   await expect(page.getByText("A media-facing summary of the peer-reviewed generative therapeutic design study.")).toBeVisible();
   await expect(page.getByText("Bibliographic fields are not copied into Media & Insights.")).toBeVisible();
   expect(await page.locator('script[type="application/ld+json"]').first().textContent()).toContain("ScholarlyArticle");
+});
+
+
+test("blog and insights stay separate content routes", async ({ page }) => {
+  await page.goto("/media-insights/insights");
+  await expect(page.getByText("How closed-loop experimentation changes scientific workflows", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Why scientific communication needs a content model", { exact: true })).toHaveCount(0);
+
+  await page.goto("/media-insights/blog");
+  await expect(page.getByText("Why scientific communication needs a content model", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("How closed-loop experimentation changes scientific workflows", { exact: true })).toHaveCount(0);
+});
+
+test("event JSON-LD exposes event status, location and start date", async ({ page }) => {
+  await page.goto("/media-insights/events/computational-discovery-conference-talk");
+  const jsonLd = await page.locator('script[type="application/ld+json"]').first().textContent();
+  expect(jsonLd).toContain('"@type":"Event"');
+  expect(jsonLd).toContain('"eventStatus"');
+  expect(jsonLd).toContain('"startDate"');
+  expect(jsonLd).toContain('"location"');
+});
+
+test("platform pages show their filtered media list", async ({ page, request }) => {
+  await refresh(request);
+  await page.goto("/platforms/lifesynthara");
+  const section = page.locator('section[aria-labelledby="platform-media-heading"]');
+  await expect(section.getByRole("heading", { name: "Media & Insights" })).toBeVisible();
+  await expect(section.getByText("LifeSynthara platform update", { exact: true }).first()).toBeVisible();
+  await expect(section.getByRole("link", { name: "View all media →" })).toHaveAttribute("href", /\/media-insights\?platform=/);
+});
+
+test("RMS publication edits appear in media after revalidation", async ({ page, request }) => {
+  const supabase = serviceClient();
+  const suffix = uniqueSuffix();
+  const slug = "generative-therapeutic-design";
+  const original = await supabase.from("publications").select("id,title").eq("slug", slug).single();
+  expect(original.error).toBeNull();
+  const title = original.data?.title as string;
+  const updatedTitle = `${title} ${suffix}`;
+
+  try {
+    const update = await supabase.from("publications").update({ title: updatedTitle }).eq("id", original.data?.id);
+    expect(update.error).toBeNull();
+    await refresh(request);
+    await page.goto(`/media-insights/publications/${slug}`);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(updatedTitle);
+  } finally {
+    await supabase.from("publications").update({ title }).eq("id", original.data?.id);
+    await refresh(request);
+  }
 });
 
 test("draft media content never becomes public", async ({ page, request }) => {

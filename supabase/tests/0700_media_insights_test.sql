@@ -73,10 +73,23 @@ select has_trigger('public', 'publication_media_presentation', 'publication_medi
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'media-super@example.test'),
   ('22222222-2222-2222-2222-222222222222', 'media-content@example.test'),
-  ('33333333-3333-3333-3333-333333333333', 'media-system@example.test');
+  ('33333333-3333-3333-3333-333333333333', 'media-system@example.test'),
+  ('44444444-4444-4444-4444-444444444444', 'media-scientific@example.test'),
+  ('55555555-5555-5555-5555-555555555555', 'media-executive@example.test'),
+  ('66666666-6666-6666-6666-666666666666', 'media-metadata@example.test');
 update public.profiles set role = 'super_admin' where id = '11111111-1111-1111-1111-111111111111';
-update public.profiles set role = 'content_admin' where id = '22222222-2222-2222-2222-222222222222';
+update public.profiles set role = 'content_admin' where id in (
+  '22222222-2222-2222-2222-222222222222',
+  '44444444-4444-4444-4444-444444444444',
+  '55555555-5555-5555-5555-555555555555',
+  '66666666-6666-6666-6666-666666666666'
+);
 update public.profiles set role = 'system_admin' where id = '33333333-3333-3333-3333-333333333333';
+insert into public.approval_scopes (user_id, scope, granted_by) values
+  ('44444444-4444-4444-4444-444444444444', 'scientific', '11111111-1111-1111-1111-111111111111'),
+  ('55555555-5555-5555-5555-555555555555', 'executive_communications', '11111111-1111-1111-1111-111111111111'),
+  ('55555555-5555-5555-5555-555555555555', 'editorial', '11111111-1111-1111-1111-111111111111'),
+  ('66666666-6666-6666-6666-666666666666', 'metadata_verification', '11111111-1111-1111-1111-111111111111');
 
 insert into public.content_categories (slug, name, content_type, status)
 values ('test-media-news', 'Test Media News', 'news', 'published');
@@ -94,6 +107,13 @@ select lives_ok(
   $$insert into public.content_items (content_type, title, slug, status)
     values ('news', 'Content Admin draft', 'content-admin-draft', 'draft')$$,
   'Content Admin can create a draft'
+);
+select throws_ok(
+  $$update public.content_items set status='published', published_at=now()
+    where slug='content-admin-draft'$$,
+  '42501',
+  null,
+  'Content Admin cannot publish a draft'
 );
 
 set local role authenticated;
@@ -185,6 +205,173 @@ select is(
   'Media summary only',
   'publication view reads the media-facing summary from the overlay'
 );
+
+
+-- ---------------------------------------------------------------------------
+-- Approval matrix: every content type is gated independently.
+-- ---------------------------------------------------------------------------
+insert into public.content_items (content_type, title, slug, status, created_by)
+values
+  ('news', 'Matrix news', 'matrix-news', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('press_release', 'Matrix press release', 'matrix-press-release', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('insight', 'Matrix insight', 'matrix-insight', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('blog', 'Matrix blog', 'matrix-blog', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('media_coverage', 'Matrix coverage', 'matrix-coverage', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('event', 'Matrix event', 'matrix-event', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('platform_update', 'Matrix platform update', 'matrix-platform-update', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('pipeline_update', 'Matrix pipeline update', 'matrix-pipeline-update', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('press_resource', 'Matrix press resource', 'matrix-press-resource', 'draft', '11111111-1111-1111-1111-111111111111'),
+  ('media_asset', 'Matrix brand asset', 'matrix-brand-asset', 'draft', '11111111-1111-1111-1111-111111111111');
+insert into public.platforms (slug, name, status)
+values ('media-draft-platform', 'Media Draft Platform', 'draft');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-news'$$, '42501', null, 'news needs editorial approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-press-release'$$, '42501', null, 'press release needs executive approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-insight'$$, '42501', null, 'insight needs scientific approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-blog'$$, '42501', null, 'blog needs editorial approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-coverage'$$, '42501', null, 'coverage needs external-source approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-event'$$, '42501', null, 'event needs event approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-platform-update'$$, '42501', null, 'platform update needs editorial approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-pipeline-update'$$, '42501', null, 'pipeline update needs scientific and executive approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-press-resource'$$, '42501', null, 'press resource needs editorial approval');
+select throws_ok($$update public.content_items set status='published', published_at=now() where slug='matrix-brand-asset'$$, '42501', null, 'brand asset needs brand approval');
+select throws_ok($$update public.content_items set content_type='insight' where slug='content-admin-draft'$$, '23514', null, 'content type is immutable after creation');
+
+-- Pipeline updates require both independent scopes.
+insert into public.publish_approvals
+  (content_type, content_id, required_scope, status, requested_by)
+select 'content_item', id, 'scientific', 'pending', '11111111-1111-1111-1111-111111111111'
+from public.content_items where slug = 'matrix-pipeline-update';
+insert into public.publish_approvals
+  (content_type, content_id, required_scope, status, requested_by)
+select 'content_item', id, 'executive_communications', 'pending', '11111111-1111-1111-1111-111111111111'
+from public.content_items where slug = 'matrix-pipeline-update';
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+select throws_ok(
+  $$update public.publish_approvals set status='approved', approved_by='44444444-4444-4444-4444-444444444444'
+    where required_scope='executive_communications'
+      and content_id=(select id from public.content_items where slug='matrix-pipeline-update')$$,
+  'P0001',
+  null,
+  'a scientific-scope user cannot approve an executive sign-off'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', true);
+select lives_ok(
+  $$update public.publish_approvals set status='approved', approved_by='55555555-5555-5555-5555-555555555555'
+    where required_scope='executive_communications'
+      and content_id=(select id from public.content_items where slug='matrix-pipeline-update')$$,
+  'executive-scope user approves the executive sign-off'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"44444444-4444-4444-4444-444444444444","role":"authenticated"}', true);
+select lives_ok(
+  $$update public.publish_approvals set status='approved', approved_by='44444444-4444-4444-4444-444444444444'
+    where required_scope='scientific'
+      and content_id=(select id from public.content_items where slug='matrix-pipeline-update')$$,
+  'scientific-scope user approves the scientific sign-off'
+);
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select lives_ok(
+  $$update public.content_items set status='published', published_at=now() where slug='matrix-pipeline-update'$$,
+  'pipeline update publishes only after both scopes approve'
+);
+
+-- An author cannot approve their own content.
+insert into public.publish_approvals
+  (content_type, content_id, required_scope, status, requested_by)
+select 'content_item', id, 'editorial', 'pending', '11111111-1111-1111-1111-111111111111'
+from public.content_items where slug = 'matrix-news';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok(
+  $$update public.publish_approvals set status='approved', approved_by='11111111-1111-1111-1111-111111111111'
+    where required_scope='editorial'
+      and content_id=(select id from public.content_items where slug='matrix-news')$$,
+  'P0001',
+  null,
+  'an author cannot self-approve'
+);
+
+-- Every relation resolves to a canonical published row.
+insert into public.publish_approvals
+  (content_type, content_id, required_scope, status, requested_by, approved_by, approved_at)
+select 'content_item', id, 'editorial', 'approved',
+       '11111111-1111-1111-1111-111111111111', '55555555-5555-5555-5555-555555555555', now()
+from public.content_items where slug = 'matrix-news';
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok(
+  $$insert into public.content_relations (content_item_id, target_type, target_id)
+    select id, 'platform', '00000000-0000-0000-0000-000000000000'
+    from public.content_items where slug='matrix-news'$$,
+  '23503',
+  null,
+  'a relation target must exist in its canonical table'
+);
+select lives_ok(
+  $$insert into public.content_relations (content_item_id, target_type, target_id)
+    select c.id, 'platform', p.id
+    from public.content_items c, public.platforms p
+    where c.slug='matrix-news' and p.slug='media-draft-platform'$$,
+  'a relation can point at a canonical draft row'
+);
+select throws_ok(
+  $$update public.content_items set status='published', published_at=now() where slug='matrix-news'$$,
+  'P0001',
+  null,
+  'publishing rejects relations to non-published canonical rows'
+);
+
+-- ---------------------------------------------------------------------------
+-- Publication presentation needs metadata verification.
+-- ---------------------------------------------------------------------------
+reset role;
+select set_config('request.jwt.claims', '', true);
+update public.publication_media_presentation
+set media_facing_summary = 'Unverified summary',
+    status = 'draft',
+    created_by = '11111111-1111-1111-1111-111111111111'
+where publication_id = (select id from public.publications where slug = 'media-presentation-test');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select throws_ok(
+  $$update public.publication_media_presentation set status='published'
+    where publication_id=(select id from public.publications where slug='media-presentation-test')$$,
+  '42501',
+  null,
+  'publication presentation needs metadata verification before publishing'
+);
+
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into public.publish_approvals
+  (content_type, content_id, required_scope, status, requested_by, approved_by, approved_at)
+select 'publication_media_presentation', id, 'metadata_verification', 'approved',
+       '11111111-1111-1111-1111-111111111111', '66666666-6666-6666-6666-666666666666', now()
+from public.publication_media_presentation
+where publication_id = (select id from public.publications where slug = 'media-presentation-test');
+
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
+select lives_ok(
+  $$update public.publication_media_presentation set status='published'
+    where publication_id=(select id from public.publications where slug='media-presentation-test')$$,
+  'verified publication presentation publishes'
+);
+
+reset role;
+select set_config('request.jwt.claims', '', true);
 
 select * from finish();
 rollback;

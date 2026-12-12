@@ -434,7 +434,7 @@ export async function savePublicationPresentation(form: FormData) {
     publication_id: publicationId,
     featured: checked(form, "featured"),
     media_facing_summary: nullable(form, "media_facing_summary"),
-    status: (text(form, "status") || "draft") as TableInsert<"publication_media_presentation">["status"],
+    status: (text(form, "status") === "in_review" ? "in_review" : "draft") as TableInsert<"publication_media_presentation">["status"],
     updated_by: user.id,
   };
   const { error } = existing

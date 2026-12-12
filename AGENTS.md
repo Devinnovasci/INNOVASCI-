@@ -91,10 +91,13 @@ Revalidate with tags `research` and `nav` through
 
 PAGE_07 is implemented. `/media-insights` and `/media-insights/[section]`
 render published media content, publications (RMS records plus a presentation
-overlay), external coverage, events, and press/design resources. The CPMS editor
-is `/media-insights`; publishing requires the approval matrix. Newsletter
-double opt-in, signed press bundles, aggregate view tracking, and
+overlay), external coverage, events, and press/design resources. Platform detail
+pages render their filtered media list. The Media & Insights Management System
+(MMS) editor is `/media-insights`; publishing requires the approval matrix.
+Newsletter double opt-in, signed press bundles, aggregate view tracking, and
 `revalidate-media` live under `apps/web/app/api` and `supabase/functions`.
+`revalidate-media` derives `media:<type>` and `media:platform:<slug>` tags and
+revalidates affected detail and canonical platform/pipeline pages.
 Database rules are covered by `supabase/tests/0700_media_insights_test.sql` and
 the browser flow by `apps/web/e2e/media-insights.spec.ts`. Details are in
 `docs/media-insights.md`.

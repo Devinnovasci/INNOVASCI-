@@ -1061,6 +1061,10 @@ create policy approval_matrix_super_write on public.approval_matrix
   for all to authenticated using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists publish_approvals_read on public.publish_approvals;
+create policy publish_approvals_read on public.publish_approvals
+  for select to authenticated using (requested_by = auth.uid() or public.is_admin());
+
 create policy newsletter_super_read on public.newsletter_subscribers
   for select to authenticated using (public.is_super_admin());
 create policy content_views_admin_read on public.content_views

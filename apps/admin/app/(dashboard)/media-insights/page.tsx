@@ -36,7 +36,7 @@ const CONTENT_TYPES = [
   "media_asset",
 ] as const;
 
-const RELATION_TYPES = ["platform", "branch", "pipeline", "program", "publication", "page"] as const;
+const RELATION_TYPES = ["platform", "branch", "department", "research_program", "research_project", "pipeline", "technology"] as const;
 
 export default async function MediaAdminPage({
   searchParams,
@@ -63,15 +63,18 @@ export default async function MediaAdminPage({
     platformsResult,
     pipelinesResult,
     branchesResult,
+    departmentsResult,
     programsResult,
+    projectsResult,
+    technologiesResult,
     researchersResult,
     relationsResult,
   ] = await Promise.all([
     supabase.from("content_items").select("*").order("updated_at", { ascending: false }).limit(100),
     supabase.from("content_categories").select("*").order("display_order"),
     supabase.from("authors").select("*").order("full_name"),
-    supabase.from("approval_matrix").select("*").order("display_order"),
-    supabase.from("publish_approvals").select("*").order("requested_at", { ascending: false }).limit(100),
+    supabase.from("approval_matrix").select("*").order("content_type"),
+    supabase.from("publish_approvals").select("*").order("created_at", { ascending: false }).limit(100),
     supabase.from("approval_scopes").select("*").order("scope"),
     supabase.from("profiles").select("id,full_name,role").order("full_name"),
     supabase.from("media_assets").select("id,file_name,bucket,path,status,is_public").order("file_name").limit(200),
@@ -81,9 +84,12 @@ export default async function MediaAdminPage({
     supabase.from("platforms").select("id,name,slug").order("name"),
     supabase.from("pipelines").select("id,name,slug").order("name"),
     supabase.from("branches").select("id,name,slug").order("name"),
+    supabase.from("departments").select("id,name,slug").order("name"),
     supabase.from("research_programs").select("id,name,slug").order("name"),
+    supabase.from("research_projects").select("id,name,slug").order("name"),
+    supabase.from("research_technologies").select("id,name,slug").order("name"),
     supabase.from("researchers").select("id,name,slug").order("name"),
-    supabase.from("content_relations").select("*").order("created_at"),
+    supabase.from("content_relations").select("*").order("target_type"),
   ]);
 
   const content = contentResult.data ?? [];
@@ -99,9 +105,11 @@ export default async function MediaAdminPage({
   const relationTargets = [
     ...(platformsResult.data ?? []).map((row) => ({ ...row, type: "platform" })),
     ...(branchesResult.data ?? []).map((row) => ({ ...row, type: "branch" })),
+    ...(departmentsResult.data ?? []).map((row) => ({ ...row, type: "department" })),
+    ...(programsResult.data ?? []).map((row) => ({ ...row, type: "research_program" })),
+    ...(projectsResult.data ?? []).map((row) => ({ ...row, type: "research_project" })),
     ...(pipelinesResult.data ?? []).map((row) => ({ ...row, type: "pipeline" })),
-    ...(programsResult.data ?? []).map((row) => ({ ...row, type: "program" })),
-    ...publications.map((row) => ({ ...row, name: row.title, type: "publication" })),
+    ...(technologiesResult.data ?? []).map((row) => ({ ...row, type: "technology" })),
   ];
   const targetName = new Map(relationTargets.map((target) => [`${target.type}-${target.id}`, target.name]));
 
@@ -184,7 +192,6 @@ export default async function MediaAdminPage({
                           <option value="draft">draft</option>
                           <option value="in_review">in_review</option>
                           <option value="approved">approved</option>
-                          <option value="published">published</option>
                           <option value="archived">archived</option>
                         </select>
                       </label>
@@ -399,7 +406,7 @@ export default async function MediaAdminPage({
             </label>
             <label className={labelClass}>Media-facing summary<textarea name="media_facing_summary" rows={3} className={inputClass} /></label>
             <label className={labelClass}>Status
-              <select name="status" className={inputClass}><option value="draft">draft</option><option value="in_review">in_review</option><option value="published">published</option></select>
+              <select name="status" className={inputClass}><option value="draft">draft</option><option value="in_review">in_review</option></select>
             </label>
             <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="featured" /> Featured</label>
             <button className={buttonClass} type="submit" disabled={!canEdit}>Save presentation</button>

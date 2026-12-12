@@ -63,7 +63,18 @@ export default async function MediaInsightsPage({
   const primaryHref = textField(heroData, "primary_cta_href") || `${MEDIA_BASE}/insights`;
   const secondaryLabel = textField(heroData, "secondary_cta_label") || "Media Resources";
   const secondaryHref = textField(heroData, "secondary_cta_href") || `${MEDIA_BASE}/press`;
-  const featured = landing.featured[0] ?? landing.latestNews[0] ?? landing.insights[0] ?? null;
+  const featured = landing.featured[0] ?? null;
+  const hasAnyContent = Boolean(
+    featured ||
+      landing.latestNews.length > 0 ||
+      landing.insights.length > 0 ||
+      landing.publications.length > 0 ||
+      landing.updates.length > 0 ||
+      landing.events.length > 0 ||
+      landing.coverage.length > 0 ||
+      landing.featuredResources.length > 0 ||
+      landing.pressFiles.length > 0,
+  );
   const newsCategories = landing.categories.filter(
     (category) => category.content_type === "news" && !category.show_in_menu,
   );
@@ -100,6 +111,13 @@ export default async function MediaInsightsPage({
       <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         <MediaSearch filters={filters} options={landing.searchOptions} />
 
+        {!filtersActive && !hasAnyContent ? (
+          <EmptyState
+            title="Media & Insights content will be published soon"
+            message="Published news, insights, publications, events and media resources will appear here after approval."
+          />
+        ) : null}
+
         {filtersActive ? (
           <section aria-labelledby="media-search-results-heading" className="space-y-5">
             <MediaSectionHeading
@@ -116,7 +134,7 @@ export default async function MediaInsightsPage({
           </section>
         ) : (
           <>
-        <section aria-labelledby="media-featured-heading" className="space-y-5">
+        <section aria-labelledby="media-featured-heading" className="space-y-5" hidden={!featured}>
           <MediaSectionHeading id="media-featured-heading" eyebrow="Featured story" title="Featured story" />
           {featured ? (
             <div className="grid gap-6 rounded-lg border border-line bg-white p-5 lg:grid-cols-[1.4fr_1fr] lg:p-8">
@@ -140,7 +158,7 @@ export default async function MediaInsightsPage({
           )}
         </section>
 
-        <section aria-labelledby="media-news-heading" className="space-y-5">
+        <section aria-labelledby="media-news-heading" className="space-y-5" hidden={landing.latestNews.length === 0}>
           <MediaSectionHeading id="media-news-heading" eyebrow="News & announcements" title="Latest news" description="Company and platform news authored by InnovaSci." />
           <nav aria-label="News categories" className="flex flex-wrap gap-2">
             <Link href={`${MEDIA_BASE}/news`} className="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-brand-deep">
@@ -155,7 +173,7 @@ export default async function MediaInsightsPage({
           <MediaGrid items={landing.latestNews.slice(0, 3)} emptyTitle="No news yet" emptyMessage="News and announcements appear here once published." />
         </section>
 
-        <section aria-labelledby="media-insights-heading" className="space-y-5">
+        <section aria-labelledby="media-insights-heading" className="space-y-5" hidden={landing.insights.length === 0}>
           <MediaSectionHeading id="media-insights-heading" eyebrow="Science & technology insights" title="Science & Technology Insights" description="Technical and scientific explainers from InnovaSci researchers." />
           <div className="flex flex-wrap gap-2">
             {insightCategories.map((category) => (
@@ -165,9 +183,12 @@ export default async function MediaInsightsPage({
             ))}
           </div>
           <MediaGrid items={landing.insights.slice(0, 3)} emptyTitle="No insights yet" emptyMessage="Scientific insights appear here once published." />
+          <Link href={`${MEDIA_BASE}/blog`} className="inline-flex text-sm font-semibold text-brand-deep underline-offset-4 hover:underline">
+            Visit the blog →
+          </Link>
         </section>
 
-        <section aria-labelledby="media-publications-heading" className="space-y-5">
+        <section aria-labelledby="media-publications-heading" className="space-y-5" hidden={landing.publications.length === 0}>
           <MediaSectionHeading id="media-publications-heading" eyebrow="Research & publications" title="Research & Publications" description="Publications are read from the Research Management System and shown with their media presentation." />
           {landing.publications.length === 0 ? (
             <EmptyState title="No publications yet" message="Publications appear here after they are published in the RMS." />
@@ -185,12 +206,12 @@ export default async function MediaInsightsPage({
           </Link>
         </section>
 
-        <section aria-labelledby="media-updates-heading" className="space-y-5">
+        <section aria-labelledby="media-updates-heading" className="space-y-5" hidden={landing.updates.length === 0}>
           <MediaSectionHeading id="media-updates-heading" eyebrow="Platform & pipeline updates" title="Platform & Pipeline Updates" description="Updates link to canonical platform and pipeline records; their descriptions are never copied." />
           <MediaGrid items={landing.updates.slice(0, 3)} emptyTitle="No updates yet" emptyMessage="Platform and pipeline updates appear here once published." />
         </section>
 
-        <section aria-labelledby="media-events-heading" className="space-y-5">
+        <section aria-labelledby="media-events-heading" className="space-y-5" hidden={landing.events.length === 0}>
           <MediaSectionHeading id="media-events-heading" eyebrow="Events" title="Events" description="Conferences, webinars, talks, exhibitions and recordings." />
           <nav aria-label="Event status" className="flex flex-wrap gap-2">
             {[
@@ -207,12 +228,12 @@ export default async function MediaInsightsPage({
           <EventList items={landing.events.slice(0, 4)} />
         </section>
 
-        <section aria-labelledby="media-coverage-heading" className="space-y-5">
+        <section aria-labelledby="media-coverage-heading" className="space-y-5" hidden={landing.coverage.length === 0}>
           <MediaSectionHeading id="media-coverage-heading" eyebrow="External coverage" title="Media Coverage" description="External organizations writing about InnovaSci. Coverage is not InnovaSci's own voice and is archived separately from news." />
           <CoverageList items={landing.coverage.slice(0, 4)} />
         </section>
 
-        <section aria-labelledby="media-resources-heading" className="space-y-5">
+        <section aria-labelledby="media-resources-heading" className="space-y-5" hidden={landing.featuredResources.length === 0 && landing.pressFiles.length === 0}>
           <MediaSectionHeading id="media-resources-heading" eyebrow="Featured media resources" title="Featured Media Resources" />
           {landing.featuredResources.length > 0 ? (
             <MediaGrid items={landing.featuredResources.slice(0, 3)} emptyTitle="No media resources yet" emptyMessage="Press and brand resources appear here once approved." />
