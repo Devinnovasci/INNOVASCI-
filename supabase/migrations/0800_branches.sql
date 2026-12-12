@@ -307,3 +307,8 @@ grant select on public.routes_registry, public.branch_media, public.branch_event
   public.v_public_branches to anon, authenticated;
 grant select, insert, update, delete on public.routes_registry, public.branch_media to authenticated;
 grant select on public.branch_events to authenticated;
+
+grant all on public.branch_categories, public.branches, public.branch_media,
+  public.branch_events to service_role;
+grant select on public.v_public_branches to service_role;
+grant usage, select on all sequences in schema public to service_role;
