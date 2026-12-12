@@ -249,3 +249,106 @@ values
   ('press_resource', 'editorial'),
   ('media_asset', 'brand')
 on conflict (content_type, required_scope) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Branches structural seed (PAGE_05). Categories and the six known entities
+-- are draft; external URLs, descriptions, logos and statuses stay in BPMS.
+-- ---------------------------------------------------------------------------
+
+insert into public.routes_registry (route, label)
+values
+  ('/research/iird', 'IIR&D'),
+  ('/technology/ai-scientific-technologies', 'IAI&ST'),
+  ('/pharmaceuticals', 'InnovaSci Pharmaceuticals'),
+  ('/technology/smart-agriculture-food-safety', 'ISA&FS')
+on conflict (route) do nothing;
+
+insert into public.branch_categories (slug, name, tagline, display_order, status)
+values
+  ('education', 'EDUCATION', 'Build knowledge. Develop scientific talent.', 1, 'draft'),
+  ('research-development', 'RESEARCH & DEVELOPMENT', 'Discover. Research. Validate. Innovate.', 2, 'draft'),
+  ('technology-commercialization', 'TECHNOLOGY & COMMERCIALIZATION', 'Transform innovation into real-world technologies and products.', 3, 'draft')
+on conflict (slug) do nothing;
+
+insert into public.branches
+  (slug, name, short_name, category_id, entity_type, destination_type,
+   internal_route, launch_behavior, display_order, status)
+values
+  (
+    'innova-sci-open-university', 'InnovaSci Open University', 'ISOU',
+    (select id from public.branch_categories where slug = 'education'),
+    'PLATFORM', 'EXTERNAL', null, 'new_tab', 1, 'draft'
+  ),
+  (
+    'innova-sci-open-academy', 'InnovaSci Open Academy', 'ISOA',
+    (select id from public.branch_categories where slug = 'education'),
+    'PLATFORM', 'EXTERNAL', null, 'new_tab', 2, 'draft'
+  ),
+  (
+    'innova-sci-institute-of-research-development',
+    'InnovaSci Institute of Research & Development', 'IIR&D',
+    (select id from public.branch_categories where slug = 'research-development'),
+    'INSTITUTE', 'INTERNAL', '/research/iird', 'same_tab', 1, 'draft'
+  ),
+  (
+    'innova-sci-ai-scientific-technologies',
+    'InnovaSci AI & Scientific Technologies', 'IAI&ST',
+    (select id from public.branch_categories where slug = 'technology-commercialization'),
+    'DIVISION', 'INTERNAL', '/technology/ai-scientific-technologies', 'same_tab', 1, 'draft'
+  ),
+  (
+    'innova-sci-pharmaceuticals', 'InnovaSci Pharmaceuticals', 'IP',
+    (select id from public.branch_categories where slug = 'technology-commercialization'),
+    'DIVISION', 'INTERNAL', '/pharmaceuticals', 'same_tab', 2, 'draft'
+  ),
+  (
+    'innova-sci-smart-agriculture-food-safety',
+    'InnovaSci Smart Agriculture & Food Safety', 'ISA&FS',
+    (select id from public.branch_categories where slug = 'technology-commercialization'),
+    'DIVISION', 'INTERNAL', '/technology/smart-agriculture-food-safety', 'same_tab', 3, 'draft'
+  )
+on conflict (slug) do nothing;
+
+insert into public.pages (slug, route, title, status, is_visible, published_at)
+values ('branches', '/branches', 'Branches', 'published', true, now())
+on conflict (slug) do nothing;
+
+insert into public.page_sections (page_id, type, position, data, status)
+select p.id, 'hero', 1,
+  jsonb_build_object(
+    'eyebrow', 'BRANCHES',
+    'heading', 'Our Branches',
+    'body', 'Explore the education, research, technology, and commercialization ecosystem of InnovaSci AI Labs.'
+  ), 'published'
+from public.pages p
+where p.slug = 'branches'
+  and not exists (
+    select 1 from public.page_sections s
+    where s.page_id = p.id and s.type = 'hero' and s.archived_at is null
+  );
+
+insert into public.page_sections (page_id, type, position, data, status)
+select p.id, 'cta', 2,
+  jsonb_build_object(
+    'heading', 'Explore the ecosystem',
+    'body', 'Continue from our branches to the platforms we build, the partners we work with, and the teams behind them.',
+    'links', jsonb_build_array(
+      jsonb_build_object('label', 'Platforms', 'href', '/platforms'),
+      jsonb_build_object('label', 'Collaborations & Partnerships', 'href', '/collaborations'),
+      jsonb_build_object('label', 'Contact', 'href', '/contact')
+    )
+  ), 'published'
+from public.pages p
+where p.slug = 'branches'
+  and not exists (
+    select 1 from public.page_sections s
+    where s.page_id = p.id and s.type = 'cta' and s.archived_at is null
+  );
+
+insert into public.seo_meta (content_type, content_id, title, description, canonical_path)
+select 'pages', p.id, 'Branches',
+  'Explore the education, research, technology, and commercialization ecosystem of InnovaSci AI Labs.',
+  '/branches'
+from public.pages p
+where p.slug = 'branches'
+on conflict (content_type, content_id) do nothing;

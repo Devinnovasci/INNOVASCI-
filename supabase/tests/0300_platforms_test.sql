@@ -389,7 +389,7 @@ select 'platforms', id, 'Draft SEO' from public.platforms where slug = 'content-
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select is((select count(*) from public.seo_meta), 1::bigint, 'only published SEO rows are public');
+select is((select count(*) from public.seo_meta where content_type = 'platforms'), 1::bigint, 'only published platform SEO rows are public');
 reset role;
 
 select * from finish();

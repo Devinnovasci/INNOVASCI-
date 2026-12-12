@@ -3,6 +3,7 @@
     "collect": {
       "url": [
         "http://localhost:3000/",
+        "http://localhost:3000/branches",
         "http://localhost:3000/platforms",
         "http://localhost:3000/platforms/lifesynthara",
         "http://localhost:3000/pipelines",

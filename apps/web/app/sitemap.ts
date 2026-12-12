@@ -29,8 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
+  const staticRoutes = [
+    { url: "/branches", lastModified: new Date().toISOString(), changeFrequency: "weekly" as const, priority: 0.8 },
+  ];
   const seen = new Set<string>();
-  return [...entries, ...pipelineRows, ...researchRows, ...mediaStatic, ...mediaRows]
+  return [...entries, ...pipelineRows, ...researchRows, ...mediaStatic, ...mediaRows, ...staticRoutes]
     .filter((entry) => {
       if (seen.has(entry.url)) return false;
       seen.add(entry.url);

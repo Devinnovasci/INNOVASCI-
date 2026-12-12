@@ -269,6 +269,111 @@ export type Database = {
           },
         ]
       }
+      branch_events: {
+        Row: {
+          branch_id: string
+          count: number
+          day: string
+          event: string
+          id: number
+        }
+        Insert: {
+          branch_id: string
+          count?: number
+          day?: string
+          event: string
+          id?: never
+        }
+        Update: {
+          branch_id?: string
+          count?: number
+          day?: string
+          event?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branch_events_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_events_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_branches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      branch_media: {
+        Row: {
+          branch_id: string
+          created_at: string
+          created_by: string | null
+          display_order: number
+          id: string
+          kind: string
+          media_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          id?: string
+          kind: string
+          media_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          id?: string
+          kind?: string
+          media_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branch_media_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_media_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_media_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_media_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branch_media_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+        ]
+      }
       branches: {
         Row: {
           archived_at: string | null
@@ -281,6 +386,8 @@ export type Database = {
           entity_type: Database["public"]["Enums"]["branch_entity_type"]
           external_url: string | null
           external_url_checked_at: string | null
+          external_url_confirmed: boolean
+          external_url_confirmed_reason: string | null
           external_url_ok: boolean | null
           featured: boolean
           id: string
@@ -292,6 +399,8 @@ export type Database = {
           logo_id: string | null
           long_description: string | null
           name: string
+          route_override: boolean
+          route_override_reason: string | null
           short_description: string | null
           short_name: string | null
           slug: string
@@ -312,6 +421,8 @@ export type Database = {
           entity_type: Database["public"]["Enums"]["branch_entity_type"]
           external_url?: string | null
           external_url_checked_at?: string | null
+          external_url_confirmed?: boolean
+          external_url_confirmed_reason?: string | null
           external_url_ok?: boolean | null
           featured?: boolean
           id?: string
@@ -323,6 +434,8 @@ export type Database = {
           logo_id?: string | null
           long_description?: string | null
           name: string
+          route_override?: boolean
+          route_override_reason?: string | null
           short_description?: string | null
           short_name?: string | null
           slug: string
@@ -343,6 +456,8 @@ export type Database = {
           entity_type?: Database["public"]["Enums"]["branch_entity_type"]
           external_url?: string | null
           external_url_checked_at?: string | null
+          external_url_confirmed?: boolean
+          external_url_confirmed_reason?: string | null
           external_url_ok?: boolean | null
           featured?: boolean
           id?: string
@@ -354,6 +469,8 @@ export type Database = {
           logo_id?: string | null
           long_description?: string | null
           name?: string
+          route_override?: boolean
+          route_override_reason?: string | null
           short_description?: string | null
           short_name?: string | null
           slug?: string
@@ -1928,6 +2045,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_branch_links_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "v_public_branches"
             referencedColumns: ["id"]
           },
           {
@@ -3680,6 +3804,30 @@ export type Database = {
           },
         ]
       }
+      routes_registry: {
+        Row: {
+          created_at: string
+          is_active: boolean
+          label: string
+          route: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          is_active?: boolean
+          label: string
+          route: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          is_active?: boolean
+          label?: string
+          route?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       scientific_resources: {
         Row: {
           access_level: Database["public"]["Enums"]["resource_access_level"]
@@ -4034,6 +4182,80 @@ export type Database = {
           target_type: Database["public"]["Enums"]["relation_target"] | null
         }
         Relationships: []
+      }
+      v_public_branches: {
+        Row: {
+          category_description: string | null
+          category_display_order: number | null
+          category_id: string | null
+          category_name: string | null
+          category_slug: string | null
+          category_tagline: string | null
+          cta_label: string | null
+          destination_type:
+            | Database["public"]["Enums"]["branch_destination"]
+            | null
+          display_order: number | null
+          entity_type: Database["public"]["Enums"]["branch_entity_type"] | null
+          external_url: string | null
+          featured: boolean | null
+          id: string | null
+          internal_route: string | null
+          key_focus: string[] | null
+          launch_behavior: Database["public"]["Enums"]["launch_behavior"] | null
+          logo_alt: string | null
+          logo_bucket: string | null
+          logo_id: string | null
+          logo_path: string | null
+          name: string | null
+          short_description: string | null
+          short_name: string | null
+          slug: string | null
+          status: Database["public"]["Enums"]["content_status"] | null
+          tagline: string | null
+          thumbnail_alt: string | null
+          thumbnail_bucket: string | null
+          thumbnail_id: string | null
+          thumbnail_path: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branches_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "branch_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branches_logo_id_fkey"
+            columns: ["logo_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branches_logo_id_fkey"
+            columns: ["logo_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
+            foreignKeyName: "branches_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branches_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+        ]
       }
       v_public_pipelines: {
         Row: {
@@ -4643,6 +4865,10 @@ export type Database = {
         Returns: boolean
       }
       has_role: { Args: { required: string }; Returns: boolean }
+      increment_branch_event: {
+        Args: { p_branch_id: string; p_event: string }
+        Returns: undefined
+      }
       increment_content_view: {
         Args: { p_content_item_id: string }
         Returns: undefined

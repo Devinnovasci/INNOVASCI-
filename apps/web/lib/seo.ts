@@ -1,4 +1,5 @@
 import type { PipelineSummary, Platform, PublicPipeline, PublicProgram, ResearchPublication } from "@innovasci/db";
+import type { BranchGroup } from "./branches";
 import type { ResearchLanding } from "./research";
 import { PLATFORM_TYPE_LABELS, SITE_NAME, absoluteUrl, type PlatformType } from "./site";
 
@@ -74,6 +75,50 @@ export function buildPlatformsCollectionJsonLd(
           name: platform.name,
           url: absoluteUrl(`/platforms/${platform.slug}`),
         })),
+      },
+    ],
+  };
+}
+
+
+export function buildBranchesCollectionJsonLd(groups: BranchGroup[]): JsonLdGraph {
+  const branches = groups.flatMap((group) => group.branches);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `Branches — ${SITE_NAME}`,
+        url: absoluteUrl("/branches"),
+      },
+      {
+        "@type": "ItemList",
+        numberOfItems: branches.length,
+        itemListElement: branches.map((branch, index) => {
+          const url =
+            branch.destinationType === "INTERNAL" && branch.internalRoute
+              ? absoluteUrl(branch.internalRoute)
+              : branch.externalUrl;
+          const item: Record<string, unknown> = {
+            "@type": branch.entityType === "INSTITUTE" ? "ResearchOrganization" : "Organization",
+            name: branch.name,
+            url,
+          };
+          const description = branch.shortDescription?.trim() || branch.tagline?.trim();
+          if (description) item.description = description;
+          return {
+            "@type": "ListItem",
+            position: index + 1,
+            item,
+          };
+        }),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Branches", item: absoluteUrl("/branches") },
+        ],
       },
     ],
   };
