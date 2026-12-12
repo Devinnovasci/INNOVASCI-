@@ -9,6 +9,7 @@ const links = [
   { href: "/research", label: "Research" },
   { href: "/categories", label: "Categories" },
   { href: "/media", label: "Media" },
+  { href: "/media-insights", label: "Media & Insights" },
   { href: "/relationships", label: "Relationships" },
   { href: "/approvals", label: "Approvals" },
   { href: "/revisions", label: "Revisions" },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ContentCategory } from "@innovasci/db";
 import type { MenuCategory, PipelineMenuItem } from "@/lib/data";
 import { NAV_ITEMS } from "@/lib/site";
 import { Logo } from "./logo";
@@ -121,13 +122,72 @@ function PipelinesMegaMenu({
   );
 }
 
+function mediaCategoryHref(category: ContentCategory): string {
+  switch (category.content_type) {
+    case "news":
+    case "press_release":
+      return "/media-insights/news";
+    case "insight":
+      return "/media-insights/insights";
+    case "media_coverage":
+      return "/media-insights/coverage";
+    case "event":
+      return "/media-insights/events";
+    case "press_resource":
+      return "/media-insights/press";
+    case "media_asset":
+      return "/media-insights/design-kit";
+    default:
+      return "/media-insights/publications";
+  }
+}
+
+function MediaMegaMenu({ categories, compact = false }: { categories: ContentCategory[]; compact?: boolean }) {
+  return (
+    <div
+      className={
+        compact
+          ? "mt-2 space-y-4 border-l border-line pl-4"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,46rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+      }
+    >
+      {categories.length === 0 ? (
+        <p className="text-sm text-ink-muted">Media &amp; Insights categories will be published here.</p>
+      ) : (
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3">
+          {categories.map((category) => (
+            <li key={category.id}>
+              <Link
+                href={mediaCategoryHref(category)}
+                className="block rounded-sm text-sm font-semibold text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+              >
+                {category.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-5 border-t border-line pt-4">
+        <Link
+          href="/media-insights"
+          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+        >
+          VIEW ALL MEDIA &amp; INSIGHTS →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 
 function DesktopNav({
   categories,
   pipelineMenu,
+  mediaMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
+  mediaMenu: ContentCategory[];
 }) {
   return (
     <nav aria-label="Primary" className="hidden lg:block">
@@ -159,6 +219,19 @@ function DesktopNav({
               </li>
             );
           }
+          if (item.megaMenu === "media") {
+            return (
+              <li key={item.href} className="relative">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                  </summary>
+                  <MediaMegaMenu categories={mediaMenu} />
+                </details>
+              </li>
+            );
+          }
           return (
             <li key={item.href}>
               <Link
@@ -178,9 +251,11 @@ function DesktopNav({
 function MobileNav({
   categories,
   pipelineMenu,
+  mediaMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
+  mediaMenu: ContentCategory[];
 }) {
   return (
     <details className="lg:hidden">
@@ -214,6 +289,18 @@ function MobileNav({
                 </li>
               );
             }
+            if (item.megaMenu === "media") {
+              return (
+                <li key={item.href}>
+                  <details>
+                    <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                      {item.label}
+                    </summary>
+                    <MediaMegaMenu categories={mediaMenu} compact />
+                  </details>
+                </li>
+              );
+            }
             return (
               <li key={item.href}>
                 <Link
@@ -234,17 +321,19 @@ function MobileNav({
 export function SiteHeader({
   categories,
   pipelineMenu,
+  mediaMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
+  mediaMenu: ContentCategory[];
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="ml-auto flex items-center gap-2">
-          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} />
-          <MobileNav categories={categories} pipelineMenu={pipelineMenu} />
+          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} mediaMenu={mediaMenu} />
+          <MobileNav categories={categories} pipelineMenu={pipelineMenu} mediaMenu={mediaMenu} />
         </div>
       </div>
     </header>

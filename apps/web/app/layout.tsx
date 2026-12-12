@@ -4,6 +4,7 @@ import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getPipelineMenu, getPlatformMenu } from "@/lib/data";
+import { getMediaCategories } from "@/lib/media";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
@@ -36,7 +37,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [menu, pipelineMenu] = await Promise.all([getPlatformMenu(), getPipelineMenu()]);
+  const [menu, pipelineMenu, mediaMenu] = await Promise.all([
+    getPlatformMenu(),
+    getPipelineMenu(),
+    getMediaCategories(true),
+  ]);
 
   return (
     <html lang="en">
@@ -47,7 +52,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        <SiteHeader categories={menu} pipelineMenu={pipelineMenu} />
+        <SiteHeader categories={menu} pipelineMenu={pipelineMenu} mediaMenu={mediaMenu} />
         <main id="main" className="flex-1">
           {children}
         </main>

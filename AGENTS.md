@@ -24,6 +24,10 @@ Local e2e needs the fixture applied after reset:
 ```bash
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
   -v ON_ERROR_STOP=1 -f supabase/fixtures/e2e_publish.sql
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+  -v ON_ERROR_STOP=1 -f supabase/fixtures/research_e2e.sql
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+  -v ON_ERROR_STOP=1 -f supabase/fixtures/media_e2e.sql
 ```
 
 `supabase/fixtures` is test data only. Never apply it to production.
@@ -83,7 +87,19 @@ Revalidate with tags `research` and `nav` through
 `supabase/tests/0600_research_hub_test.sql` and the browser flow by
 `apps/web/e2e/research.spec.ts`.
 
+## Media & Insights
+
+PAGE_07 is implemented. `/media-insights` and `/media-insights/[section]`
+render published media content, publications (RMS records plus a presentation
+overlay), external coverage, events, and press/design resources. The CPMS editor
+is `/media-insights`; publishing requires the approval matrix. Newsletter
+double opt-in, signed press bundles, aggregate view tracking, and
+`revalidate-media` live under `apps/web/app/api` and `supabase/functions`.
+Database rules are covered by `supabase/tests/0700_media_insights_test.sql` and
+the browser flow by `apps/web/e2e/media-insights.spec.ts`. Details are in
+`docs/media-insights.md`.
+
 ## Next phase
 
-Implement the remaining public pages: Branches, About, Media, Benchmarks,
+Implement the remaining public pages: Branches, About, Benchmarks,
 Collaborations, Careers, Investors and PAGE_12.

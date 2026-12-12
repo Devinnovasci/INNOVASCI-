@@ -64,3 +64,23 @@ export type ResearchPartnership = Views<"v_research_partnerships">;
 export type ResearchImpact = Views<"mv_research_impact">;
 export type ResearchPublicationSearch =
   Database["public"]["Functions"]["search_research_publications"]["Returns"][number];
+
+export type ContentCategory = Tables<"content_categories">;
+export type Author = Tables<"authors">;
+export type ContentItem = Tables<"content_items">;
+export type ContentRelation = Tables<"content_relations">;
+export type MediaCoverageItem = Tables<"media_coverage_items">;
+export type EventItem = Tables<"event_items">;
+export type PressResourceFile = Tables<"press_resource_files">;
+export type PublicationMediaPresentation = Tables<"publication_media_presentation">;
+export type ApprovalScope = Tables<"approval_scopes">;
+export type ApprovalMatrix = Tables<"approval_matrix">;
+export type NewsletterSubscriber = Tables<"newsletter_subscribers">;
+export type MediaContent = Views<"v_media_content">;
+export type MediaPublication = Views<"v_media_publications">;
+export type MediaEvent = Views<"v_media_events">;
+export type MediaCoverage = Views<"v_media_coverage">;
+export type MediaPressResource = Views<"v_media_press_resources">;
+export type MediaRelation = Views<"v_media_relations">;
+export type MediaSearchResult =
+  Database["public"]["Functions"]["search_media"]["Returns"][number];

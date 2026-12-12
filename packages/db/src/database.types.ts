@@ -34,6 +34,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      approval_matrix: {
+        Row: {
+          content_type: Database["public"]["Enums"]["content_type"]
+          required_scope: string
+        }
+        Insert: {
+          content_type: Database["public"]["Enums"]["content_type"]
+          required_scope: string
+        }
+        Update: {
+          content_type?: Database["public"]["Enums"]["content_type"]
+          required_scope?: string
+        }
+        Relationships: []
+      }
+      approval_scopes: {
+        Row: {
+          granted_at: string
+          granted_by: string | null
+          scope: string
+          user_id: string
+        }
+        Insert: {
+          granted_at?: string
+          granted_by?: string | null
+          scope: string
+          user_id: string
+        }
+        Update: {
+          granted_at?: string
+          granted_by?: string | null
+          scope?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "approval_scopes_granted_by_fkey"
+            columns: ["granted_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "approval_scopes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -66,6 +117,94 @@ export type Database = {
           table_name?: string
         }
         Relationships: []
+      }
+      authors: {
+        Row: {
+          archived_at: string | null
+          bio: string | null
+          created_at: string
+          created_by: string | null
+          full_name: string
+          id: string
+          photo_id: string | null
+          researcher_id: string | null
+          role_title: string | null
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          bio?: string | null
+          created_at?: string
+          created_by?: string | null
+          full_name: string
+          id?: string
+          photo_id?: string | null
+          researcher_id?: string | null
+          role_title?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          bio?: string | null
+          created_at?: string
+          created_by?: string | null
+          full_name?: string
+          id?: string
+          photo_id?: string | null
+          researcher_id?: string | null
+          role_title?: string | null
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "authors_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authors_photo_id_fkey"
+            columns: ["photo_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authors_photo_id_fkey"
+            columns: ["photo_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
+            foreignKeyName: "authors_researcher_id_fkey"
+            columns: ["researcher_id"]
+            isOneToOne: false
+            referencedRelation: "researchers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authors_researcher_id_fkey"
+            columns: ["researcher_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_researchers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "authors_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       branch_categories: {
         Row: {
@@ -247,11 +386,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "branches_logo_id_fkey"
+            columns: ["logo_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
             foreignKeyName: "branches_thumbnail_id_fkey"
             columns: ["thumbnail_id"]
             isOneToOne: false
             referencedRelation: "media_assets"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branches_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
           },
           {
             foreignKeyName: "branches_updated_by_fkey"
@@ -331,6 +484,332 @@ export type Database = {
           },
         ]
       }
+      content_categories: {
+        Row: {
+          archived_at: string | null
+          content_type: Database["public"]["Enums"]["content_type"] | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          display_order: number
+          id: string
+          name: string
+          show_in_menu: boolean
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          content_type?: Database["public"]["Enums"]["content_type"] | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          display_order?: number
+          id?: string
+          name: string
+          show_in_menu?: boolean
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          content_type?: Database["public"]["Enums"]["content_type"] | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          display_order?: number
+          id?: string
+          name?: string
+          show_in_menu?: boolean
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_categories_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_categories_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_item_authors: {
+        Row: {
+          author_id: string
+          content_item_id: string
+          position: number
+        }
+        Insert: {
+          author_id: string
+          content_item_id: string
+          position?: number
+        }
+        Update: {
+          author_id?: string
+          content_item_id?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_item_authors_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "authors"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_item_authors_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_item_authors_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_item_authors_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_coverage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_item_authors_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_item_authors_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_items: {
+        Row: {
+          archived_at: string | null
+          body: Json | null
+          canonical_url: string | null
+          category_id: string | null
+          content_type: Database["public"]["Enums"]["content_type"]
+          created_at: string
+          created_by: string | null
+          excerpt: string | null
+          featured: boolean
+          hero_image_id: string | null
+          id: string
+          is_demo: boolean
+          og_image_id: string | null
+          published_at: string | null
+          scheduled_for: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          tags: string[]
+          thumbnail_id: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: Json | null
+          canonical_url?: string | null
+          category_id?: string | null
+          content_type: Database["public"]["Enums"]["content_type"]
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          featured?: boolean
+          hero_image_id?: string | null
+          id?: string
+          is_demo?: boolean
+          og_image_id?: string | null
+          published_at?: string | null
+          scheduled_for?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          tags?: string[]
+          thumbnail_id?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          body?: Json | null
+          canonical_url?: string | null
+          category_id?: string | null
+          content_type?: Database["public"]["Enums"]["content_type"]
+          created_at?: string
+          created_by?: string | null
+          excerpt?: string | null
+          featured?: boolean
+          hero_image_id?: string | null
+          id?: string
+          is_demo?: boolean
+          og_image_id?: string | null
+          published_at?: string | null
+          scheduled_for?: string | null
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          tags?: string[]
+          thumbnail_id?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "content_categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_items_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_items_hero_image_id_fkey"
+            columns: ["hero_image_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_items_hero_image_id_fkey"
+            columns: ["hero_image_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
+            foreignKeyName: "content_items_og_image_id_fkey"
+            columns: ["og_image_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_items_og_image_id_fkey"
+            columns: ["og_image_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
+            foreignKeyName: "content_items_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_items_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
+            foreignKeyName: "content_items_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_relations: {
+        Row: {
+          content_item_id: string
+          id: string
+          target_id: string
+          target_type: Database["public"]["Enums"]["relation_target"]
+        }
+        Insert: {
+          content_item_id: string
+          id?: string
+          target_id: string
+          target_type: Database["public"]["Enums"]["relation_target"]
+        }
+        Update: {
+          content_item_id?: string
+          id?: string
+          target_id?: string
+          target_type?: Database["public"]["Enums"]["relation_target"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_relations_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_relations_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_relations_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_coverage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_relations_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_relations_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_revisions: {
         Row: {
           change_kind: string
@@ -365,6 +844,60 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_views: {
+        Row: {
+          content_item_id: string
+          day: string
+          views: number
+        }
+        Insert: {
+          content_item_id: string
+          day?: string
+          views?: number
+        }
+        Update: {
+          content_item_id?: string
+          day?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_views_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_views_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_views_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_coverage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_views_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_views_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
             referencedColumns: ["id"]
           },
         ]
@@ -440,6 +973,87 @@ export type Database = {
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_items: {
+        Row: {
+          content_item_id: string
+          ends_at: string | null
+          event_status: Database["public"]["Enums"]["event_status"]
+          event_type: string
+          location: string | null
+          organizer: string | null
+          recording_url: string | null
+          registration_url: string | null
+          slides_resources_url: string | null
+          speakers: Json
+          starts_at: string
+          timezone: string | null
+        }
+        Insert: {
+          content_item_id: string
+          ends_at?: string | null
+          event_status?: Database["public"]["Enums"]["event_status"]
+          event_type: string
+          location?: string | null
+          organizer?: string | null
+          recording_url?: string | null
+          registration_url?: string | null
+          slides_resources_url?: string | null
+          speakers?: Json
+          starts_at: string
+          timezone?: string | null
+        }
+        Update: {
+          content_item_id?: string
+          ends_at?: string | null
+          event_status?: Database["public"]["Enums"]["event_status"]
+          event_type?: string
+          location?: string | null
+          organizer?: string | null
+          recording_url?: string | null
+          registration_url?: string | null
+          slides_resources_url?: string | null
+          speakers?: Json
+          starts_at?: string
+          timezone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_coverage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_press_resources"
             referencedColumns: ["id"]
           },
         ]
@@ -697,6 +1311,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      media_coverage_items: {
+        Row: {
+          content_item_id: string
+          coverage_type: Database["public"]["Enums"]["coverage_type"]
+          external_url: string
+          publication_name: string
+          related_topic: string | null
+          source: string
+          summary: string | null
+        }
+        Insert: {
+          content_item_id: string
+          coverage_type: Database["public"]["Enums"]["coverage_type"]
+          external_url: string
+          publication_name: string
+          related_topic?: string | null
+          source: string
+          summary?: string | null
+        }
+        Update: {
+          content_item_id?: string
+          coverage_type?: Database["public"]["Enums"]["coverage_type"]
+          external_url?: string
+          publication_name?: string
+          related_topic?: string | null
+          source?: string
+          summary?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_coverage_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_coverage_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_coverage_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_coverage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_coverage_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "media_coverage_items_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      newsletter_subscribers: {
+        Row: {
+          confirmed_at: string | null
+          consent_text_version: string
+          created_at: string
+          email: string
+          id: string
+          unsubscribed_at: string | null
+        }
+        Insert: {
+          confirmed_at?: string | null
+          consent_text_version: string
+          created_at?: string
+          email: string
+          id?: string
+          unsubscribed_at?: string | null
+        }
+        Update: {
+          confirmed_at?: string | null
+          consent_text_version?: string
+          created_at?: string
+          email?: string
+          id?: string
+          unsubscribed_at?: string | null
+        }
+        Relationships: []
       }
       page_sections: {
         Row: {
@@ -1173,6 +1880,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "pipelines_hero_image_id_fkey"
+            columns: ["hero_image_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
             foreignKeyName: "pipelines_platform_id_fkey"
             columns: ["platform_id"]
             isOneToOne: false
@@ -1323,6 +2037,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "media_assets"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "platform_categories_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
           },
           {
             foreignKeyName: "platform_categories_updated_by_fkey"
@@ -1644,6 +2365,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "platforms_logo_id_fkey"
+            columns: ["logo_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
             foreignKeyName: "platforms_thumbnail_id_fkey"
             columns: ["thumbnail_id"]
             isOneToOne: false
@@ -1651,11 +2379,92 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "platforms_thumbnail_id_fkey"
+            columns: ["thumbnail_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
             foreignKeyName: "platforms_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      press_resource_files: {
+        Row: {
+          content_item_id: string
+          display_order: number
+          file_id: string
+          group_label: string | null
+          kit: string
+        }
+        Insert: {
+          content_item_id: string
+          display_order?: number
+          file_id: string
+          group_label?: string | null
+          kit: string
+        }
+        Update: {
+          content_item_id?: string
+          display_order?: number
+          file_id?: string
+          group_label?: string | null
+          kit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "press_resource_files_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "content_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "press_resource_files_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_content"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "press_resource_files_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_coverage"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "press_resource_files_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "press_resource_files_content_item_id_fkey"
+            columns: ["content_item_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "press_resource_files_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "media_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "press_resource_files_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
           },
         ]
       }
@@ -1998,6 +2807,13 @@ export type Database = {
             foreignKeyName: "publication_authors_publication_id_fkey"
             columns: ["publication_id"]
             isOneToOne: false
+            referencedRelation: "v_media_publications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_authors_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
             referencedRelation: "v_research_publications"
             referencedColumns: ["id"]
           },
@@ -2013,6 +2829,81 @@ export type Database = {
             columns: ["researcher_id"]
             isOneToOne: false
             referencedRelation: "v_research_researchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      publication_media_presentation: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          featured: boolean
+          id: string
+          media_facing_summary: string | null
+          publication_id: string
+          related_media_asset_ids: string[]
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          featured?: boolean
+          id?: string
+          media_facing_summary?: string | null
+          publication_id: string
+          related_media_asset_ids?: string[]
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          featured?: boolean
+          id?: string
+          media_facing_summary?: string | null
+          publication_id?: string
+          related_media_asset_ids?: string[]
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publication_media_presentation_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_media_presentation_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: true
+            referencedRelation: "publications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_media_presentation_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: true
+            referencedRelation: "v_media_publications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_media_presentation_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: true
+            referencedRelation: "v_research_publications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_media_presentation_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2033,7 +2924,7 @@ export type Database = {
           published_at: string | null
           published_year: number
           research_area_id: string | null
-          search_vector: unknown | null
+          search_vector: unknown
           slug: string
           status: Database["public"]["Enums"]["content_status"]
           title: string
@@ -2056,7 +2947,7 @@ export type Database = {
           published_at?: string | null
           published_year: number
           research_area_id?: string | null
-          search_vector?: unknown | null
+          search_vector?: unknown
           slug: string
           status?: Database["public"]["Enums"]["content_status"]
           title: string
@@ -2079,7 +2970,7 @@ export type Database = {
           published_at?: string | null
           published_year?: number
           research_area_id?: string | null
-          search_vector?: unknown | null
+          search_vector?: unknown
           slug?: string
           status?: Database["public"]["Enums"]["content_status"]
           title?: string
@@ -2149,7 +3040,8 @@ export type Database = {
           id: string
           notes: string | null
           requested_by: string | null
-          required_signoff_role: Database["public"]["Enums"]["app_role"]
+          required_scope: string | null
+          required_signoff_role: Database["public"]["Enums"]["app_role"] | null
           status: Database["public"]["Enums"]["approval_status"]
           updated_at: string
         }
@@ -2162,7 +3054,8 @@ export type Database = {
           id?: string
           notes?: string | null
           requested_by?: string | null
-          required_signoff_role: Database["public"]["Enums"]["app_role"]
+          required_scope?: string | null
+          required_signoff_role?: Database["public"]["Enums"]["app_role"] | null
           status?: Database["public"]["Enums"]["approval_status"]
           updated_at?: string
         }
@@ -2175,7 +3068,8 @@ export type Database = {
           id?: string
           notes?: string | null
           requested_by?: string | null
-          required_signoff_role?: Database["public"]["Enums"]["app_role"]
+          required_scope?: string | null
+          required_signoff_role?: Database["public"]["Enums"]["app_role"] | null
           status?: Database["public"]["Enums"]["approval_status"]
           updated_at?: string
         }
@@ -2974,6 +3868,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "seo_meta_og_image_id_fkey"
+            columns: ["og_image_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
+          },
+          {
             foreignKeyName: "seo_meta_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
@@ -2988,6 +3889,149 @@ export type Database = {
         Row: {
           metric: string | null
           value: number | null
+        }
+        Relationships: []
+      }
+      v_media_content: {
+        Row: {
+          authors: Json | null
+          body: Json | null
+          canonical_url: string | null
+          category_name: string | null
+          category_slug: string | null
+          content_type: Database["public"]["Enums"]["content_type"] | null
+          excerpt: string | null
+          featured: boolean | null
+          hero_alt: string | null
+          hero_bucket: string | null
+          hero_path: string | null
+          id: string | null
+          published_at: string | null
+          scheduled_for: string | null
+          seo_description: string | null
+          seo_title: string | null
+          slug: string | null
+          status: Database["public"]["Enums"]["content_status"] | null
+          tags: string[] | null
+          thumbnail_alt: string | null
+          thumbnail_bucket: string | null
+          thumbnail_path: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
+      v_media_coverage: {
+        Row: {
+          coverage_type: Database["public"]["Enums"]["coverage_type"] | null
+          excerpt: string | null
+          external_url: string | null
+          id: string | null
+          publication_name: string | null
+          published_at: string | null
+          related_topic: string | null
+          slug: string | null
+          source: string | null
+          summary: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
+      v_media_events: {
+        Row: {
+          ends_at: string | null
+          event_status: Database["public"]["Enums"]["event_status"] | null
+          event_type: string | null
+          excerpt: string | null
+          id: string | null
+          location: string | null
+          organizer: string | null
+          published_at: string | null
+          recording_url: string | null
+          registration_url: string | null
+          slides_resources_url: string | null
+          slug: string | null
+          speakers: Json | null
+          starts_at: string | null
+          tags: string[] | null
+          timezone: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Relationships: []
+      }
+      v_media_press_resources: {
+        Row: {
+          alt_text: string | null
+          bucket: string | null
+          display_order: number | null
+          excerpt: string | null
+          featured: boolean | null
+          file_id: string | null
+          file_name: string | null
+          group_label: string | null
+          id: string | null
+          kit: string | null
+          mime_type: string | null
+          path: string | null
+          published_at: string | null
+          size_bytes: number | null
+          slug: string | null
+          title: string | null
+        }
+        Relationships: []
+      }
+      v_media_publications: {
+        Row: {
+          abstract: string | null
+          authors: Json | null
+          department_id: string | null
+          department_name: string | null
+          department_slug: string | null
+          doi: string | null
+          featured: boolean | null
+          id: string | null
+          laboratory_name: string | null
+          media_facing_summary: string | null
+          presentation_id: string | null
+          publication_type:
+            | Database["public"]["Enums"]["publication_type"]
+            | null
+          published_at: string | null
+          published_year: number | null
+          related_media_asset_ids: string[] | null
+          research_area_name: string | null
+          slug: string | null
+          title: string | null
+          updated_at: string | null
+          url: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publications_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_media_relations: {
+        Row: {
+          content_item_id: string | null
+          name: string | null
+          route: string | null
+          slug: string | null
+          target_id: string | null
+          target_type: Database["public"]["Enums"]["relation_target"] | null
         }
         Relationships: []
       }
@@ -3018,6 +4062,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "media_assets"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pipelines_hero_image_id_fkey"
+            columns: ["hero_image_id"]
+            isOneToOne: false
+            referencedRelation: "v_media_press_resources"
+            referencedColumns: ["file_id"]
           },
           {
             foreignKeyName: "pipelines_platform_id_fkey"
@@ -3368,7 +4419,7 @@ export type Database = {
           published_year: number | null
           research_area_id: string | null
           research_area_name: string | null
-          search_vector: unknown | null
+          search_vector: unknown
           slug: string | null
           title: string | null
           updated_at: string | null
@@ -3578,13 +4629,11 @@ export type Database = {
         Returns: boolean
       }
       current_app_role: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: Database["public"]["Enums"]["app_role"]
       }
-      custom_access_token_hook: {
-        Args: { event: Json }
-        Returns: Json
-      }
+      custom_access_token_hook: { Args: { event: Json }; Returns: Json }
+      flip_media_event_status: { Args: never; Returns: undefined }
       has_approved_signoff: {
         Args: {
           p_content_id: string
@@ -3593,32 +4642,22 @@ export type Database = {
         }
         Returns: boolean
       }
-      has_role: {
-        Args: { required: string }
-        Returns: boolean
-      }
-      increment_platform_view: {
-        Args: { p_slug: string }
+      has_role: { Args: { required: string }; Returns: boolean }
+      increment_content_view: {
+        Args: { p_content_item_id: string }
         Returns: undefined
       }
-      is_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      is_privileged: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      is_reviewer: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      is_service_role: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      is_super_admin: {
-        Args: Record<PropertyKey, never>
+      increment_platform_view: { Args: { p_slug: string }; Returns: undefined }
+      is_admin: { Args: never; Returns: boolean }
+      is_privileged: { Args: never; Returns: boolean }
+      is_reviewer: { Args: never; Returns: boolean }
+      is_service_role: { Args: never; Returns: boolean }
+      is_super_admin: { Args: never; Returns: boolean }
+      media_relation_target_published: {
+        Args: {
+          p_target_id: string
+          p_target_type: Database["public"]["Enums"]["relation_target"]
+        }
         Returns: boolean
       }
       move_pipeline_stage: {
@@ -3626,7 +4665,7 @@ export type Database = {
         Returns: undefined
       }
       public_pipeline_summary: {
-        Args: Record<PropertyKey, never>
+        Args: never
         Returns: {
           active_count: number
           advanced_count: number
@@ -3646,13 +4685,45 @@ export type Database = {
           updated_at: string
         }[]
       }
-      refresh_research_impact: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      publish_scheduled_media: { Args: never; Returns: undefined }
+      purge_newsletter_subscribers: { Args: never; Returns: undefined }
+      refresh_research_impact: { Args: never; Returns: undefined }
       reorder_pipeline_stages: {
         Args: { p_stage_ids: string[]; p_template_id: string }
         Returns: undefined
+      }
+      search_media: {
+        Args: {
+          p_author?: string
+          p_branch?: string
+          p_domain?: string
+          p_pipeline?: string
+          p_platform?: string
+          p_program?: string
+          p_q?: string
+          p_topic?: string
+          p_type?: string
+          p_year?: number
+        }
+        Returns: {
+          category_name: string
+          category_slug: string
+          content_type: string
+          excerpt: string
+          external_url: string
+          id: string
+          kind: string
+          publication_name: string
+          published_at: string
+          route: string
+          slug: string
+          source: string
+          thumbnail_alt: string
+          thumbnail_bucket: string
+          thumbnail_path: string
+          title: string
+          year: number
+        }[]
       }
       search_platforms: {
         Args: {
@@ -3747,6 +4818,27 @@ export type Database = {
         | "approved"
         | "published"
         | "archived"
+      content_type:
+        | "news"
+        | "press_release"
+        | "insight"
+        | "blog"
+        | "media_coverage"
+        | "event"
+        | "platform_update"
+        | "pipeline_update"
+        | "press_resource"
+        | "media_asset"
+      coverage_type:
+        | "news"
+        | "interview"
+        | "podcast"
+        | "television"
+        | "magazine"
+        | "scientific_media"
+        | "technology_media"
+        | "business_media"
+      event_status: "upcoming" | "live" | "past"
       ip_type:
         | "patent"
         | "patent_application"
@@ -3795,6 +4887,15 @@ export type Database = {
         | "technical_report"
         | "white_paper"
         | "research_brief"
+      relation_target:
+        | "platform"
+        | "branch"
+        | "department"
+        | "research_program"
+        | "research_project"
+        | "pipeline"
+        | "technology"
+        | "product"
       relationship_kind:
         | "provisions_compute"
         | "consumes_models"
@@ -3985,6 +5086,29 @@ export const Constants = {
         "published",
         "archived",
       ],
+      content_type: [
+        "news",
+        "press_release",
+        "insight",
+        "blog",
+        "media_coverage",
+        "event",
+        "platform_update",
+        "pipeline_update",
+        "press_resource",
+        "media_asset",
+      ],
+      coverage_type: [
+        "news",
+        "interview",
+        "podcast",
+        "television",
+        "magazine",
+        "scientific_media",
+        "technology_media",
+        "business_media",
+      ],
+      event_status: ["upcoming", "live", "past"],
       ip_type: [
         "patent",
         "patent_application",
@@ -4038,6 +5162,16 @@ export const Constants = {
         "technical_report",
         "white_paper",
         "research_brief",
+      ],
+      relation_target: [
+        "platform",
+        "branch",
+        "department",
+        "research_program",
+        "research_project",
+        "pipeline",
+        "technology",
+        "product",
       ],
       relationship_kind: [
         "provisions_compute",
@@ -4097,3 +5231,4 @@ export const Constants = {
     },
   },
 } as const
+

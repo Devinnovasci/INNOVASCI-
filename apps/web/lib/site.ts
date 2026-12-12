@@ -7,7 +7,7 @@ export const SITE_URL = (
 export type NavItem = {
   label: string;
   href: string;
-  megaMenu?: "platforms" | "pipelines";
+  megaMenu?: "platforms" | "pipelines" | "media";
 };
 
 /** Locked information architecture (foundation §3). Labels and order are exact. */
@@ -18,7 +18,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "PIPELINES", href: "/pipelines", megaMenu: "pipelines" },
   { label: "BRANCHES", href: "/branches" },
   { label: "RESEARCH", href: "/research" },
-  { label: "MEDIA & INSIGHTS", href: "/media-insights" },
+  { label: "MEDIA & INSIGHTS", href: "/media-insights", megaMenu: "media" },
   { label: "INVESTOR RELATIONS", href: "/investors" },
   { label: "COLLABORATIONS & PARTNERSHIPS", href: "/collaborations" },
   { label: "CAREERS", href: "/careers" },

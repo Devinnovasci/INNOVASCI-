@@ -59,7 +59,7 @@ export default async function ApprovalsPage({
                     {canDecide ? (
                       <form action={decideApproval} className="flex flex-wrap items-center gap-2">
                         <input type="hidden" name="id" value={approval.id} />
-                        <input type="hidden" name="required_role" value={approval.required_signoff_role} />
+                        <input type="hidden" name="required_role" value={approval.required_signoff_role ?? ""} />
                         <input className={`${inputClass} mt-0 w-56`} name="notes" placeholder="Decision note" />
                         <button className={secondaryButtonClass} name="decision" value="approved" type="submit">
                           Approve

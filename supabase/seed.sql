@@ -167,3 +167,85 @@ where not exists (
   select 1 from public.research_hub_content h
   where h.section_key = v.section_key::public.research_hub_section and h.archived_at is null
 );
+
+-- ---------------------------------------------------------------------------
+-- Media & Insights structural seed (PAGE_07). Taxonomy, approval matrix and
+-- the CMS page shell only. No articles, events, authors or assets are seeded.
+-- ---------------------------------------------------------------------------
+
+insert into public.pages (slug, route, title, status, is_visible, published_at)
+values ('media-insights', '/media-insights', 'Media & Insights', 'published', true, now())
+on conflict (slug) do nothing;
+
+insert into public.page_sections (page_id, type, position, data, status)
+select p.id, 'hero', 1,
+  jsonb_build_object(
+    'eyebrow', 'MEDIA & INSIGHTS',
+    'heading', 'MEDIA & INSIGHTS',
+    'body', 'Stay informed about InnovaSci''s scientific research, technologies, discoveries, and organizational milestones.',
+    'primary_cta_label', 'Explore Insights',
+    'primary_cta_href', '/media-insights/insights',
+    'secondary_cta_label', 'Media Resources',
+    'secondary_cta_href', '/media-insights/press'
+  ), 'published'
+from public.pages p
+where p.slug = 'media-insights'
+  and not exists (
+    select 1 from public.page_sections s where s.page_id = p.id and s.type = 'hero' and s.archived_at is null
+  );
+
+insert into public.contact_routes (route_key, label, display_order, status)
+values ('media', 'Media Contact', 1, 'published')
+on conflict (route_key) do nothing;
+
+insert into public.content_categories
+  (slug, name, description, content_type, show_in_menu, display_order, status)
+values
+  ('news-announcements', 'NEWS & ANNOUNCEMENTS', 'Company and platform news.', 'news', true, 1, 'draft'),
+  ('research-publications', 'RESEARCH & PUBLICATIONS', 'Scientific papers, reports and research outputs.', null, true, 2, 'draft'),
+  ('science-technology-insights', 'SCIENCE & TECHNOLOGY INSIGHTS', 'Scientific and technical articles.', 'insight', true, 3, 'draft'),
+  ('media-coverage', 'MEDIA COVERAGE', 'External coverage and mentions.', 'media_coverage', true, 4, 'draft'),
+  ('events', 'EVENTS', 'Conferences, webinars, talks and exhibitions.', 'event', true, 5, 'draft'),
+  ('press-media-kit', 'PRESS & MEDIA KIT', 'Resources for journalists and media.', 'press_resource', true, 6, 'draft'),
+  ('brand-design-kit', 'BRAND & DESIGN KIT', 'Approved InnovaSci visual assets.', 'media_asset', true, 7, 'draft'),
+  ('company', 'Company', null, 'news', false, 10, 'draft'),
+  ('research', 'Research', null, 'news', false, 11, 'draft'),
+  ('technology', 'Technology', null, 'news', false, 12, 'draft'),
+  ('platforms', 'Platforms', null, 'news', false, 13, 'draft'),
+  ('partnerships', 'Partnerships', null, 'news', false, 14, 'draft'),
+  ('milestones', 'Milestones', null, 'news', false, 15, 'draft'),
+  ('ai-machine-learning', 'AI & Machine Learning', null, 'insight', false, 20, 'draft'),
+  ('computational-science', 'Computational Science', null, 'insight', false, 21, 'draft'),
+  ('drug-discovery', 'Drug Discovery', null, 'insight', false, 22, 'draft'),
+  ('computational-biology', 'Computational Biology', null, 'insight', false, 23, 'draft'),
+  ('cheminformatics', 'Cheminformatics', null, 'insight', false, 24, 'draft'),
+  ('agricultural-ai', 'Agricultural AI', null, 'insight', false, 25, 'draft'),
+  ('plant-science', 'Plant Science', null, 'insight', false, 26, 'draft'),
+  ('food-safety', 'Food Safety', null, 'insight', false, 27, 'draft'),
+  ('autonomous-laboratories', 'Autonomous Laboratories', null, 'insight', false, 28, 'draft'),
+  ('scientific-computing', 'Scientific Computing', null, 'insight', false, 29, 'draft'),
+  ('digital-twins', 'Digital Twins', null, 'insight', false, 30, 'draft'),
+  ('scientific-data', 'Scientific Data', null, 'insight', false, 31, 'draft'),
+  ('founder-leadership-perspectives', 'Founder & Leadership Perspectives', null, 'blog', false, 40, 'draft'),
+  ('researcher-perspectives', 'Researcher Perspectives', null, 'blog', false, 41, 'draft'),
+  ('engineering', 'Engineering', null, 'blog', false, 42, 'draft'),
+  ('product', 'Product', null, 'blog', false, 43, 'draft'),
+  ('company-culture', 'Company Culture', null, 'blog', false, 44, 'draft'),
+  ('education', 'Education', null, 'blog', false, 45, 'draft'),
+  ('industry-perspectives', 'Industry Perspectives', null, 'blog', false, 46, 'draft')
+on conflict (slug) do nothing;
+
+insert into public.approval_matrix (content_type, required_scope)
+values
+  ('news', 'editorial'),
+  ('press_release', 'executive_communications'),
+  ('insight', 'scientific'),
+  ('blog', 'editorial'),
+  ('media_coverage', 'external_source_verification'),
+  ('event', 'event'),
+  ('platform_update', 'editorial'),
+  ('pipeline_update', 'scientific'),
+  ('pipeline_update', 'executive_communications'),
+  ('press_resource', 'editorial'),
+  ('media_asset', 'brand')
+on conflict (content_type, required_scope) do nothing;
