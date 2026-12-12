@@ -1,4 +1,5 @@
-import type { PipelineSummary, Platform, PublicPipeline, PublicProgram } from "@innovasci/db";
+import type { PipelineSummary, Platform, PublicPipeline, PublicProgram, ResearchPublication } from "@innovasci/db";
+import type { ResearchLanding } from "./research";
 import { PLATFORM_TYPE_LABELS, SITE_NAME, absoluteUrl, type PlatformType } from "./site";
 
 type JsonLdGraph = {
@@ -207,4 +208,98 @@ export function buildProgramJsonLd(
   });
 
   return { "@context": "https://schema.org", "@graph": graph };
+}
+
+function researchInstituteName(landing: ResearchLanding): string {
+  const content = landing.sections.institute?.content;
+  if (content && typeof content === "object" && !Array.isArray(content)) {
+    const name = (content as Record<string, unknown>).institute_name;
+    if (typeof name === "string" && name.trim()) return name;
+  }
+  return "InnovaSci Institute of Research & Development (IIR&D)";
+}
+
+export function buildResearchHubJsonLd(landing: ResearchLanding): JsonLdGraph {
+  const instituteName = researchInstituteName(landing);
+  const instituteUrl = absoluteUrl("/research/iird");
+  const organization = {
+    "@type": "Organization",
+    "@id": `${instituteUrl}#organization`,
+    name: instituteName,
+    url: instituteUrl,
+    parentOrganization: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+    department: landing.departments.map((department) => ({
+      "@type": "Organization",
+      name: department.name,
+      url: absoluteUrl("/research/departments"),
+    })),
+  };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      {
+        "@type": "CollectionPage",
+        name: `${instituteName} — Research`,
+        url: absoluteUrl("/research"),
+        about: { "@id": `${instituteUrl}#organization` },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: landing.departments.length,
+          itemListElement: landing.departments.map((department, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: department.name,
+            url: absoluteUrl("/research/departments"),
+          })),
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Research", item: absoluteUrl("/research") },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildResearchPublicationsJsonLd(publications: ResearchPublication[]): JsonLdGraph {
+  const cited = publications.filter((publication) => publication.doi || publication.url);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `Publications — ${SITE_NAME}`,
+        url: absoluteUrl("/research/publications"),
+      },
+      {
+        "@type": "ItemList",
+        numberOfItems: cited.length,
+        itemListElement: cited.map((publication, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "ScholarlyArticle",
+            name: publication.title,
+            headline: publication.title,
+            datePublished: String(publication.published_year),
+            author: (publication.authors ?? []).map((name) => ({ "@type": "Person", name })),
+            ...(publication.doi ? { identifier: `https://doi.org/${publication.doi}` } : {}),
+            ...(publication.url ? { url: publication.url } : {}),
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Research", item: absoluteUrl("/research") },
+          { "@type": "ListItem", position: 3, name: "Publications", item: absoluteUrl("/research/publications") },
+        ],
+      },
+    ],
+  };
 }

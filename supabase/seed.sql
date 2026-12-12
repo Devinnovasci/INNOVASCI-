@@ -152,3 +152,18 @@ from (values
 join public.platforms p on p.slug = v.platform_slug
 join public.pipeline_stage_templates t on t.name = v.template_name
 on conflict (platform_id, slug) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Research hub structural seed (PAGE_06). One empty row per locked section.
+-- RMS records and all impact numbers are owned by IIR&D and are never seeded.
+-- ---------------------------------------------------------------------------
+insert into public.research_hub_content (section_key, content, display_order, status)
+select v.section_key::public.research_hub_section, '{}'::jsonb, v.ord, 'draft'
+from (values
+  ('hero', 1), ('overview', 2), ('institute', 3),
+  ('impact', 4), ('cta', 5), ('navigation', 6)
+) as v(section_key, ord)
+where not exists (
+  select 1 from public.research_hub_content h
+  where h.section_key = v.section_key::public.research_hub_section and h.archived_at is null
+);

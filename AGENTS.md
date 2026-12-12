@@ -69,7 +69,21 @@ keyboard controls) through `reorder_pipeline_stages`. The PMS program editor
 includes typed per-pipeline domain metadata fields and detail-section controls.
 The Home teaser reads `public_pipeline_summary()`.
 
+## Research Hub
+
+PAGE_06 is implemented. `/research` renders the locked sections from RMS read
+views, with aggregate routes under `/research/<section>` and the IIR&D entry at
+`/research/iird`. The hub owns only `research_hub_content`,
+`laboratory_platforms` and `laboratories.platform_id`. Public reads use
+`security_invoker` views; the impact materialized view refreshes every 15
+minutes via pg_cron and on demand. Admin editing lives at `/research` in CPMS.
+Revalidate with tags `research` and `nav` through
+`supabase/functions/revalidate-research`. Test fixtures are
+`supabase/fixtures/research_e2e.sql`; database rules are covered by
+`supabase/tests/0600_research_hub_test.sql` and the browser flow by
+`apps/web/e2e/research.spec.ts`.
+
 ## Next phase
 
-Implement the remaining public pages: Research, Branches, About, Media,
-Benchmarks, Collaborations, Careers, Investors and PAGE_12.
+Implement the remaining public pages: Branches, About, Media, Benchmarks,
+Collaborations, Careers, Investors and PAGE_12.

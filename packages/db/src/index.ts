@@ -49,3 +49,18 @@ export function createPublicClient(): PublicClient | null {
     },
   });
 }
+
+export type ResearchHubContent = Tables<"research_hub_content">;
+export type ResearchDepartment = Views<"v_research_departments">;
+export type ResearchLaboratory = Views<"v_research_laboratories">;
+export type ResearchProgram = Views<"v_research_programs">;
+export type ResearchProject = Views<"v_research_projects">;
+export type Researcher = Views<"v_research_researchers">;
+export type ResearchPublication = Views<"v_research_publications">;
+export type ResearchResource = Views<"v_research_resources">;
+export type ResearchTechnology = Views<"v_research_technologies">;
+export type ResearchIp = Views<"v_research_ip">;
+export type ResearchPartnership = Views<"v_research_partnerships">;
+export type ResearchImpact = Views<"mv_research_impact">;
+export type ResearchPublicationSearch =
+  Database["public"]["Functions"]["search_research_publications"]["Returns"][number];

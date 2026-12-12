@@ -369,6 +369,81 @@ export type Database = {
           },
         ]
       }
+      departments: {
+        Row: {
+          acronym: string | null
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          display_order: number
+          id: string
+          infrastructure: string | null
+          is_demo: boolean
+          name: string
+          overview: string | null
+          research_strategy: string | null
+          research_vision: string | null
+          scientific_domains: string[]
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          acronym?: string | null
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          id?: string
+          infrastructure?: string | null
+          is_demo?: boolean
+          name: string
+          overview?: string | null
+          research_strategy?: string | null
+          research_vision?: string | null
+          scientific_domains?: string[]
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          acronym?: string | null
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          id?: string
+          infrastructure?: string | null
+          is_demo?: boolean
+          name?: string
+          overview?: string | null
+          research_strategy?: string | null
+          research_vision?: string | null
+          scientific_domains?: string[]
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departments_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "departments_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       form_submissions: {
         Row: {
           created_at: string
@@ -398,6 +473,158 @@ export type Database = {
           turnstile_ok?: boolean
         }
         Relationships: []
+      }
+      laboratories: {
+        Row: {
+          archived_at: string | null
+          capabilities: string[]
+          created_at: string
+          created_by: string | null
+          department_id: string
+          display_order: number
+          domain_group: string | null
+          id: string
+          is_demo: boolean
+          name: string
+          overview: string | null
+          platform_id: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          capabilities?: string[]
+          created_at?: string
+          created_by?: string | null
+          department_id: string
+          display_order?: number
+          domain_group?: string | null
+          id?: string
+          is_demo?: boolean
+          name: string
+          overview?: string | null
+          platform_id?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          capabilities?: string[]
+          created_at?: string
+          created_by?: string | null
+          department_id?: string
+          display_order?: number
+          domain_group?: string | null
+          id?: string
+          is_demo?: boolean
+          name?: string
+          overview?: string | null
+          platform_id?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratories_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratories_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratories_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratories_platform_id_fkey"
+            columns: ["platform_id"]
+            isOneToOne: false
+            referencedRelation: "platforms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratories_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      laboratory_platforms: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          display_order: number
+          id: string
+          laboratory_id: string
+          platform_id: string
+          status: Database["public"]["Enums"]["content_status"]
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          id?: string
+          laboratory_id: string
+          platform_id: string
+          status?: Database["public"]["Enums"]["content_status"]
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          id?: string
+          laboratory_id?: string
+          platform_id?: string
+          status?: Database["public"]["Enums"]["content_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratory_platforms_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_platforms_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_platforms_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratory_platforms_platform_id_fkey"
+            columns: ["platform_id"]
+            isOneToOne: false
+            referencedRelation: "platforms"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       media_assets: {
         Row: {
@@ -588,6 +815,178 @@ export type Database = {
           },
           {
             foreignKeyName: "pages_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      partnerships: {
+        Row: {
+          archived_at: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          display_order: number
+          id: string
+          is_demo: boolean
+          name: string
+          partner_type: Database["public"]["Enums"]["partner_type"]
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          name: string
+          partner_type?: Database["public"]["Enums"]["partner_type"]
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          name?: string
+          partner_type?: Database["public"]["Enums"]["partner_type"]
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnerships_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partnerships_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partnerships_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partnerships_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patents_ip: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          display_order: number
+          filed_on: string | null
+          granted_on: string | null
+          id: string
+          ip_type: Database["public"]["Enums"]["ip_type"]
+          is_demo: boolean
+          published_at: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          filed_on?: string | null
+          granted_on?: string | null
+          id?: string
+          ip_type?: Database["public"]["Enums"]["ip_type"]
+          is_demo?: boolean
+          published_at?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          filed_on?: string | null
+          granted_on?: string | null
+          id?: string
+          ip_type?: Database["public"]["Enums"]["ip_type"]
+          is_demo?: boolean
+          published_at?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patents_ip_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patents_ip_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patents_ip_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patents_ip_updated_by_fkey"
             columns: ["updated_by"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1571,6 +1970,175 @@ export type Database = {
           },
         ]
       }
+      publication_authors: {
+        Row: {
+          position: number
+          publication_id: string
+          researcher_id: string
+        }
+        Insert: {
+          position: number
+          publication_id: string
+          researcher_id: string
+        }
+        Update: {
+          position?: number
+          publication_id?: string
+          researcher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publication_authors_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "publications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_authors_publication_id_fkey"
+            columns: ["publication_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_publications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_authors_researcher_id_fkey"
+            columns: ["researcher_id"]
+            isOneToOne: false
+            referencedRelation: "researchers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publication_authors_researcher_id_fkey"
+            columns: ["researcher_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_researchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      publications: {
+        Row: {
+          abstract: string | null
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          display_order: number
+          doi: string | null
+          id: string
+          is_demo: boolean
+          laboratory_id: string | null
+          publication_type: Database["public"]["Enums"]["publication_type"]
+          published_at: string | null
+          published_year: number
+          research_area_id: string | null
+          search_vector: unknown | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at: string
+          updated_by: string | null
+          url: string | null
+        }
+        Insert: {
+          abstract?: string | null
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          doi?: string | null
+          id?: string
+          is_demo?: boolean
+          laboratory_id?: string | null
+          publication_type?: Database["public"]["Enums"]["publication_type"]
+          published_at?: string | null
+          published_year: number
+          research_area_id?: string | null
+          search_vector?: unknown | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Update: {
+          abstract?: string | null
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          doi?: string | null
+          id?: string
+          is_demo?: boolean
+          laboratory_id?: string | null
+          publication_type?: Database["public"]["Enums"]["publication_type"]
+          published_at?: string | null
+          published_year?: number
+          research_area_id?: string | null
+          search_vector?: unknown | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publications_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_research_area_id_fkey"
+            columns: ["research_area_id"]
+            isOneToOne: false
+            referencedRelation: "research_areas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       publish_approvals: {
         Row: {
           approved_at: string | null
@@ -1645,6 +2213,701 @@ export type Database = {
           window_start?: string
         }
         Relationships: []
+      }
+      research_areas: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string
+          description: string | null
+          display_order: number
+          id: string
+          is_demo: boolean
+          name: string
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          name: string
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          name?: string
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_areas_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_areas_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_areas_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_areas_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_hub_content: {
+        Row: {
+          archived_at: string | null
+          content: Json
+          created_at: string
+          created_by: string | null
+          display_order: number
+          featured_department_ids: string[]
+          featured_institute_id: string | null
+          featured_laboratory_ids: string[]
+          featured_program_ids: string[]
+          featured_project_ids: string[]
+          featured_publication_ids: string[]
+          featured_researcher_ids: string[]
+          id: string
+          impact_config: Json
+          is_visible: boolean
+          section_key: Database["public"]["Enums"]["research_hub_section"]
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          content?: Json
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          featured_department_ids?: string[]
+          featured_institute_id?: string | null
+          featured_laboratory_ids?: string[]
+          featured_program_ids?: string[]
+          featured_project_ids?: string[]
+          featured_publication_ids?: string[]
+          featured_researcher_ids?: string[]
+          id?: string
+          impact_config?: Json
+          is_visible?: boolean
+          section_key: Database["public"]["Enums"]["research_hub_section"]
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          content?: Json
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          featured_department_ids?: string[]
+          featured_institute_id?: string | null
+          featured_laboratory_ids?: string[]
+          featured_program_ids?: string[]
+          featured_project_ids?: string[]
+          featured_publication_ids?: string[]
+          featured_researcher_ids?: string[]
+          id?: string
+          impact_config?: Json
+          is_visible?: boolean
+          section_key?: Database["public"]["Enums"]["research_hub_section"]
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_hub_content_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_hub_content_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_programs: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string
+          display_order: number
+          featured: boolean
+          id: string
+          is_demo: boolean
+          name: string
+          objectives: string[]
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id: string
+          display_order?: number
+          featured?: boolean
+          id?: string
+          is_demo?: boolean
+          name: string
+          objectives?: string[]
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string
+          display_order?: number
+          featured?: boolean
+          id?: string
+          is_demo?: boolean
+          name?: string
+          objectives?: string[]
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_programs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_programs_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_programs_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_programs_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_projects: {
+        Row: {
+          archived_at: string | null
+          collaborative: boolean
+          completed_on: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string
+          display_order: number
+          flagship: boolean
+          id: string
+          is_demo: boolean
+          laboratory_id: string | null
+          name: string
+          program_id: string | null
+          slug: string
+          started_on: string | null
+          state: Database["public"]["Enums"]["research_project_state"]
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          translational: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          collaborative?: boolean
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id: string
+          display_order?: number
+          flagship?: boolean
+          id?: string
+          is_demo?: boolean
+          laboratory_id?: string | null
+          name: string
+          program_id?: string | null
+          slug: string
+          started_on?: string | null
+          state?: Database["public"]["Enums"]["research_project_state"]
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          translational?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          collaborative?: boolean
+          completed_on?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string
+          display_order?: number
+          flagship?: boolean
+          id?: string
+          is_demo?: boolean
+          laboratory_id?: string | null
+          name?: string
+          program_id?: string | null
+          slug?: string
+          started_on?: string | null
+          state?: Database["public"]["Enums"]["research_project_state"]
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          translational?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_projects_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      research_technologies: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          display_order: number
+          id: string
+          is_demo: boolean
+          name: string
+          platform_id: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          summary: string | null
+          technology_type: Database["public"]["Enums"]["research_technology_type"]
+          updated_at: string
+          updated_by: string | null
+          url: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          name: string
+          platform_id?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          technology_type?: Database["public"]["Enums"]["research_technology_type"]
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          name?: string
+          platform_id?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          summary?: string | null
+          technology_type?: Database["public"]["Enums"]["research_technology_type"]
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_technologies_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_technologies_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_technologies_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_technologies_platform_id_fkey"
+            columns: ["platform_id"]
+            isOneToOne: false
+            referencedRelation: "platforms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_technologies_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      researchers: {
+        Row: {
+          archived_at: string | null
+          bio: string | null
+          consent_public: boolean
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          display_order: number
+          external_links: Json
+          id: string
+          is_demo: boolean
+          laboratory_id: string | null
+          name: string
+          orcid: string | null
+          researcher_kind: Database["public"]["Enums"]["researcher_kind"]
+          role_title: string | null
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          archived_at?: string | null
+          bio?: string | null
+          consent_public?: boolean
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          external_links?: Json
+          id?: string
+          is_demo?: boolean
+          laboratory_id?: string | null
+          name: string
+          orcid?: string | null
+          researcher_kind?: Database["public"]["Enums"]["researcher_kind"]
+          role_title?: string | null
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          bio?: string | null
+          consent_public?: boolean
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          display_order?: number
+          external_links?: Json
+          id?: string
+          is_demo?: boolean
+          laboratory_id?: string | null
+          name?: string
+          orcid?: string | null
+          researcher_kind?: Database["public"]["Enums"]["researcher_kind"]
+          role_title?: string | null
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "researchers_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scientific_resources: {
+        Row: {
+          access_level: Database["public"]["Enums"]["resource_access_level"]
+          archived_at: string | null
+          created_at: string
+          created_by: string | null
+          department_id: string | null
+          description: string | null
+          display_order: number
+          id: string
+          is_demo: boolean
+          license: string | null
+          name: string
+          program_id: string | null
+          project_id: string | null
+          resource_type: Database["public"]["Enums"]["scientific_resource_type"]
+          slug: string
+          status: Database["public"]["Enums"]["content_status"]
+          updated_at: string
+          updated_by: string | null
+          url: string | null
+        }
+        Insert: {
+          access_level?: Database["public"]["Enums"]["resource_access_level"]
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          license?: string | null
+          name: string
+          program_id?: string | null
+          project_id?: string | null
+          resource_type?: Database["public"]["Enums"]["scientific_resource_type"]
+          slug: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Update: {
+          access_level?: Database["public"]["Enums"]["resource_access_level"]
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          department_id?: string | null
+          description?: string | null
+          display_order?: number
+          id?: string
+          is_demo?: boolean
+          license?: string | null
+          name?: string
+          program_id?: string | null
+          project_id?: string | null
+          resource_type?: Database["public"]["Enums"]["scientific_resource_type"]
+          slug?: string
+          status?: Database["public"]["Enums"]["content_status"]
+          updated_at?: string
+          updated_by?: string | null
+          url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scientific_resources_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "research_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       seo_meta: {
         Row: {
@@ -1721,6 +2984,13 @@ export type Database = {
       }
     }
     Views: {
+      mv_research_impact: {
+        Row: {
+          metric: string | null
+          value: number | null
+        }
+        Relationships: []
+      }
       v_public_pipelines: {
         Row: {
           description: string | null
@@ -1822,6 +3092,485 @@ export type Database = {
           },
         ]
       }
+      v_research_departments: {
+        Row: {
+          acronym: string | null
+          display_order: number | null
+          id: string | null
+          infrastructure: string | null
+          laboratory_count: number | null
+          laboratory_names: string[] | null
+          name: string | null
+          overview: string | null
+          program_count: number | null
+          publication_count: number | null
+          research_areas: string[] | null
+          research_strategy: string | null
+          research_vision: string | null
+          researcher_count: number | null
+          scientific_domains: string[] | null
+          slug: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          acronym?: string | null
+          display_order?: number | null
+          id?: string | null
+          infrastructure?: string | null
+          laboratory_count?: never
+          laboratory_names?: never
+          name?: string | null
+          overview?: string | null
+          program_count?: never
+          publication_count?: never
+          research_areas?: never
+          research_strategy?: string | null
+          research_vision?: string | null
+          researcher_count?: never
+          scientific_domains?: string[] | null
+          slug?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          acronym?: string | null
+          display_order?: number | null
+          id?: string | null
+          infrastructure?: string | null
+          laboratory_count?: never
+          laboratory_names?: never
+          name?: string | null
+          overview?: string | null
+          program_count?: never
+          publication_count?: never
+          research_areas?: never
+          research_strategy?: string | null
+          research_vision?: string | null
+          researcher_count?: never
+          scientific_domains?: string[] | null
+          slug?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      v_research_ip: {
+        Row: {
+          department_id: string | null
+          department_name: string | null
+          display_order: number | null
+          filed_on: string | null
+          granted_on: string | null
+          id: string | null
+          ip_type: Database["public"]["Enums"]["ip_type"] | null
+          published_at: string | null
+          slug: string | null
+          summary: string | null
+          title: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patents_ip_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "patents_ip_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_laboratories: {
+        Row: {
+          capabilities: string[] | null
+          department_id: string | null
+          department_name: string | null
+          department_slug: string | null
+          display_order: number | null
+          domain_group: string | null
+          id: string | null
+          name: string | null
+          overview: string | null
+          platforms: Json | null
+          slug: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "laboratories_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "laboratories_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_partnerships: {
+        Row: {
+          country: string | null
+          department_id: string | null
+          department_name: string | null
+          display_order: number | null
+          id: string | null
+          name: string | null
+          partner_type: Database["public"]["Enums"]["partner_type"] | null
+          slug: string | null
+          summary: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partnerships_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partnerships_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_programs: {
+        Row: {
+          department_id: string | null
+          department_name: string | null
+          department_slug: string | null
+          display_order: number | null
+          featured: boolean | null
+          id: string | null
+          name: string | null
+          objectives: string[] | null
+          project_count: number | null
+          slug: string | null
+          summary: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_programs_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_programs_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_projects: {
+        Row: {
+          collaborative: boolean | null
+          completed_on: string | null
+          department_id: string | null
+          department_name: string | null
+          department_slug: string | null
+          display_order: number | null
+          flagship: boolean | null
+          id: string | null
+          laboratory_id: string | null
+          laboratory_name: string | null
+          laboratory_slug: string | null
+          name: string | null
+          program_id: string | null
+          program_name: string | null
+          program_slug: string | null
+          slug: string | null
+          started_on: string | null
+          state: Database["public"]["Enums"]["research_project_state"] | null
+          summary: string | null
+          translational: boolean | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_projects_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_projects_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_programs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_publications: {
+        Row: {
+          abstract: string | null
+          author_slugs: string[] | null
+          authors: string[] | null
+          department_id: string | null
+          department_name: string | null
+          department_slug: string | null
+          display_order: number | null
+          doi: string | null
+          id: string | null
+          laboratory_id: string | null
+          laboratory_name: string | null
+          laboratory_slug: string | null
+          publication_type:
+            | Database["public"]["Enums"]["publication_type"]
+            | null
+          published_at: string | null
+          published_year: number | null
+          research_area_id: string | null
+          research_area_name: string | null
+          search_vector: unknown | null
+          slug: string | null
+          title: string | null
+          updated_at: string | null
+          url: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publications_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "publications_research_area_id_fkey"
+            columns: ["research_area_id"]
+            isOneToOne: false
+            referencedRelation: "research_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_researchers: {
+        Row: {
+          bio: string | null
+          department_id: string | null
+          department_name: string | null
+          department_slug: string | null
+          display_order: number | null
+          external_links: Json | null
+          id: string | null
+          laboratory_id: string | null
+          laboratory_name: string | null
+          name: string | null
+          orcid: string | null
+          researcher_kind: Database["public"]["Enums"]["researcher_kind"] | null
+          role_title: string | null
+          slug: string | null
+          updated_at: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "researchers_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "laboratories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "researchers_laboratory_id_fkey"
+            columns: ["laboratory_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_laboratories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_resources: {
+        Row: {
+          access_level:
+            | Database["public"]["Enums"]["resource_access_level"]
+            | null
+          department_id: string | null
+          department_name: string | null
+          description: string | null
+          display_order: number | null
+          id: string | null
+          license: string | null
+          name: string | null
+          program_id: string | null
+          program_name: string | null
+          project_id: string | null
+          project_name: string | null
+          resource_type:
+            | Database["public"]["Enums"]["scientific_resource_type"]
+            | null
+          slug: string | null
+          updated_at: string | null
+          url: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scientific_resources_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_program_id_fkey"
+            columns: ["program_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_programs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "research_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "scientific_resources_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      v_research_technologies: {
+        Row: {
+          department_id: string | null
+          department_name: string | null
+          display_order: number | null
+          id: string | null
+          name: string | null
+          platform_id: string | null
+          platform_name: string | null
+          platform_slug: string | null
+          slug: string | null
+          summary: string | null
+          technology_type:
+            | Database["public"]["Enums"]["research_technology_type"]
+            | null
+          updated_at: string | null
+          url: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "research_technologies_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_technologies_department_id_fkey"
+            columns: ["department_id"]
+            isOneToOne: false
+            referencedRelation: "v_research_departments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "research_technologies_platform_id_fkey"
+            columns: ["platform_id"]
+            isOneToOne: false
+            referencedRelation: "platforms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       consume_rate_limit: {
@@ -1897,6 +3646,10 @@ export type Database = {
           updated_at: string
         }[]
       }
+      refresh_research_impact: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       reorder_pipeline_stages: {
         Args: { p_stage_ids: string[]; p_template_id: string }
         Returns: undefined
@@ -1953,6 +3706,35 @@ export type Database = {
           status: Database["public"]["Enums"]["program_status"]
         }[]
       }
+      search_research_publications: {
+        Args: {
+          p_area?: string
+          p_author?: string
+          p_department?: string
+          p_laboratory?: string
+          p_q?: string
+          p_type?: string
+          p_year?: number
+        }
+        Returns: {
+          abstract: string
+          author_slugs: string[]
+          authors: string[]
+          department_name: string
+          department_slug: string
+          doi: string
+          id: string
+          laboratory_name: string
+          laboratory_slug: string
+          publication_type: Database["public"]["Enums"]["publication_type"]
+          published_at: string
+          published_year: number
+          research_area_name: string
+          slug: string
+          title: string
+          url: string
+        }[]
+      }
     }
     Enums: {
       app_role: "super_admin" | "system_admin" | "content_admin"
@@ -1965,8 +3747,22 @@ export type Database = {
         | "approved"
         | "published"
         | "archived"
+      ip_type:
+        | "patent"
+        | "patent_application"
+        | "licensed_technology"
+        | "proprietary_technology"
+        | "technology_disclosure"
       launch_behavior: "same_tab" | "new_tab"
       milestone_state: "completed" | "active" | "upcoming"
+      partner_type:
+        | "university"
+        | "research_institute"
+        | "pharmaceutical_company"
+        | "technology_company"
+        | "government_public_institution"
+        | "ngo_development_partner"
+        | "international_collaboration"
       partnership_status:
         | "internal"
         | "strategic_partnership"
@@ -1991,6 +3787,14 @@ export type Database = {
         | "licensed"
         | "discontinued"
         | "confidential"
+      publication_type:
+        | "peer_reviewed"
+        | "preprint"
+        | "conference_paper"
+        | "poster"
+        | "technical_report"
+        | "white_paper"
+        | "research_brief"
       relationship_kind:
         | "provisions_compute"
         | "consumes_models"
@@ -1999,6 +3803,47 @@ export type Database = {
         | "executes_experiments"
         | "uses"
         | "produces_for"
+      research_hub_section:
+        | "hero"
+        | "overview"
+        | "institute"
+        | "impact"
+        | "cta"
+        | "navigation"
+      research_project_state:
+        | "proposed"
+        | "approved"
+        | "active"
+        | "validation"
+        | "completed"
+        | "transferred"
+        | "published"
+        | "commercialized"
+      research_technology_type:
+        | "scientific_technology"
+        | "ai_model"
+        | "research_software"
+        | "algorithm"
+        | "platform"
+        | "prototype"
+        | "technology_transfer"
+      researcher_kind:
+        | "scientist"
+        | "research_engineer"
+        | "ai_researcher"
+        | "computational_scientist"
+        | "laboratory_scientist"
+        | "research_fellow"
+        | "research_leadership"
+      resource_access_level: "open" | "restricted" | "private"
+      scientific_resource_type:
+        | "dataset"
+        | "benchmark_dataset"
+        | "scientific_benchmark"
+        | "research_tool"
+        | "protocol"
+        | "computational_resource"
+        | "open_resource"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -2140,8 +3985,24 @@ export const Constants = {
         "published",
         "archived",
       ],
+      ip_type: [
+        "patent",
+        "patent_application",
+        "licensed_technology",
+        "proprietary_technology",
+        "technology_disclosure",
+      ],
       launch_behavior: ["same_tab", "new_tab"],
       milestone_state: ["completed", "active", "upcoming"],
+      partner_type: [
+        "university",
+        "research_institute",
+        "pharmaceutical_company",
+        "technology_company",
+        "government_public_institution",
+        "ngo_development_partner",
+        "international_collaboration",
+      ],
       partnership_status: [
         "internal",
         "strategic_partnership",
@@ -2169,6 +4030,15 @@ export const Constants = {
         "discontinued",
         "confidential",
       ],
+      publication_type: [
+        "peer_reviewed",
+        "preprint",
+        "conference_paper",
+        "poster",
+        "technical_report",
+        "white_paper",
+        "research_brief",
+      ],
       relationship_kind: [
         "provisions_compute",
         "consumes_models",
@@ -2177,6 +4047,52 @@ export const Constants = {
         "executes_experiments",
         "uses",
         "produces_for",
+      ],
+      research_hub_section: [
+        "hero",
+        "overview",
+        "institute",
+        "impact",
+        "cta",
+        "navigation",
+      ],
+      research_project_state: [
+        "proposed",
+        "approved",
+        "active",
+        "validation",
+        "completed",
+        "transferred",
+        "published",
+        "commercialized",
+      ],
+      research_technology_type: [
+        "scientific_technology",
+        "ai_model",
+        "research_software",
+        "algorithm",
+        "platform",
+        "prototype",
+        "technology_transfer",
+      ],
+      researcher_kind: [
+        "scientist",
+        "research_engineer",
+        "ai_researcher",
+        "computational_scientist",
+        "laboratory_scientist",
+        "research_fellow",
+        "research_leadership",
+      ],
+      resource_access_level: ["open", "restricted", "private"],
+      scientific_resource_type: [
+        "dataset",
+        "benchmark_dataset",
+        "scientific_benchmark",
+        "research_tool",
+        "protocol",
+        "computational_resource",
+        "open_resource",
       ],
     },
   },

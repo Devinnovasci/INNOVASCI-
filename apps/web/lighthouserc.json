@@ -6,7 +6,10 @@
         "http://localhost:3000/platforms",
         "http://localhost:3000/platforms/lifesynthara",
         "http://localhost:3000/pipelines",
-        "http://localhost:3000/pipelines/agriintellix/seed-development/seed-development-program"
+        "http://localhost:3000/pipelines/agriintellix/seed-development/seed-development-program",
+        "http://localhost:3000/research",
+        "http://localhost:3000/research/publications",
+        "http://localhost:3000/research/laboratories"
       ],
       "numberOfRuns": 1,
       "settings": {

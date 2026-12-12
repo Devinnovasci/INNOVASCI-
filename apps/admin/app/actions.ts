@@ -42,6 +42,9 @@ function refresh() {
   revalidatePath("/media");
   revalidatePath("/relationships");
   revalidatePath("/approvals");
+  revalidatePath("/research");
+  revalidatePath("/research/iird");
+  revalidatePath("/research/iird/about");
 }
 
 export async function signIn(form: FormData) {
@@ -857,4 +860,163 @@ export async function upsertProgramSeo(form: FormData) {
   if (error) fail(`/pipelines/programs/${programId}`, error.message);
   refresh();
   done(`/pipelines/programs/${programId}`, "Program SEO saved");
+}
+
+function jsonObject(form: FormData, key: string): Record<string, unknown> | null {
+  const raw = text(form, key);
+  if (!raw) return {};
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function uuidList(form: FormData, key: string): string[] {
+  return form
+    .getAll(key)
+    .filter((value): value is string => typeof value === "string" && value.length > 0);
+}
+
+export async function updateResearchHubSection(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/research", "System Admin cannot edit research hub content");
+
+  const id = text(form, "id");
+  const content = jsonObject(form, "content");
+  if (!id || content === null) fail("/research", "A valid JSON content object is required");
+
+  const patch: TableUpdate<"research_hub_content"> = {
+    content: content as TableUpdate<"research_hub_content">["content"],
+    is_visible: checked(form, "is_visible"),
+    display_order: number(form, "display_order"),
+    updated_by: user.id,
+  };
+
+  const impactConfig = jsonObject(form, "impact_config");
+  if (impactConfig === null) fail("/research", "Impact configuration must be a JSON object");
+  if (text(form, "impact_config")) patch.impact_config = impactConfig as TableUpdate<"research_hub_content">["impact_config"];
+
+  if (profile.role === "super_admin") {
+    patch.status = (text(form, "status") || "draft") as TableUpdate<"research_hub_content">["status"];
+    if (form.has("featured_institute_id")) {
+      patch.featured_institute_id = nullable(form, "featured_institute_id");
+    }
+  } else {
+    patch.status = text(form, "status") === "in_review" ? "in_review" : "draft";
+  }
+
+  const { error } = await supabase.from("research_hub_content").update(patch).eq("id", id);
+  if (error) fail("/research", error.message);
+  refresh();
+  done("/research", "Research hub section saved");
+}
+
+export async function updateResearchFeatured(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/research", "Only a Super Admin may change featured research");
+
+  const id = text(form, "id");
+  if (!id) fail("/research", "Featured content requires a hub section");
+  const patch: TableUpdate<"research_hub_content"> = {
+    featured_department_ids: uuidList(form, "featured_department_ids"),
+    featured_laboratory_ids: uuidList(form, "featured_laboratory_ids"),
+    featured_program_ids: uuidList(form, "featured_program_ids"),
+    featured_project_ids: uuidList(form, "featured_project_ids"),
+    featured_publication_ids: uuidList(form, "featured_publication_ids"),
+    featured_researcher_ids: uuidList(form, "featured_researcher_ids"),
+    updated_by: user.id,
+  };
+  const { error } = await supabase.from("research_hub_content").update(patch).eq("id", id);
+  if (error) fail("/research", error.message);
+  refresh();
+  done("/research", "Featured research saved");
+}
+
+export async function linkLaboratoryPlatform(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/research", "Only a Super Admin may link laboratories to platforms");
+
+  const laboratoryId = text(form, "laboratory_id");
+  const platformId = text(form, "platform_id");
+  if (!laboratoryId || !platformId) fail("/research", "A laboratory and platform are required");
+
+  const { error } = await supabase.from("laboratory_platforms").upsert(
+    {
+      laboratory_id: laboratoryId,
+      platform_id: platformId,
+      display_order: number(form, "display_order"),
+      status: "published",
+      created_by: user.id,
+    },
+    { onConflict: "laboratory_id,platform_id" },
+  );
+  if (error) fail("/research", error.message);
+
+  await supabase
+    .from("laboratories")
+    .update({ platform_id: platformId, updated_by: user.id })
+    .eq("id", laboratoryId)
+    .is("platform_id", null);
+
+  refresh();
+  done("/research", "Laboratory platform link saved");
+}
+
+export async function unlinkLaboratoryPlatform(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/research", "Only a Super Admin may unlink laboratories from platforms");
+
+  const laboratoryId = text(form, "laboratory_id");
+  const platformId = text(form, "platform_id");
+  const { error } = await supabase
+    .from("laboratory_platforms")
+    .delete()
+    .eq("laboratory_id", laboratoryId)
+    .eq("platform_id", platformId);
+  if (error) fail("/research", error.message);
+
+  await supabase
+    .from("laboratories")
+    .update({ platform_id: null })
+    .eq("id", laboratoryId)
+    .eq("platform_id", platformId);
+
+  refresh();
+  done("/research", "Laboratory platform link removed");
+}
+
+export async function refreshResearchImpact() {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role === "content_admin") fail("/research", "Only a Super Admin or System Admin may refresh research impact");
+  const { error } = await supabase.rpc("refresh_research_impact");
+  if (error) fail("/research", error.message);
+  refresh();
+  done("/research", "Research impact refreshed");
+}
+
+export async function upsertResearchSeo(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/research", "System Admin cannot edit SEO");
+
+  const contentId = text(form, "content_id");
+  const { error } = await supabase.from("seo_meta").upsert(
+    {
+      content_type: "research_hub",
+      content_id: contentId,
+      title: nullable(form, "title"),
+      description: nullable(form, "description"),
+      canonical_path: nullable(form, "canonical_path"),
+      noindex: checked(form, "noindex"),
+      created_by: user.id,
+      updated_by: user.id,
+    },
+    { onConflict: "content_type,content_id" },
+  );
+  if (error) fail("/research", error.message);
+  refresh();
+  done("/research", "Research hub SEO saved");
 }
