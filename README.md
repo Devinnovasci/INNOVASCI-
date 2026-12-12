@@ -1,8 +1,8 @@
-# InnovaSci AI Labs — Platforms
+# InnovaSci AI Labs — Platforms and Pipelines
 
-This repository contains the first implementation phase of the InnovaSci AI Labs
-website: the public **Platforms** module (`/platforms`, `/platforms/[slug]`), the
-private **CPMS** admin app in `apps/admin`, its Supabase schema/RLS/seed, and the
+This repository contains the first implementation phases of the InnovaSci AI Labs
+website: the public **Platforms** and **Pipelines** modules, the private **CPMS**
+and **PMS** admin app in `apps/admin`, its Supabase schema/RLS/seed, and the
 automated checks around it. `00_FOUNDATION.pdf` is the binding specification.
 
 ## What is implemented
@@ -32,6 +32,13 @@ automated checks around it. `00_FOUNDATION.pdf` is the binding specification.
   headers, platform registry and editor, capabilities, sub-components,
   logo/thumbnail selection, media library upload, categories, relationships,
   approval queue, revisions, audit and aggregate analytics.
+- `/pipelines` landing with database-driven platform sections, stage progress,
+  active and featured programs, ecosystem and partnership CTAs.
+- Pipeline hub, domain and program routes with per-platform stage templates,
+  data-driven filters, RSS and reviewed JSON-LD.
+- PMS pipeline, program and stage-template management, including drag-and-drop
+  stage reordering backed by an atomic database function.
+- Home pipeline teaser driven by `public_pipeline_summary()`.
 - Playwright end-to-end, axe accessibility, Vitest unit tests and Lighthouse CI.
 
 CPMS role rules are enforced in the database, not only in the UI: Content Admin
@@ -151,10 +158,11 @@ The e2e suite needs the fixture applied and these environment variables loaded
 
 Current results:
 
-- pgTAP: 91/91 passing.
-- Vitest: 16/16 passing.
-- Playwright: 15/15 passing, including no-JavaScript filters, dynamic fifth
-  category/platform with revalidation, unpublished exclusion and axe checks.
+- pgTAP: 149/149 passing.
+- Vitest: 18/18 passing.
+- Playwright: 28/28 passing, including no-JavaScript filters, dynamic platform
+  pipelines with revalidation, cross-template stage isolation, unpublished
+  exclusion and axe checks.
 - Lighthouse (desktop, production build): performance 100, accessibility 100,
   best practices 96, SEO 92–100.
 

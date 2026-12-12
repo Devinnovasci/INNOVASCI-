@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPlatformJsonLd, buildPlatformsCollectionJsonLd } from "@/lib/seo";
+import { buildPlatformJsonLd, buildPlatformsCollectionJsonLd, buildProgramJsonLd } from "@/lib/seo";
 
 const platform = {
   name: "LifeSynthara™",
@@ -40,5 +40,31 @@ describe("collection JSON-LD", () => {
     const list = json["@graph"][1] as { numberOfItems: number; itemListElement: unknown[] };
     expect(list.numberOfItems).toBe(2);
     expect(list.itemListElement).toHaveLength(2);
+  });
+});
+
+
+describe("program JSON-LD", () => {
+  const program = {
+    name: "Seed Development Program",
+    slug: "seed-development-program",
+    description: "A fixture program.",
+    domain_slug: "seed-development",
+    scientific_domain: ["Seed Development"],
+  };
+  const platform = { name: "AgriIntelliX™", slug: "agriintellix" };
+
+  it("does not emit ResearchProject before legal review", () => {
+    const json = buildProgramJsonLd(program, platform, null);
+    const types = json["@graph"].map((item) => item["@type"]);
+    expect(types).toContain("WebPage");
+    expect(types).not.toContain("ResearchProject");
+  });
+
+  it("emits ResearchProject only after legal review", () => {
+    const json = buildProgramJsonLd(program, platform, null, true);
+    const project = json["@graph"].find((item) => item["@type"] === "ResearchProject");
+    expect(project?.name).toBe("Seed Development Program");
+    expect(project?.funder).toMatchObject({ name: "AgriIntelliX™" });
   });
 });

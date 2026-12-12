@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin, requireAdminBase } from "@/lib/auth";
+import { COMMON_DOMAIN_METADATA_FIELDS, DOMAIN_METADATA_FIELDS } from "@/lib/constants";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 function text(form: FormData, key: string): string {
@@ -36,6 +37,7 @@ function done(path: string, message: string): never {
 function refresh() {
   revalidatePath("/");
   revalidatePath("/platforms");
+  revalidatePath("/pipelines");
   revalidatePath("/categories");
   revalidatePath("/media");
   revalidatePath("/relationships");
@@ -411,4 +413,448 @@ export async function verifyMfa(_previous: MfaVerifyState, form: FormData): Prom
   await supabase.from("profiles").update({ mfa_enrolled: true }).eq("id", user.id);
   refresh();
   redirect("/");
+}
+
+// ---------------------------------------------------------------------------
+// Pipelines and programs (PAGE_04)
+// ---------------------------------------------------------------------------
+
+function list(form: FormData, key: string): string[] {
+  return text(form, key)
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean);
+}
+
+export async function createPipeline(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may create pipelines");
+
+  const platformId = text(form, "platform_id");
+  const name = text(form, "name");
+  const slug = text(form, "slug");
+  const domain = nullable(form, "domain");
+  const domainSlug = nullable(form, "domain_slug");
+  if (!platformId || !name || !slug) fail("/pipelines", "Platform, name and slug are required");
+  if ((domain === null) !== (domainSlug === null)) {
+    fail("/pipelines", "Domain label and domain slug must be set together");
+  }
+
+  const insert: TableInsert<"pipelines"> = {
+    platform_id: platformId,
+    stage_template_id: nullable(form, "stage_template_id"),
+    name,
+    slug,
+    domain,
+    domain_slug: domainSlug,
+    pipeline_type: nullable(form, "pipeline_type"),
+    end_product_type: nullable(form, "end_product_type"),
+    description: nullable(form, "description"),
+    featured: checked(form, "featured"),
+    display_order: number(form, "display_order"),
+    status: "draft",
+    created_by: user.id,
+    updated_by: user.id,
+  };
+
+  const { data, error } = await supabase.from("pipelines").insert(insert).select("id").single();
+  if (error) fail("/pipelines", error.message);
+  refresh();
+  done(`/pipelines/${data.id}`, "Pipeline created");
+}
+
+export async function updatePipeline(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may edit pipelines");
+
+  const id = text(form, "id");
+  const domain = nullable(form, "domain");
+  const domainSlug = nullable(form, "domain_slug");
+  if ((domain === null) !== (domainSlug === null)) {
+    fail(`/pipelines/${id}`, "Domain label and domain slug must be set together");
+  }
+
+  const patch: TableUpdate<"pipelines"> = {
+    name: text(form, "name"),
+    stage_template_id: nullable(form, "stage_template_id"),
+    domain,
+    domain_slug: domainSlug,
+    pipeline_type: nullable(form, "pipeline_type"),
+    end_product_type: nullable(form, "end_product_type"),
+    description: nullable(form, "description"),
+    hero_image_id: nullable(form, "hero_image_id"),
+    featured: checked(form, "featured"),
+    display_order: number(form, "display_order"),
+    is_visible: checked(form, "is_visible"),
+    status: (text(form, "status") || "draft") as TableUpdate<"pipelines">["status"],
+    updated_by: user.id,
+  };
+  if (!patch.name) fail(`/pipelines/${id}`, "Name is required");
+
+  const { error } = await supabase.from("pipelines").update(patch).eq("id", id);
+  if (error) fail(`/pipelines/${id}`, error.message);
+  refresh();
+  done(`/pipelines/${id}`, "Pipeline saved");
+}
+
+export async function createStageTemplate(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may create stage templates");
+
+  const insert: TableInsert<"pipeline_stage_templates"> = {
+    name: text(form, "name"),
+    platform_id: nullable(form, "platform_id"),
+    status: "draft",
+    created_by: user.id,
+    updated_by: user.id,
+  };
+  if (!insert.name) fail("/pipelines", "Template name is required");
+
+  const { data, error } = await supabase
+    .from("pipeline_stage_templates")
+    .insert(insert)
+    .select("id")
+    .single();
+  if (error) fail("/pipelines", error.message);
+  refresh();
+  done(`/pipelines/templates/${data.id}`, "Stage template created");
+}
+
+export async function updateStageTemplate(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may edit stage templates");
+
+  const id = text(form, "id");
+  const { error } = await supabase
+    .from("pipeline_stage_templates")
+    .update({
+      name: text(form, "name"),
+      status: text(form, "status") as TableUpdate<"pipeline_stage_templates">["status"],
+      updated_by: user.id,
+    })
+    .eq("id", id);
+  if (error) fail(`/pipelines/templates/${id}`, error.message);
+  refresh();
+  done(`/pipelines/templates/${id}`, "Stage template saved");
+}
+
+export async function addPipelineStage(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may edit stages");
+
+  const templateId = text(form, "template_id");
+  const { error } = await supabase.from("pipeline_stage_template_stages").insert({
+    template_id: templateId,
+    position: number(form, "position"),
+    key: text(form, "key"),
+    label: text(form, "label"),
+    filter_group: nullable(form, "filter_group"),
+    is_advanced: checked(form, "is_advanced"),
+  });
+  if (error) fail(`/pipelines/templates/${templateId}`, error.message);
+  refresh();
+  done(`/pipelines/templates/${templateId}`, "Stage added");
+}
+
+export async function updatePipelineStage(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may edit stages");
+
+  const id = text(form, "id");
+  const templateId = text(form, "template_id");
+  const { error } = await supabase
+    .from("pipeline_stage_template_stages")
+    .update({
+      position: number(form, "position"),
+      key: text(form, "key"),
+      label: text(form, "label"),
+      filter_group: nullable(form, "filter_group"),
+      is_advanced: checked(form, "is_advanced"),
+    })
+    .eq("id", id);
+  if (error) fail(`/pipelines/templates/${templateId}`, error.message);
+  refresh();
+  done(`/pipelines/templates/${templateId}`, "Stage saved");
+}
+
+export async function movePipelineStage(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may reorder stages");
+
+  const id = text(form, "id");
+  const templateId = text(form, "template_id");
+  const direction = text(form, "direction");
+  const { error } = await supabase.rpc("move_pipeline_stage", {
+    p_stage_id: id,
+    p_direction: direction,
+  });
+  if (error) fail(`/pipelines/templates/${templateId}`, error.message);
+  refresh();
+  done(`/pipelines/templates/${templateId}`, "Stage order updated");
+}
+
+export async function reorderPipelineStages(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may reorder stages");
+
+  const templateId = text(form, "template_id");
+  const stageIds = text(form, "stage_ids")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+  const { error } = await supabase.rpc("reorder_pipeline_stages", {
+    p_template_id: templateId,
+    p_stage_ids: stageIds,
+  });
+  if (error) fail(`/pipelines/templates/${templateId}`, error.message);
+  refresh();
+  done(`/pipelines/templates/${templateId}`, "Stage order updated");
+}
+
+export async function deletePipelineStage(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may edit stages");
+
+  const id = text(form, "id");
+  const templateId = text(form, "template_id");
+  const { error } = await supabase.from("pipeline_stage_template_stages").delete().eq("id", id);
+  if (error) fail(`/pipelines/templates/${templateId}`, error.message);
+  refresh();
+  done(`/pipelines/templates/${templateId}`, "Stage removed");
+}
+
+export async function createProgram(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/pipelines", "System Admin cannot create programs");
+
+  const pipelineId = text(form, "pipeline_id");
+  const name = text(form, "name");
+  const slug = text(form, "slug");
+  if (!pipelineId || !name || !slug) fail(`/pipelines/${pipelineId}`, "Name and slug are required");
+
+  const { data: pipeline, error: pipelineError } = await supabase
+    .from("pipelines")
+    .select("platform_id")
+    .eq("id", pipelineId)
+    .maybeSingle();
+  if (pipelineError || !pipeline) fail(`/pipelines/${pipelineId}`, "Pipeline not found");
+
+  const insert: TableInsert<"programs"> = {
+    pipeline_id: pipelineId,
+    platform_id: pipeline.platform_id,
+    name,
+    slug,
+    program_type: nullable(form, "program_type"),
+    scientific_domain: list(form, "scientific_domain"),
+    description: nullable(form, "description"),
+    current_stage_key: nullable(form, "current_stage_key"),
+    status: (text(form, "status") || "active") as TableInsert<"programs">["status"],
+    priority: number(form, "priority"),
+    product_type: nullable(form, "product_type"),
+    status_content: "draft",
+    created_by: user.id,
+    updated_by: user.id,
+  };
+  if (profile.role === "super_admin") {
+    insert.featured = checked(form, "featured");
+    insert.is_visible = checked(form, "is_visible");
+    insert.show_in_public_lists = checked(form, "show_in_public_lists");
+  }
+
+  const { data, error } = await supabase.from("programs").insert(insert).select("id").single();
+  if (error) fail(`/pipelines/${pipelineId}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${data.id}`, "Program created as a draft");
+}
+
+export async function updateProgram(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/pipelines", "System Admin cannot edit programs");
+
+  const id = text(form, "id");
+  const requestedContentStatus = text(form, "status_content") || "draft";
+  if (profile.role === "content_admin" && !["draft", "in_review"].includes(requestedContentStatus)) {
+    fail(`/pipelines/programs/${id}`, "Content Admin may only save drafts or submit for review");
+  }
+
+  const metadataRaw = nullable(form, "domain_metadata");
+  let domainMetadata: Record<string, unknown> = {};
+  if (metadataRaw) {
+    try {
+      const parsed = JSON.parse(metadataRaw) as unknown;
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        fail(`/pipelines/programs/${id}`, "Domain metadata must be a JSON object");
+      }
+      domainMetadata = parsed as Record<string, unknown>;
+    } catch {
+      fail(`/pipelines/programs/${id}`, "Domain metadata must be valid JSON");
+    }
+  }
+  const typedMetadataKeys = new Set(
+    [...COMMON_DOMAIN_METADATA_FIELDS, ...Object.values(DOMAIN_METADATA_FIELDS).flat()].map(([key]) => key),
+  );
+  for (const key of new Set(form.keys())) {
+    if (!key.startsWith("meta_")) continue;
+    const metadataKey = key.slice("meta_".length);
+    if (!typedMetadataKeys.has(metadataKey)) continue;
+    const value = text(form, key);
+    if (value) domainMetadata[metadataKey] = value;
+    else delete domainMetadata[metadataKey];
+  }
+
+  const sectionTypes = form
+    .getAll("detail_sections")
+    .filter((value): value is string => typeof value === "string" && value.length > 0);
+
+  const patch: TableUpdate<"programs"> = {
+    name: text(form, "name"),
+    slug: text(form, "slug"),
+    program_type: nullable(form, "program_type"),
+    scientific_domain: list(form, "scientific_domain"),
+    description: nullable(form, "description"),
+    current_stage_key: nullable(form, "current_stage_key"),
+    status: (text(form, "status") || "active") as TableUpdate<"programs">["status"],
+    priority: number(form, "priority"),
+    product_type: nullable(form, "product_type"),
+    domain_metadata: domainMetadata as TableUpdate<"programs">["domain_metadata"],
+    detail_sections: sectionTypes.map((type, index) => ({ type, enabled: true, position: index + 1 })),
+    status_content: requestedContentStatus as TableUpdate<"programs">["status_content"],
+    updated_by: user.id,
+  };
+  if (!patch.name || !patch.slug) fail(`/pipelines/programs/${id}`, "Name and slug are required");
+
+  if (profile.role === "super_admin") {
+    patch.featured = checked(form, "featured");
+    patch.is_visible = checked(form, "is_visible");
+    patch.show_in_public_lists = checked(form, "show_in_public_lists");
+    patch.licensing_status = nullable(form, "licensing_status");
+    patch.partnership_status = (nullable(form, "partnership_status") || null) as TableUpdate<"programs">["partnership_status"];
+  }
+
+  const { error } = await supabase.from("programs").update(patch).eq("id", id);
+  if (error) fail(`/pipelines/programs/${id}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${id}`, "Program saved");
+}
+
+export async function requestProgramSignoff(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may request program sign-off");
+
+  const id = text(form, "id");
+  const { error } = await supabase.from("publish_approvals").upsert(
+    {
+      content_type: "programs",
+      content_id: id,
+      required_signoff_role: "system_admin",
+      status: "pending",
+      requested_by: user.id,
+      approved_by: null,
+      approved_at: null,
+      notes: nullable(form, "notes"),
+    },
+    { onConflict: "content_type,content_id,required_signoff_role" },
+  );
+  if (error) fail(`/pipelines/programs/${id}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${id}`, "Program sign-off requested");
+}
+
+export async function publishProgram(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may publish programs");
+
+  const id = text(form, "id");
+  const { error } = await supabase
+    .from("programs")
+    .update({ status_content: "published" })
+    .eq("id", id);
+  if (error) fail(`/pipelines/programs/${id}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${id}`, "Program published");
+}
+
+export async function setPartnershipStatus(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may set partnership status");
+
+  const id = text(form, "id");
+  if (form.get("confirm_partnership") !== "on") {
+    fail(`/pipelines/programs/${id}`, "Confirm the partnership/licensing statement before saving");
+  }
+  const status = nullable(form, "partnership_status");
+  const { error } = await supabase
+    .from("programs")
+    .update({
+      partnership_status: status as TableUpdate<"programs">["partnership_status"],
+      licensing_status: nullable(form, "licensing_status"),
+      updated_by: user.id,
+    })
+    .eq("id", id);
+  if (error) fail(`/pipelines/programs/${id}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${id}`, "Partnership status saved");
+}
+
+export async function addProgramMilestone(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may manage milestones");
+
+  const programId = text(form, "program_id");
+  const { error } = await supabase.from("program_milestones").insert({
+    program_id: programId,
+    stage_key: text(form, "stage_key"),
+    state: text(form, "state") as TableInsert<"program_milestones">["state"],
+    event_date: nullable(form, "event_date"),
+    title: nullable(form, "title"),
+    description: nullable(form, "description"),
+    status: (text(form, "status") || "draft") as TableInsert<"program_milestones">["status"],
+    created_by: user.id,
+    updated_by: user.id,
+  });
+  if (error) fail(`/pipelines/programs/${programId}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${programId}`, "Milestone added");
+}
+
+export async function addProgramLink(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/pipelines", "Only a Super Admin may manage program links");
+
+  const programId = text(form, "program_id");
+  const { error } = await supabase.from("program_links").insert({
+    program_id: programId,
+    link_type: text(form, "link_type") as TableInsert<"program_links">["link_type"],
+    label: nullable(form, "label"),
+    url: nullable(form, "url"),
+    created_by: user.id,
+    updated_by: user.id,
+  });
+  if (error) fail(`/pipelines/programs/${programId}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${programId}`, "Program link added");
+}
+
+export async function upsertProgramSeo(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/pipelines", "System Admin cannot edit SEO");
+
+  const programId = text(form, "program_id");
+  const { error } = await supabase.from("seo_meta").upsert(
+    {
+      content_type: "programs",
+      content_id: programId,
+      title: nullable(form, "title"),
+      description: nullable(form, "description"),
+      canonical_path: nullable(form, "canonical_path"),
+      noindex: checked(form, "noindex"),
+      structured_data_reviewed: checked(form, "structured_data_reviewed"),
+      created_by: user.id,
+      updated_by: user.id,
+    },
+    { onConflict: "content_type,content_id" },
+  );
+  if (error) fail(`/pipelines/programs/${programId}`, error.message);
+  refresh();
+  done(`/pipelines/programs/${programId}`, "Program SEO saved");
 }

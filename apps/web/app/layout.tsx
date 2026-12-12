@@ -3,7 +3,7 @@ import "@innovasci/ui/tokens.css";
 import "./globals.css";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getPlatformMenu } from "@/lib/data";
+import { getPipelineMenu, getPlatformMenu } from "@/lib/data";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
@@ -36,7 +36,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const menu = await getPlatformMenu();
+  const [menu, pipelineMenu] = await Promise.all([getPlatformMenu(), getPipelineMenu()]);
 
   return (
     <html lang="en">
@@ -47,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        <SiteHeader categories={menu} />
+        <SiteHeader categories={menu} pipelineMenu={pipelineMenu} />
         <main id="main" className="flex-1">
           {children}
         </main>

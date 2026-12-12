@@ -6,6 +6,7 @@ export type PublicSchema = Database["public"];
 export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"];
 export type TableInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"];
 export type TableUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"];
+export type Views<T extends keyof PublicSchema["Views"]> = PublicSchema["Views"][T]["Row"];
 export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T];
 
 export type Platform = Tables<"platforms">;
@@ -16,6 +17,17 @@ export type PlatformRelationship = Tables<"platform_relationships">;
 export type PlatformTechnologyLink = Tables<"platform_technology_links">;
 export type Branch = Tables<"branches">;
 export type Pipeline = Tables<"pipelines">;
+export type PipelineStageTemplate = Tables<"pipeline_stage_templates">;
+export type PipelineStage = Tables<"pipeline_stage_template_stages">;
+export type Program = Tables<"programs">;
+export type ProgramMilestone = Tables<"program_milestones">;
+export type ProgramLink = Tables<"program_links">;
+export type PublicPipeline = Views<"v_public_pipelines">;
+export type PublicProgram = Views<"v_public_programs">;
+export type PipelineSummary =
+  Database["public"]["Functions"]["public_pipeline_summary"]["Returns"][number];
+export type ProgramSearchResult =
+  Database["public"]["Functions"]["search_programs"]["Returns"][number];
 export type SeoMeta = Tables<"seo_meta">;
 export type Page = Tables<"pages">;
 export type PageSection = Tables<"page_sections">;

@@ -48,3 +48,62 @@ export const SENSITIVE_RELATIONSHIPS = new Set([
   "serves_models",
   "feeds_data",
 ]);
+
+export const PROGRAM_STATUSES = [
+  "active",
+  "paused",
+  "completed",
+  "partnered",
+  "licensed",
+  "discontinued",
+  "confidential",
+] as const;
+
+export const PARTNERSHIP_STATUSES = [
+  "internal",
+  "strategic_partnership",
+  "available_for_partnership",
+  "available_for_licensing",
+  "licensed",
+  "confidential",
+] as const;
+
+export const PROGRAM_CONTENT_STATUSES = ["draft", "in_review", "approved", "published", "archived"] as const;
+
+export const DOMAIN_METADATA_FIELDS: Record<string, Array<[string, string]>> = {
+  therapeutic: [
+    ["therapeutic_area", "Therapeutic area"],
+    ["indication", "Indication"],
+    ["target", "Molecular target"],
+    ["modality", "Modality"],
+    ["discovery_method", "Discovery method"],
+    ["lead_candidate", "Lead candidate"],
+    ["evidence", "Evidence summary"],
+  ],
+  agricultural: [
+    ["agricultural_domain", "Agricultural domain"],
+    ["target_seed_system", "Target crop / seed system"],
+    ["trait_objective", "Trait objective"],
+    ["application", "Application"],
+    ["computational_studies", "Computational studies"],
+    ["laboratory_studies", "Laboratory studies"],
+    ["field_studies", "Field studies"],
+    ["safety_regulatory", "Safety / regulatory status"],
+    ["commercialization_status", "Commercialization status"],
+  ],
+  materials: [
+    ["material_domain", "Materials domain"],
+    ["material_application", "Application"],
+    ["product_form", "Product form"],
+    ["performance_metrics", "Performance metrics"],
+  ],
+};
+
+export const COMMON_DOMAIN_METADATA_FIELDS: Array<[string, string]> = [
+  ["overview", "Program overview"],
+  ["scientific_rationale", "Scientific rationale"],
+  ["computational_work", "Computational work"],
+  ["experimental_validation", "Experimental validation"],
+  ["data_evidence", "Data / evidence"],
+  ["development_timeline", "Development timeline"],
+];

@@ -2,8 +2,11 @@
   "ci": {
     "collect": {
       "url": [
+        "http://localhost:3000/",
         "http://localhost:3000/platforms",
-        "http://localhost:3000/platforms/lifesynthara"
+        "http://localhost:3000/platforms/lifesynthara",
+        "http://localhost:3000/pipelines",
+        "http://localhost:3000/pipelines/agriintellix/seed-development/seed-development-program"
       ],
       "numberOfRuns": 1,
       "settings": {

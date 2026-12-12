@@ -58,7 +58,18 @@ MFA, `X-Robots-Tag: noindex`, and database-enforced role rules. Create an Auth u
 `profiles.role`. The media library uploads to the `public-media` bucket and the
 profile editor selects logo/thumbnail assets from it.
 
+## Pipelines
+
+PAGE_04 is implemented. Public routes live under `apps/web/app/pipelines`, with
+an RSS feed at `/pipelines/rss.xml` and its alternate link in page metadata.
+Landing and menu sections are grouped by platform display order. Program publish
+requires a `system_admin` sign-off on the transition to `published`; stage
+templates support add, edit, delete and atomic reorder (drag-and-drop plus
+keyboard controls) through `reorder_pipeline_stages`. The PMS program editor
+includes typed per-pipeline domain metadata fields and detail-section controls.
+The Home teaser reads `public_pipeline_summary()`.
+
 ## Next phase
 
-Implement the remaining public pages: Pipelines, Research, Branches, About,
-Media, Benchmarks, Collaborations, Careers, Investors and PAGE_12.
+Implement the remaining public pages: Research, Branches, About, Media,
+Benchmarks, Collaborations, Careers, Investors and PAGE_12.
