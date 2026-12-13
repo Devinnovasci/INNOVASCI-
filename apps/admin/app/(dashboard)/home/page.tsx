@@ -162,7 +162,7 @@ export default async function HomeAdminPage({
           <h2 className="text-lg font-semibold text-ink">Home Sections</h2>
           <p className="mt-1 text-sm text-ink-muted">The 13 positions are locked. Section copy is stored in page_sections.data.</p>
         </div>
-        {sections.length === 0 ? <p className="text-sm text-ink-muted">No Home sections found. Re-run migration 0100_home.sql.</p> : null}
+        {sections.length === 0 ? <p className="text-sm text-ink-muted">No Home sections found. Re-run migration 0819_home.sql.</p> : null}
         {sections.map((section) => <SectionForm key={String(section.id)} section={section} role={profile.role} />)}
       </section>
 

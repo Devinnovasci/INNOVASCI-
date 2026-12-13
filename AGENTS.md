@@ -266,7 +266,7 @@ rows. Home never stores scientific facts or fabricated fallbacks. Admin editing
 is at `/home` in CPMS (Content Admin drafts, Super Admin publishes, System Admin
 is read-only for copy). Revalidate with tags `home`, `nav`, `footer` through
 `supabase/functions/revalidate-home`. Tests:
-`supabase/tests/0100_home_test.sql` and `apps/web/e2e/home.spec.ts`; details in
+`supabase/tests/0819_home_test.sql` and `apps/web/e2e/home.spec.ts`; details in
 `docs/home.md`.
 
 Verification for PAGE_01: `./scripts/db/run_local.sh` (830 pgTAP assertions),

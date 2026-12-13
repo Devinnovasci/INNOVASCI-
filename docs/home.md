@@ -74,7 +74,7 @@ only includes the logo and social `sameAs` URLs that come from published rows.
 
 ## Tests
 
-- `supabase/tests/0100_home_test.sql` — structure, locked seed, RLS, role
+- `supabase/tests/0819_home_test.sql` — structure, locked seed, RLS, role
   boundaries, navigation guards, footer publication and featured-pointer
   validation.
 - `apps/web/e2e/home.spec.ts` — locked section order, locked nav labels,
