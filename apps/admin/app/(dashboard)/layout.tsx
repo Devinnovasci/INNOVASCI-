@@ -8,6 +8,8 @@ const links = [
   { href: "/platforms", label: "Platform registry" },
   { href: "/pipelines", label: "Pipelines" },
   { href: "/branches", label: "Branches" },
+  { href: "/benchmarks", label: "Benchmarks" },
+  { href: "/collaborations", label: "Collaborations" },
   { href: "/research", label: "Research" },
   { href: "/categories", label: "Categories" },
   { href: "/media", label: "Media" },

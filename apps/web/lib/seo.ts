@@ -1,6 +1,8 @@
 import type { PipelineSummary, Platform, PublicPipeline, PublicProgram, ResearchPublication } from "@innovasci/db";
 import type { BranchGroup } from "./branches";
 import type { ResearchLanding } from "./research";
+import type { BenchmarkSummary } from "./benchmarks";
+import type { CaseStudy, Partner } from "./collaborations";
 import { PLATFORM_TYPE_LABELS, SITE_NAME, absoluteUrl, type PlatformType } from "./site";
 
 type JsonLdGraph = {
@@ -425,5 +427,212 @@ export function buildAboutJsonLd(input: {
   return {
     "@context": "https://schema.org",
     "@graph": [organization, page, { "@type": "BreadcrumbList", itemListElement: crumbs }],
+  };
+}
+
+export function buildBenchmarksCollectionJsonLd(
+  benchmarks: Array<Pick<BenchmarkSummary, "name" | "slug" | "domainSlug" | "description">>,
+): JsonLdGraph {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: `Benchmarks — ${SITE_NAME}`,
+        url: absoluteUrl("/benchmarks"),
+        description: "Scientific AI evaluation and benchmarking infrastructure.",
+      },
+      {
+        "@type": "ItemList",
+        numberOfItems: benchmarks.length,
+        itemListElement: benchmarks.map((benchmark, index) => {
+          const item: Record<string, unknown> = {
+            "@type": "Dataset",
+            name: benchmark.name,
+            url: absoluteUrl(`/benchmarks/${benchmark.domainSlug}/${benchmark.slug}`),
+          };
+          if (benchmark.description) item.description = benchmark.description;
+          return { "@type": "ListItem", position: index + 1, item };
+        }),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Benchmarks", item: absoluteUrl("/benchmarks") },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildBenchmarkJsonLd(
+  benchmark: Pick<BenchmarkSummary, "name" | "slug" | "domainSlug" | "domainName" | "description" | "version" | "datasetName" | "datasetVersion" | "datasetLicense" | "citation">,
+): JsonLdGraph {
+  const url = absoluteUrl(`/benchmarks/${benchmark.domainSlug}/${benchmark.slug}`);
+  const dataset: Record<string, unknown> = {
+    "@type": "Dataset",
+    name: benchmark.name,
+    url,
+    version: benchmark.version,
+    creator: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+    isPartOf: { "@type": "CollectionPage", name: "Benchmarks", url: absoluteUrl("/benchmarks") },
+  };
+  if (benchmark.description) dataset.description = benchmark.description;
+  if (benchmark.datasetName) dataset.alternateName = benchmark.datasetName;
+  if (benchmark.datasetVersion) dataset.datasetVersion = benchmark.datasetVersion;
+  if (benchmark.datasetLicense) dataset.license = benchmark.datasetLicense;
+  if (benchmark.citation) dataset.citation = benchmark.citation;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      dataset,
+      {
+        "@type": "WebPage",
+        name: benchmark.name,
+        url,
+        about: { "@type": "Dataset", name: benchmark.name },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Benchmarks", item: absoluteUrl("/benchmarks") },
+          { "@type": "ListItem", position: 3, name: benchmark.domainName, item: absoluteUrl("/benchmarks/explorer") },
+          { "@type": "ListItem", position: 4, name: benchmark.name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildCollaborationsCollectionJsonLd(
+  partners: Array<Pick<Partner, "name" | "slug" | "shortDescription">>,
+): JsonLdGraph {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": absoluteUrl("/#organization"),
+        name: SITE_NAME,
+        url: absoluteUrl("/"),
+      },
+      {
+        "@type": "CollectionPage",
+        name: `Collaborations & Partnerships — ${SITE_NAME}`,
+        url: absoluteUrl("/collaborations"),
+        about: { "@id": absoluteUrl("/#organization") },
+      },
+      {
+        "@type": "ItemList",
+        numberOfItems: partners.length,
+        itemListElement: partners.map((partner, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Organization",
+            name: partner.name,
+            url: absoluteUrl(`/collaborations/partners/${partner.slug}`),
+            ...(partner.shortDescription ? { description: partner.shortDescription } : {}),
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Collaborations & Partnerships", item: absoluteUrl("/collaborations") },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildPartnerJsonLd(partner: Pick<Partner, "name" | "slug" | "logoUrl" | "website" | "shortDescription">): JsonLdGraph {
+  const organization: Record<string, unknown> = {
+    "@type": "Organization",
+    name: partner.name,
+    url: absoluteUrl(`/collaborations/partners/${partner.slug}`),
+  };
+  if (partner.logoUrl) organization.logo = partner.logoUrl;
+  if (partner.website) organization.sameAs = [partner.website];
+  if (partner.shortDescription) organization.description = partner.shortDescription;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Collaborations & Partnerships", item: absoluteUrl("/collaborations") },
+          { "@type": "ListItem", position: 3, name: "Partners", item: absoluteUrl("/collaborations/partners") },
+          { "@type": "ListItem", position: 4, name: partner.name, item: absoluteUrl(`/collaborations/partners/${partner.slug}`) },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildCaseStudyJsonLd(
+  study: Pick<CaseStudy, "title" | "slug" | "seoDescription">,
+  partner: Pick<Partner, "name" | "slug"> | null,
+): JsonLdGraph {
+  const url = absoluteUrl(`/collaborations/case-studies/${study.slug}`);
+  const article: Record<string, unknown> = {
+    "@type": "Article",
+    headline: study.title,
+    url,
+    author: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: absoluteUrl("/") },
+  };
+  if (study.seoDescription) article.description = study.seoDescription;
+  if (partner) article.about = { "@type": "Organization", name: partner.name, url: absoluteUrl(`/collaborations/partners/${partner.slug}`) };
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      article,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Collaborations & Partnerships", item: absoluteUrl("/collaborations") },
+          { "@type": "ListItem", position: 3, name: "Case Studies", item: absoluteUrl("/collaborations/case-studies") },
+          { "@type": "ListItem", position: 4, name: study.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildCollaborationPageJsonLd(input: {
+  name: string;
+  description?: string | null;
+  route: string;
+  parentName: string;
+  parentRoute: string;
+}): JsonLdGraph {
+  const page: Record<string, unknown> = {
+    "@type": "WebPage",
+    name: input.name,
+    url: absoluteUrl(input.route),
+  };
+  if (input.description) page.description = input.description;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      page,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Collaborations & Partnerships", item: absoluteUrl("/collaborations") },
+          { "@type": "ListItem", position: 3, name: input.parentName, item: absoluteUrl(input.parentRoute) },
+          { "@type": "ListItem", position: 4, name: input.name, item: absoluteUrl(input.route) },
+        ],
+      },
+    ],
   };
 }

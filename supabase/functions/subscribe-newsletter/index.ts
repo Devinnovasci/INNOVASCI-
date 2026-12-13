@@ -9,7 +9,7 @@ async function sha256(value: string): Promise<string> {
 }
 
 async function turnstile(token: string, ip: string | null): Promise<boolean> {
-  const secret = Deno.env.get("TURNSTILE_SECRET");
+  const secret = Deno.env.get("TURNSTILE_SECRET_KEY") ?? Deno.env.get("TURNSTILE_SECRET");
   if (!secret) return true;
   if (!token) return false;
   const form = new FormData();

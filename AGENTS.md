@@ -192,7 +192,35 @@ Revalidate with tags `about` and `nav` through
 `supabase/tests/0804_about_test.sql`. Browser flow:
 `apps/web/e2e/about.spec.ts`. Details are in `docs/about.md`.
 
+## Benchmarks
+
+PAGE_08 is implemented at `/benchmarks`, `/benchmarks/explorer`,
+`/benchmarks/leaderboard`, `/benchmarks/methodology` and `/benchmarks/submit`.
+Public reads come from `v_public_benchmarks`, `v_public_results` and
+`v_public_leaderboard`; results expose only public visibility under a public
+benchmark, and leaderboards stay per-dimension. Publishing requires the
+Researcher -> Scientific -> Technical -> Super Admin approval chain,
+`benchmark_publish_guard()` and `benchmark_approval_guard()`; internal results
+need a confidential reviewer scope. Evaluation is dispatched to ISCF only.
+The BMS editor is `/benchmarks` in CPMS, including taxonomy, datasets,
+protocols, results, approvals, reviewer scopes and dataset kinds. Database rules
+are covered by `supabase/tests/0805_benchmarks_test.sql`; browser sections and
+axe checks by `apps/web/e2e/benchmarks-collaborations.spec.ts`.
+
+## Collaborations
+
+PAGE_10 is implemented at `/collaborations` and its partner, area, project,
+case-study and partner-with-us routes. Partners, collaborations and projects
+are separate tables; branch/platform/research/pipeline/publication/media links
+are foreign keys. Public reads use `v_public_*` views and RLS; unlisted records
+are fetched server-side by slug and rendered `noindex`. Partnership documents
+default to `internal_only`, are served through the public document Route
+Handler only when public and clean, and have no anon/authenticated storage
+policy under `partnerships/`. The CoMS editor is `/collaborations` in CPMS.
+Applications use Turnstile, honeypot, rate limiting, scanned uploads, a
+`PARTNER-APP-YYYY-NNNNNN` reference and `contact_routes` recipients. Database
+rules are covered by `supabase/tests/0806_collaborations_test.sql`.
+
 ## Next phase
 
-Implement the remaining public pages: Benchmarks, Collaborations, Careers,
-Investors and PAGE_12.
+Implement the remaining public pages: Careers, Investors and PAGE_12.
