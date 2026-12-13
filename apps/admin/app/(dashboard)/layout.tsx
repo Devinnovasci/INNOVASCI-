@@ -4,6 +4,7 @@ import { signOut } from "../actions";
 
 const links = [
   { href: "/", label: "Overview" },
+  { href: "/home", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/platforms", label: "Platform registry" },
   { href: "/pipelines", label: "Pipelines" },

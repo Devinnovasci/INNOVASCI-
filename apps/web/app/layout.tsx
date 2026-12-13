@@ -8,6 +8,7 @@ import { getBranchMenu } from "@/lib/branches";
 import { getBenchmarkMenu } from "@/lib/benchmarks";
 import { getPipelineMenu, getPlatformMenu } from "@/lib/data";
 import { getMediaCategories } from "@/lib/media";
+import { getFooterData, getNavItems } from "@/lib/home";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 300;
@@ -40,13 +41,15 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [menu, pipelineMenu, branchMenu, mediaMenu, aboutMenu, benchmarkMenu] = await Promise.all([
+  const [menu, pipelineMenu, branchMenu, mediaMenu, aboutMenu, benchmarkMenu, navItems, footer] = await Promise.all([
     getPlatformMenu(),
     getPipelineMenu(),
     getBranchMenu(),
     getMediaCategories(true),
     getAboutMenu(),
     getBenchmarkMenu(),
+    getNavItems(),
+    getFooterData(),
   ]);
 
   return (
@@ -58,11 +61,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         >
           Skip to main content
         </a>
-        <SiteHeader categories={menu} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
+        <SiteHeader navItems={navItems} categories={menu} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <SiteFooter categories={menu} />
+        <SiteFooter categories={menu} groups={footer.groups} navItems={navItems} />
       </body>
     </html>
   );

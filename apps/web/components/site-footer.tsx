@@ -1,17 +1,54 @@
 import Link from "next/link";
 import type { MenuCategory } from "@/lib/data";
-import { NAV_ITEMS, SITE_NAME } from "@/lib/site";
+import type { FooterGroup } from "@/lib/home";
+import { NAV_ITEMS, SITE_NAME, type NavItem } from "@/lib/site";
 
-export function SiteFooter({ categories }: { categories: MenuCategory[] }) {
+function LinkList({ links }: { links: Array<{ id: string; label: string; href: string }> }) {
+  return (
+    <ul className="mt-3 space-y-2">
+      {links.map((link) => (
+        <li key={link.id}>
+          <Link
+            href={link.href}
+            className="rounded-sm text-sm text-ink-muted hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          >
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SiteFooter({
+  categories,
+  groups = [],
+  navItems = NAV_ITEMS,
+}: {
+  categories: MenuCategory[];
+  groups?: FooterGroup[];
+  navItems?: NavItem[];
+}) {
   return (
     <footer className="mt-20 border-t border-line bg-muted">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-3 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
           <p className="text-base font-semibold text-ink">{SITE_NAME}</p>
           <p className="mt-2 max-w-measure text-sm text-ink-muted">
             Scientific platforms, pipelines and research programs. Published content only.
           </p>
         </div>
+
+        {groups.map((group) => (
+          <div key={group.id}>
+            <h2 className="text-sm font-semibold text-ink">{group.title}</h2>
+            {group.links.length === 0 ? (
+              <p className="mt-3 text-sm text-ink-muted">No links published yet.</p>
+            ) : (
+              <LinkList links={group.links} />
+            )}
+          </div>
+        ))}
         <div>
           <h2 className="text-sm font-semibold text-ink">Platforms</h2>
           {categories.length === 0 ? (
@@ -31,21 +68,23 @@ export function SiteFooter({ categories }: { categories: MenuCategory[] }) {
             </ul>
           )}
         </div>
-        <div>
-          <h2 className="text-sm font-semibold text-ink">Site</h2>
-          <ul className="mt-3 grid grid-cols-2 gap-2">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="rounded-sm text-sm text-ink-muted hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {groups.length === 0 ? (
+          <div>
+            <h2 className="text-sm font-semibold text-ink">Site</h2>
+            <ul className="mt-3 grid grid-cols-2 gap-2">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="rounded-sm text-sm text-ink-muted hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
       <div className="border-t border-line px-4 py-4 text-center text-xs text-ink-muted">
         © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
