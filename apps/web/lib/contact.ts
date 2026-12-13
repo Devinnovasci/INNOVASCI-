@@ -53,8 +53,8 @@ export async function getContactPage(categorySlug?: string): Promise<{
     rows(supabase, "contact_form_fields", (q) => q.order("position")),
     rows(supabase, "office_locations", (q) => q.eq("status", "published").order("display_order")),
     rows(supabase, "contact_faqs", (q) => q.eq("status", "published").order("display_order")),
-    rows(supabase, "platforms", (q) => q.eq("status", "published").eq("archived_at", null).order("display_order")),
-    rows(supabase, "branches", (q) => q.eq("status", "published").eq("archived_at", null).order("display_order")),
+    rows(supabase, "platforms", (q) => q.eq("status", "published").is("archived_at", null).order("display_order")),
+    rows(supabase, "branches", (q) => q.eq("status", "published").is("archived_at", null).order("display_order")),
   ]);
   const page = pages[0] ?? null;
   const pageSections = page ? sections.filter((section) => section.page_id === page.id && section.status === "published" && !section.archived_at) : [];

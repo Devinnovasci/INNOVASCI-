@@ -633,7 +633,7 @@ as
 select
   c.id, c.title, c.slug, c.description, c.objective, c.collaboration_status,
   c.start_date, c.end_date, c.featured, c.status, c.partner_id,
-  p.name as partner_name, p.slug as partner_slug,
+  p.name as partner_name, p.slug as partner_slug, p.partner_status as partner_status,
   m.name as model_name, m.slug as model_slug,
   a.name as area_name, a.slug as area_slug,
   c.related_research_id, rp.name as research_name, rp.slug as research_slug,
