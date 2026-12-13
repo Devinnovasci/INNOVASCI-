@@ -35,7 +35,18 @@
         "http://localhost:3000/research/iird/facilities",
         "http://localhost:3000/research/iird/lifecycle",
         "http://localhost:3000/research/iird/explore",
-        "http://localhost:3000/research/iird/technology/transfer"
+        "http://localhost:3000/research/iird/technology/transfer",
+        "http://localhost:3000/benchmarks",
+        "http://localhost:3000/benchmarks/explorer",
+        "http://localhost:3000/benchmarks/leaderboard",
+        "http://localhost:3000/benchmarks/methodology",
+        "http://localhost:3000/benchmarks/submit",
+        "http://localhost:3000/collaborations",
+        "http://localhost:3000/collaborations/partners",
+        "http://localhost:3000/collaborations/areas",
+        "http://localhost:3000/collaborations/projects",
+        "http://localhost:3000/collaborations/case-studies",
+        "http://localhost:3000/collaborations/partner-with-us"
       ],
       "numberOfRuns": 1,
       "settings": {

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ContentCategory } from "@innovasci/db";
 import type { AboutMenuGroup } from "@/lib/about";
+import type { BenchmarkDomain } from "@/lib/benchmarks";
 import type { BranchGroup } from "@/lib/branches";
 import type { MenuCategory, PipelineMenuItem } from "@/lib/data";
 import { NAV_ITEMS } from "@/lib/site";
@@ -120,6 +121,60 @@ function PipelinesMegaMenu({
         >
           VIEW ALL PIPELINES →
         </Link>
+      </div>
+    </div>
+  );
+}
+
+
+function BenchmarksMegaMenu({ domains, compact = false }: { domains: BenchmarkDomain[]; compact?: boolean }) {
+  const links = [
+    ["Overview", "/benchmarks"],
+    ["Explorer", "/benchmarks/explorer"],
+    ["Leaderboard", "/benchmarks/leaderboard"],
+    ["Methodology", "/benchmarks/methodology"],
+    ["Submit a Model", "/benchmarks/submit"],
+  ] as const;
+  return (
+    <div
+      data-benchmark-menu
+      className={
+        compact
+          ? "mt-2 space-y-4 border-l border-line pl-4"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,58rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+      }
+    >
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-6">
+        {domains.map((domain) => (
+          <div key={domain.id}>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <Link href={`/benchmarks/explorer?domain=${encodeURIComponent(domain.slug)}`} className="rounded-sm hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">
+                {domain.name}
+              </Link>
+            </p>
+            <ul className="mt-3 space-y-2">
+              {domain.categories.slice(0, 6).map((category) => (
+                <li key={category.id}>
+                  <Link href={`/benchmarks/explorer?domain=${encodeURIComponent(domain.slug)}&category=${encodeURIComponent(category.slug)}`} className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">CROSS-DOMAIN</p>
+          <ul className="mt-3 space-y-2">
+            {links.map(([label, href]) => (
+              <li key={href}><Link href={href} className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">{label}</Link></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {domains.length === 0 ? <p className="mt-4 text-sm text-ink-muted">Benchmark domains appear here once published.</p> : null}
+      <div className="mt-5 border-t border-line pt-4">
+        <Link href="/benchmarks" className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">VIEW ALL BENCHMARKS →</Link>
       </div>
     </div>
   );
@@ -306,12 +361,14 @@ function DesktopNav({
   branchMenu,
   mediaMenu,
   aboutMenu,
+  benchmarkMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
   aboutMenu: AboutMenuGroup[];
+  benchmarkMenu: BenchmarkDomain[];
 }) {
   return (
     <nav aria-label="Primary" className="hidden lg:block">
@@ -369,6 +426,19 @@ function DesktopNav({
               </li>
             );
           }
+          if (item.megaMenu === "benchmarks") {
+            return (
+              <li key={item.href} className="relative">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                  </summary>
+                  <BenchmarksMegaMenu domains={benchmarkMenu} />
+                </details>
+              </li>
+            );
+          }
           if (item.megaMenu === "media") {
             return (
               <li key={item.href} className="relative">
@@ -404,12 +474,14 @@ function MobileNav({
   branchMenu,
   mediaMenu,
   aboutMenu,
+  benchmarkMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
   aboutMenu: AboutMenuGroup[];
+  benchmarkMenu: BenchmarkDomain[];
 }) {
   return (
     <details className="lg:hidden">
@@ -467,6 +539,18 @@ function MobileNav({
                 </li>
               );
             }
+            if (item.megaMenu === "benchmarks") {
+              return (
+                <li key={item.href}>
+                  <details>
+                    <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                      {item.label}
+                    </summary>
+                    <BenchmarksMegaMenu domains={benchmarkMenu} compact />
+                  </details>
+                </li>
+              );
+            }
             if (item.megaMenu === "media") {
               return (
                 <li key={item.href}>
@@ -502,20 +586,22 @@ export function SiteHeader({
   branchMenu,
   mediaMenu,
   aboutMenu,
+  benchmarkMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
   aboutMenu: AboutMenuGroup[];
+  benchmarkMenu: BenchmarkDomain[];
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="ml-auto flex items-center gap-2">
-          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} />
-          <MobileNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} />
+          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
+          <MobileNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
         </div>
       </div>
     </header>

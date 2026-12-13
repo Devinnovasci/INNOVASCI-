@@ -17,7 +17,7 @@ begin
       array['application/pdf', 'application/msword',
             'application/vnd.openxmlformats-officedocument.wordprocessingml.document']),
     ('submissions', 'submissions', false, 26214400,
-      array['application/pdf', 'image/png', 'image/jpeg', 'image/webp'])
+      array['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/png', 'image/jpeg', 'image/webp'])
   on conflict (id) do nothing;
 
   if to_regclass('storage.objects') is null then
@@ -34,6 +34,6 @@ begin
   execute 'create policy public_media_update on storage.objects for update to authenticated using (bucket_id = ''public-media'' and (public.is_super_admin() or public.has_role(''content_admin'')))';
 
   execute 'drop policy if exists private_documents_read on storage.objects';
-  execute 'create policy private_documents_read on storage.objects for select to authenticated using (bucket_id in (''private-documents'', ''cv-uploads'', ''submissions'') and public.is_admin())';
+  execute 'create policy private_documents_read on storage.objects for select to authenticated using ((bucket_id = ''cv-uploads'' and public.is_admin()) or (bucket_id = ''submissions'' and (public.is_super_admin() or public.has_role(''system_admin''))))';
 end;
 $$;

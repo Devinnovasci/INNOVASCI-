@@ -192,7 +192,63 @@ Revalidate with tags `about` and `nav` through
 `supabase/tests/0804_about_test.sql`. Browser flow:
 `apps/web/e2e/about.spec.ts`. Details are in `docs/about.md`.
 
+## Benchmarks
+
+PAGE_08 is implemented at `/benchmarks`, `/benchmarks/explorer`,
+`/benchmarks/leaderboard`, `/benchmarks/methodology` and `/benchmarks/submit`.
+Public reads come from `v_public_benchmarks`, `v_public_results` and
+`v_public_leaderboard`; results expose only public visibility under a public
+benchmark, and leaderboards stay per-dimension. Publishing requires the
+Researcher -> Scientific -> Technical -> Super Admin approval chain,
+`benchmark_publish_guard()` and `benchmark_approval_guard()`; internal results
+need a confidential reviewer scope. Evaluation is dispatched to ISCF only.
+The BMS editor is `/benchmarks` in CPMS, including taxonomy, datasets,
+protocols, results, approvals, reviewer scopes and dataset kinds. Database rules
+are covered by `supabase/tests/0805_benchmarks_test.sql`; browser sections and
+axe checks by `apps/web/e2e/benchmarks-collaborations.spec.ts`.
+
+## Collaborations
+
+PAGE_10 is implemented at `/collaborations` and its partner, area, project,
+case-study and partner-with-us routes. Partners, collaborations and projects
+are separate tables; branch/platform/research/pipeline/publication/media links
+are foreign keys. Public reads use `v_public_*` views and RLS; unlisted records
+are fetched server-side by slug and rendered `noindex`. Partnership documents
+default to `internal_only`, are served through the public document Route
+Handler only when public and clean, and have no anon/authenticated storage
+policy under `partnerships/`. The CoMS editor is `/collaborations` in CPMS.
+Applications use Turnstile, honeypot, rate limiting, scanned uploads, a
+`PARTNER-APP-YYYY-NNNNNN` reference and `contact_routes` recipients. Database
+rules are covered by `supabase/tests/0806_collaborations_test.sql`.
+
 ## Next phase
 
-Implement the remaining public pages: Benchmarks, Collaborations, Careers,
-Investors and PAGE_12.
+Implement the remaining public pages: Careers, Investors and PAGE_12.
+
+## Careers, Investors and Contact (PAGE_09/11/12)
+
+`/careers`, `/investors` and `/contact` are implemented with DB-backed content,
+public read views and RLS-gated admin modules.
+
+- Careers: `/careers` plus jobs, talent community, research, life, people,
+  internships/fellowships, platforms, branches, apply and confirmation routes.
+  Applications require a scanned PDF/DOCX CV, use `JOB-APP-YYYY-NNNNNN`
+  references, and notify `contact_routes.recruitment` plus assigned
+  `job_reviewers`. `advance_application()` and reviewer RLS are the only status
+  path; candidates/applications are invisible to System Admin. CV signed URLs
+  are issued only for `scan_status = 'clean'`.
+- Investors: `/investors` and sub-routes read `investor_content`; the data room
+  is never a hidden URL. Requests are authenticated, approved, tier-scoped,
+  NDA/expiry checked and logged in `data_room_access_log`. Unpublished or
+  unscanned documents return 404. Admin decisions also write access-log rows.
+- Contact: `/contact` renders published `page_sections` in `position` order, so
+  sections can be reordered or disabled without a deploy. Categories and field
+  configuration come from `contact_categories`/`contact_form_fields`; no email,
+  phone, office or routing destination is hard-coded. Restricted categories
+  require `function_grants`, including for Super Admin, and the same rule now
+  covers inquiry attachments and timeline events via `inquiry_required_fn()`.
+  Inquiries use `INQ-YYYY-NNNNNN` references, rate limits, scanned attachments,
+  templated auto-responses and a staff reply action.
+- Database rules: `supabase/tests/0807_investors_test.sql`,
+  `0808_careers_test.sql` and `0809_contact_test.sql`. Browser flows:
+  `apps/web/e2e/investors.spec.ts`, `careers.spec.ts` and `contact.spec.ts`.

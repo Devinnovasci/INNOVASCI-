@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getPipelineLanding } from "@/lib/data";
+import { getCareerCounts } from "@/lib/careers";
 import { SITE_NAME } from "@/lib/site";
 
 export const revalidate = 300;
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const { summaries } = await getPipelineLanding();
+  const [{ summaries }, careerCounts] = await Promise.all([getPipelineLanding(), getCareerCounts()]);
   const platformGroups = [...new Map(
     summaries
       .filter((summary) => summary.platform_slug && summary.platform_name)
@@ -117,6 +118,25 @@ export default async function HomePage() {
                 );
               })}
             </ul>
+          </div>
+        </section>
+      ) : null}
+
+      {careerCounts.open_positions + careerCounts.research_opportunities + careerCounts.internship_programs > 0 ? (
+        <section aria-labelledby="home-careers-heading" className="bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep">CAREERS</p>
+                <h2 id="home-careers-heading" className="mt-2 text-2xl font-semibold text-ink">Build the future of science with us</h2>
+                <p className="mt-2 max-w-measure text-sm text-ink-muted">
+                  {careerCounts.open_positions} open {careerCounts.open_positions === 1 ? "position" : "positions"} ·{" "}
+                  {careerCounts.research_opportunities} research {careerCounts.research_opportunities === 1 ? "opportunity" : "opportunities"} ·{" "}
+                  {careerCounts.internship_programs} early-career {careerCounts.internship_programs === 1 ? "program" : "programs"}.
+                </p>
+              </div>
+              <Link href="/careers" className="rounded-sm text-xs font-semibold uppercase tracking-wide text-brand-deep hover:text-brand-electric">Explore careers →</Link>
+            </div>
           </div>
         </section>
       ) : null}

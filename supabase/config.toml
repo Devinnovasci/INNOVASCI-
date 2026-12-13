@@ -342,3 +342,30 @@ verify_jwt = false
 
 [functions.check-external-url]
 verify_jwt = true
+
+[functions.submit-model]
+verify_jwt = false
+
+[functions.security-validate-submission]
+verify_jwt = false
+
+[functions.dispatch-evaluation]
+verify_jwt = false
+
+[functions.evaluation-callback]
+verify_jwt = false
+
+[functions.revalidate-benchmarks]
+verify_jwt = false
+
+[functions.partnership-application-submit]
+verify_jwt = false
+
+[functions.partnership-application-decision]
+verify_jwt = true
+
+[functions.partner-document-sign]
+verify_jwt = true
+
+[functions.scan-upload]
+verify_jwt = true

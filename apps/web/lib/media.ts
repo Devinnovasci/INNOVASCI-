@@ -613,7 +613,7 @@ async function fetchLanding(): Promise<MediaLanding> {
         .select("*")
         .eq("featured", true)
         .order("published_at", { ascending: false }),
-      supabase.from("contact_routes").select("label,destination_email").eq("route_key", "media").maybeSingle(),
+      supabase.from("contact_routes").select("label").eq("route_key", "media").maybeSingle(),
       fetchSearchOptions(),
     ]);
 
@@ -658,9 +658,7 @@ async function fetchLanding(): Promise<MediaLanding> {
       (row) => row.contentType === "press_resource" || row.contentType === "media_asset",
     ),
     pressFiles,
-    contact: contactResult.data
-      ? { label: contactResult.data.label, email: contactResult.data.destination_email }
-      : null,
+    contact: contactResult.data ? { label: contactResult.data.label, email: null } : null,
     searchOptions: options,
   };
 }

@@ -16,7 +16,7 @@ function bucket(request: NextRequest): string {
 }
 
 async function turnstileOk(token: string, request: NextRequest): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET;
+  const secret = process.env.TURNSTILE_SECRET_KEY ?? process.env.TURNSTILE_SECRET;
   if (!secret) return true;
   if (!token) return false;
   const form = new FormData();

@@ -328,13 +328,13 @@ declare
   v_diff jsonb;
 begin
   if tg_op = 'DELETE' then
-    v_row_id := old.id::text;
+    v_row_id := coalesce(to_jsonb(old)->>'id', md5(to_jsonb(old)::text));
     v_diff := jsonb_build_object('old', to_jsonb(old));
   elsif tg_op = 'UPDATE' then
-    v_row_id := new.id::text;
+    v_row_id := coalesce(to_jsonb(new)->>'id', md5(to_jsonb(new)::text));
     v_diff := jsonb_build_object('old', to_jsonb(old), 'new', to_jsonb(new));
   else
-    v_row_id := new.id::text;
+    v_row_id := coalesce(to_jsonb(new)->>'id', md5(to_jsonb(new)::text));
     v_diff := jsonb_build_object('new', to_jsonb(new));
   end if;
 

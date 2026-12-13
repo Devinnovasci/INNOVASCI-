@@ -7,7 +7,7 @@ export const SITE_URL = (
 export type NavItem = {
   label: string;
   href: string;
-  megaMenu?: "platforms" | "pipelines" | "branches" | "media" | "about";
+  megaMenu?: "platforms" | "pipelines" | "branches" | "media" | "about" | "benchmarks";
 };
 
 /** Locked information architecture (foundation §3). Labels and order are exact. */
@@ -22,7 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "INVESTOR RELATIONS", href: "/investors" },
   { label: "COLLABORATIONS & PARTNERSHIPS", href: "/collaborations" },
   { label: "CAREERS", href: "/careers" },
-  { label: "BENCHMARKS", href: "/benchmarks" },
+  { label: "BENCHMARKS", href: "/benchmarks", megaMenu: "benchmarks" },
   { label: "CONTACT", href: "/contact" },
 ];
 
@@ -48,6 +48,7 @@ export const RELATIONSHIP_LABELS = {
   executes_experiments: "executes experiments for",
   uses: "uses",
   produces_for: "produces outputs for",
+  related: "related to",
 } as const;
 
 export function absoluteUrl(path: string): string {
