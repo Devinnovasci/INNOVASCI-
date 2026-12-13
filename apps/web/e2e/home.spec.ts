@@ -58,7 +58,7 @@ test("mega menu is keyboard operable", async ({ page }) => {
   await page.keyboard.press("ArrowDown");
   const open = primary.locator("details[open]");
   await expect(open).toBeVisible();
-  await expect(open.getByRole("link", { name: /About InnovaSci/i })).toBeVisible();
+  await expect(open.getByRole("link", { name: "About InnovaSci", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(primary.locator("details[open]")).toHaveCount(0);
   await expect(about).toBeFocused();
