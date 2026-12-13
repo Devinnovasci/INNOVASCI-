@@ -6,6 +6,8 @@ import {
   BRANCH_ENTITY_LABELS,
   BRANCH_ENTITY_TYPES,
   BRANCH_LAUNCH_BEHAVIORS,
+  BRANCH_LAUNCH_STATUSES,
+  BRANCH_LAUNCH_STATUS_LABELS,
   CONTENT_STATUSES,
 } from "@/lib/constants";
 import { createBranch, createBranchCategory, updateBranchCategory } from "../../branch-actions";
@@ -223,6 +225,20 @@ export default async function BranchesAdminPage({
               <input className={inputClass} name="external_url" type="url" placeholder="https://" />
             </label>
             <label>
+              <span className={labelClass}>Launch state</span>
+              <select className={inputClass} name="launch_status" defaultValue="launching_soon">
+                {BRANCH_LAUNCH_STATUSES.map((state) => (
+                  <option key={state} value={state}>
+                    {BRANCH_LAUNCH_STATUS_LABELS[state]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <span className={labelClass}>Launch date</span>
+              <input className={inputClass} name="launch_date" type="date" />
+            </label>
+            <label>
               <span className={labelClass}>Launch</span>
               <select className={inputClass} name="launch_behavior" defaultValue="same_tab">
                 {BRANCH_LAUNCH_BEHAVIORS.map((behavior) => (
@@ -290,6 +306,11 @@ export default async function BranchesAdminPage({
                   <span className="ml-2 font-mono text-xs">
                     {branch.destination_type === "INTERNAL" ? branch.internal_route : branch.external_url}
                   </span>
+                  {branch.destination_type === "EXTERNAL" ? (
+                    <span className="ml-2 text-xs text-ink-muted">
+                      {BRANCH_LAUNCH_STATUS_LABELS[branch.launch_status] ?? branch.launch_status}
+                    </span>
+                  ) : null}
                 </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={branch.status} />

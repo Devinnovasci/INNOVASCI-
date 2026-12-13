@@ -1,9 +1,9 @@
-# InnovaSci AI Labs — Platforms and Pipelines
+# InnovaSci AI Labs — Platforms, Pipelines and Branch Sub-sites
 
 This repository contains the first implementation phases of the InnovaSci AI Labs
-website: the public **Platforms** and **Pipelines** modules, the private **CPMS**
-and **PMS** admin app in `apps/admin`, its Supabase schema/RLS/seed, and the
-automated checks around it. `00_FOUNDATION.pdf` is the binding specification.
+website: the public **Platforms**, **Pipelines** and **Branch sub-site** modules,
+the private **CPMS**, **PMS** and branch content admin app in `apps/admin`, its
+Supabase schema/RLS/seed, and the automated checks around it. `00_FOUNDATION.pdf` is the binding specification.
 
 ## What is implemented
 
@@ -39,6 +39,13 @@ automated checks around it. `00_FOUNDATION.pdf` is the binding specification.
 - PMS pipeline, program and stage-template management, including drag-and-drop
   stage reordering backed by an atomic database function.
 - Home pipeline teaser driven by `public_pipeline_summary()`.
+- Branch sub-sites for `/research/iird`, `/pharmaceuticals`,
+  `/technology/smart-agriculture-food-safety` and
+  `/technology/ai-scientific-technologies`, built from published CMS pages,
+  branch navigation and typed branch records. External branches that are not
+  live render an honest "Launching soon" state with no fabricated URL.
+- Branch content management in BPMS at `/branches/[id]/content`, plus branch
+  sitemap and JSON-LD integration.
 - Playwright end-to-end, axe accessibility, Vitest unit tests and Lighthouse CI.
 
 CPMS role rules are enforced in the database, not only in the UI: Content Admin
@@ -144,8 +151,8 @@ private and sends `noindex` headers.
 
 ```bash
 npm test                       # Vitest unit tests (filters, graph, JSON-LD)
-supabase test db               # pgTAP: 91 assertions
-npm run test:e2e               # Playwright + axe (15 tests)
+supabase test db               # pgTAP: 355 assertions
+npm run test:e2e               # Playwright + axe
 npm run lighthouse             # Lighthouse CI assertions
 npm run lint -w @innovasci/admin
 npm run typecheck -w @innovasci/admin
@@ -158,11 +165,11 @@ The e2e suite needs the fixture applied and these environment variables loaded
 
 Current results:
 
-- pgTAP: 149/149 passing.
+- pgTAP: 355/355 passing.
 - Vitest: 18/18 passing.
-- Playwright: 28/28 passing, including no-JavaScript filters, dynamic platform
-  pipelines with revalidation, cross-template stage isolation, unpublished
-  exclusion and axe checks.
+- Playwright: 67/67 passing, including no-JavaScript filters, dynamic platform
+  pipelines with revalidation, cross-template stage isolation, branch sub-site
+  routes, launching-soon states, unpublished exclusion and axe checks.
 - Lighthouse (desktop, production build): performance 100, accessibility 100,
   best practices 96, SEO 92–100.
 

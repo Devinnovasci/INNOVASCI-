@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { BranchNav } from "@/components/branch-site";
 import { EmptyState } from "@/components/empty-state";
+import { JsonLd } from "@/components/json-ld";
+import { buildBranchPageJsonLd } from "@/lib/seo";
+import { getBranchPageData } from "@/lib/branch-sites";
 import { getResearchLanding } from "@/lib/research";
 
 export const revalidate = 300;
@@ -21,19 +25,32 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function IirdPage() {
-  const landing = await getResearchLanding();
+  const [landing, branchData] = await Promise.all([
+    getResearchLanding(),
+    getBranchPageData("innova-sci-institute-of-research-development", "/research/iird"),
+  ]);
   const content = landing.sections.institute?.content;
   const data = content && typeof content === "object" && !Array.isArray(content) ? (content as Record<string, unknown>) : {};
   const text = (key: string) => (typeof data[key] === "string" ? (data[key] as string) : "");
   const domains = Array.isArray(data.domains) ? data.domains.filter((domain): domain is string => typeof domain === "string") : [];
 
+  const instituteName = text("institute_name") || "InnovaSci Institute of Research & Development (IIR&D)";
   return (
     <>
+      <JsonLd
+        data={buildBranchPageJsonLd({
+          name: instituteName,
+          description: text("mission"),
+          route: "/research/iird",
+          parentName: "IIR&D",
+          parentRoute: "/research/iird",
+        })}
+      />
       <section className="bg-brand-navy text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Research", href: "/research" }, { label: "IIR&D" }]} />
           <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">INSTITUTE</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-tight">{text("institute_name") || "InnovaSci Institute of Research & Development (IIR&D)"}</h1>
+          <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-tight">{instituteName}</h1>
           <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{text("mission")}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/research/iird/about" className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-brand-cyan">About IIR&amp;D</Link>
@@ -41,6 +58,9 @@ export default async function IirdPage() {
           </div>
         </div>
       </section>
+      {branchData.site ? (
+        <BranchNav site={branchData.site} nav={branchData.nav} currentRoute="/research/iird" />
+      ) : null}
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
         {!text("institute_name") ? (
           <EmptyState title="Institute profile not published" message="The IIR&D profile appears once its research hub content is published." />

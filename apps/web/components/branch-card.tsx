@@ -25,6 +25,8 @@ function monogram(branch: BranchItem): string {
 
 export function BranchCard({ branch }: { branch: BranchItem }) {
   const description = branch.shortDescription?.trim() || branch.tagline?.trim() || null;
+  const launchingSoon = branch.destinationType === "EXTERNAL" && branch.launchStatus !== "live";
+  const statusLabel = launchingSoon ? "Launching soon" : branch.status;
   const logo = branch.logoUrl ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -82,7 +84,7 @@ export function BranchCard({ branch }: { branch: BranchItem }) {
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
           <span className="rounded-full border border-line px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-ink-muted">
-            {branch.status}
+            {statusLabel}
           </span>
           <BranchLaunchLink
             id={branch.id}
@@ -91,6 +93,8 @@ export function BranchCard({ branch }: { branch: BranchItem }) {
             internalRoute={branch.internalRoute}
             externalUrl={branch.externalUrl}
             launchBehavior={branch.launchBehavior}
+            launchStatus={branch.launchStatus}
+            launchDate={branch.launchDate}
             ctaLabel={branch.ctaLabel}
           />
         </div>

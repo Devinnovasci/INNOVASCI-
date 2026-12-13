@@ -170,7 +170,11 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
               <ul className="mt-3 space-y-2">
                 {group.branches.map((branch) => (
                   <li key={branch.id}>
-                    {branch.destinationType === "EXTERNAL" && branch.externalUrl ? (
+                    {branch.destinationType === "EXTERNAL" && branch.launchStatus !== "live" ? (
+                      <span className="block text-sm font-medium text-ink-muted" aria-disabled="true">
+                        {branch.name} <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-[0.6rem] uppercase tracking-wide">Launching soon</span>
+                      </span>
+                    ) : branch.destinationType === "EXTERNAL" && branch.externalUrl ? (
                       <BranchTrackedLink
                         id={branch.id}
                         href={branch.externalUrl}

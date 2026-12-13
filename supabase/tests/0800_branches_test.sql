@@ -148,12 +148,6 @@ select throws_ok(
   'LabSynape is rejected as a short name'
 );
 select throws_ok(
-  $$update public.branches set status = 'published' where slug = 'innova-sci-open-university'$$,
-  '23514',
-  null,
-  'external branch cannot publish without an HTTPS URL'
-);
-select throws_ok(
   $$update public.branches set external_url = 'http://example.com/isou' where slug = 'innova-sci-open-university'$$,
   '23514',
   null,
@@ -168,15 +162,26 @@ select throws_ok(
 
 select lives_ok($$update public.branch_categories set status = 'published'$$, 'super admin publishes categories');
 select lives_ok(
+  $$update public.branches set status = 'published' where slug = 'innova-sci-open-university'$$,
+  'an external branch can publish in the honest launching_soon state without a URL'
+);
+select throws_ok(
+  $$update public.branches set launch_status = 'live' where slug = 'innova-sci-open-university'$$,
+  '23514',
+  null,
+  'a live external branch cannot publish without an HTTPS URL'
+);
+select lives_ok(
   $$update public.branches set external_url = 'https://example.com/isou'
     where slug = 'innova-sci-open-university'$$,
   'super admin can enter an external URL before validation'
 );
 select throws_ok(
-  $$update public.branches set status = 'published' where slug = 'innova-sci-open-university'$$,
+  $$update public.branches set launch_status = 'live', status = 'published'
+    where slug = 'innova-sci-open-university'$$,
   '23514',
   null,
-  'an unvalidated external URL needs explicit confirmation before publication'
+  'an unvalidated live external URL needs explicit confirmation before publication'
 );
 select lives_ok(
   $$update public.branches set external_url_confirmed = true,
@@ -185,8 +190,9 @@ select lives_ok(
   'super admin can explicitly confirm an unreachable URL'
 );
 select lives_ok(
-  $$update public.branches set status = 'published' where slug = 'innova-sci-open-university'$$,
-  'the explicit confirmation permits publication'
+  $$update public.branches set launch_status = 'live', status = 'published'
+    where slug = 'innova-sci-open-university'$$,
+  'the explicit confirmation permits live publication'
 );
 select is(
   (select count(*) from public.audit_log
@@ -202,15 +208,15 @@ select lives_ok(
 );
 select lives_ok(
   $$update public.branches set external_url = 'https://example.com/isou', external_url_ok = true,
-      external_url_checked_at = now(), status = 'published'
+      external_url_checked_at = now(), launch_status = 'live', status = 'published'
     where slug = 'innova-sci-open-university'$$,
-  'super admin publishes a checked external branch'
+  'super admin publishes a checked live external branch'
 );
 select lives_ok(
   $$update public.branches set external_url = 'https://example.com/isoa', external_url_ok = true,
-      external_url_checked_at = now(), status = 'published'
+      external_url_checked_at = now(), launch_status = 'live', status = 'published'
     where slug = 'innova-sci-open-academy'$$,
-  'super admin publishes the second external branch'
+  'super admin publishes the second live external branch'
 );
 select lives_ok(
   $$update public.branches set tagline = 'Edited after publish', external_url_ok = null

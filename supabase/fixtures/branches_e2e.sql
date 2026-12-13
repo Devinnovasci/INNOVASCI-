@@ -68,3 +68,61 @@ update public.seo_meta
 set noindex = false
 where content_type = 'pages'
   and content_id = (select id from public.pages where slug = 'branches');
+
+-- BRANCH_01..06 test fixture: live external launch, published branch pages and
+-- structure-only taxonomy, plus a few test records for detail routes.
+update public.branches
+set launch_status = 'live', launch_date = null
+where destination_type = 'EXTERNAL';
+
+update public.pages
+set status = 'published', is_visible = true
+where route = '/pharmaceuticals'
+   or route like '/pharmaceuticals/%'
+   or route = '/technology/smart-agriculture-food-safety'
+   or route like '/technology/smart-agriculture-food-safety/%'
+   or route = '/technology/ai-scientific-technologies'
+   or route like '/technology/ai-scientific-technologies/%'
+   or route = '/research/iird'
+   or route like '/research/iird/%';
+
+update public.branch_nav_items
+set status = 'published', is_visible = true;
+
+update public.pharma_departments set status = 'published';
+update public.pharma_topics set status = 'published';
+update public.pharma_overview_stages set status = 'published';
+update public.pharma_lifecycle_stages set status = 'published';
+update public.safs_portfolio_categories set status = 'published';
+update public.safs_topics set status = 'published';
+update public.safs_lifecycle_stages set status = 'published';
+update public.iaist_product_lines set status = 'published';
+update public.iaist_org_units set status = 'published';
+update public.iaist_topics set status = 'published';
+update public.iaist_lifecycle_stages set status = 'published';
+
+insert into public.pharma_assets (slug, name, program_name, therapeutic_area, modality, target, indication, provenance, confirmed_stage, stage_confirmed_at, status)
+values ('e2e-pharma-asset', 'E2E Pharma Asset', 'E2E Program', 'Oncology', 'Small molecule', 'E2E target', 'E2E indication', 'external_license_in', 'preclinical', now(), 'published')
+on conflict (slug) do nothing;
+
+insert into public.pharma_products (asset_id, slug, name, indication, development_history, commercial_confirmed_at, status)
+select a.id, 'e2e-pharma-product', 'E2E Pharma Product', 'E2E indication', 'Test fixture only.', now(), 'published'
+from public.pharma_assets a where a.slug = 'e2e-pharma-asset'
+on conflict (slug) do nothing;
+
+insert into public.safs_products (category_id, slug, name, description, confirmed_stage, stage_confirmed_at, status)
+select c.id, 'e2e-safs-product', 'E2E SAFS Product', 'Test fixture only.', 'product_development', now(), 'published'
+from public.safs_portfolio_categories c where c.slug = 'crop-varieties'
+on conflict (slug) do nothing;
+
+insert into public.iaist_technology_handoffs (slug, title, state, source_pipeline_id, summary, status)
+select 'e2e-iaist-handoff', 'E2E IAIST Handoff', 'accepted', p.id, 'Test fixture only.', 'published'
+from public.pipelines p limit 1
+on conflict (slug) do nothing;
+
+insert into public.iaist_products (line_id, origin_handoff_id, slug, name, summary, confirmed_stage, stage_confirmed_at, status)
+select l.id, h.id, 'e2e-iaist-product', 'E2E IAIST Product', 'Test fixture only.', 'prototype', now(), 'published'
+from public.iaist_product_lines l
+join public.iaist_technology_handoffs h on h.slug = 'e2e-iaist-handoff'
+where l.slug = 'solar-pv'
+on conflict (line_id, slug) do nothing;

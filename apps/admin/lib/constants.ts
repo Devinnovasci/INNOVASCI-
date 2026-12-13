@@ -111,6 +111,7 @@ export const COMMON_DOMAIN_METADATA_FIELDS: Array<[string, string]> = [
 export const BRANCH_ENTITY_TYPES = ["BRANCH", "INSTITUTE", "PLATFORM", "DIVISION"] as const;
 export const BRANCH_DESTINATIONS = ["INTERNAL", "EXTERNAL"] as const;
 export const BRANCH_LAUNCH_BEHAVIORS = ["same_tab", "new_tab"] as const;
+export const BRANCH_LAUNCH_STATUSES = ["launching_soon", "live"] as const;
 
 export const BRANCH_ENTITY_LABELS: Record<string, string> = {
   BRANCH: "Branch",
@@ -122,4 +123,9 @@ export const BRANCH_ENTITY_LABELS: Record<string, string> = {
 export const BRANCH_DESTINATION_LABELS: Record<string, string> = {
   INTERNAL: "Built-in sub-website",
   EXTERNAL: "Independent external platform",
+};
+
+export const BRANCH_LAUNCH_STATUS_LABELS: Record<string, string> = {
+  launching_soon: "Launching soon",
+  live: "Live",
 };

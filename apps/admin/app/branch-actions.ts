@@ -113,10 +113,12 @@ export async function createBranch(form: FormData) {
   const internalRoute = nullable(form, "internal_route");
   const externalUrl = nullable(form, "external_url");
   if (!name || !slug || !categoryId) fail("/branches", "Name, slug and category are required");
+  const launchStatus = text(form, "launch_status") || "launching_soon";
   if (destination === "INTERNAL" && !internalRoute) fail("/branches", "Internal entities need a route");
-  if (destination === "EXTERNAL" && (!externalUrl || !externalUrl.startsWith("https://"))) {
-    fail("/branches", "External entities need an HTTPS URL");
+  if (destination === "EXTERNAL" && launchStatus === "live" && (!externalUrl || !externalUrl.startsWith("https://"))) {
+    fail("/branches", "A live external entity needs an HTTPS URL");
   }
+  if (externalUrl && !externalUrl.startsWith("https://")) fail("/branches", "External URLs must use HTTPS");
 
   const insert: TableInsert<"branches"> = {
     name,
@@ -128,6 +130,8 @@ export async function createBranch(form: FormData) {
     internal_route: destination === "INTERNAL" ? internalRoute : null,
     external_url: destination === "EXTERNAL" ? externalUrl : null,
     launch_behavior: (text(form, "launch_behavior") || "same_tab") as TableInsert<"branches">["launch_behavior"],
+    launch_status: (destination === "EXTERNAL" ? launchStatus : "live") as TableInsert<"branches">["launch_status"],
+    launch_date: destination === "EXTERNAL" ? nullable(form, "launch_date") : null,
     display_order: number(form, "display_order"),
     is_visible: checked(form, "is_visible"),
     featured: checked(form, "featured"),
@@ -165,16 +169,20 @@ export async function updateBranch(form: FormData) {
     const destination = text(form, "destination_type");
     const internalRoute = nullable(form, "internal_route");
     const externalUrl = nullable(form, "external_url");
+    const launchStatus = text(form, "launch_status") || "launching_soon";
     if (destination === "INTERNAL" && !internalRoute) fail(`/branches/${id}`, "Internal entities need a route");
-    if (destination === "EXTERNAL" && (!externalUrl || !externalUrl.startsWith("https://"))) {
-      fail(`/branches/${id}`, "External entities need an HTTPS URL");
+    if (destination === "EXTERNAL" && launchStatus === "live" && (!externalUrl || !externalUrl.startsWith("https://"))) {
+      fail(`/branches/${id}`, "A live external entity needs an HTTPS URL");
     }
+    if (externalUrl && !externalUrl.startsWith("https://")) fail(`/branches/${id}`, "External URLs must use HTTPS");
     patch.category_id = nullable(form, "category_id");
     patch.entity_type = text(form, "entity_type") as TableUpdate<"branches">["entity_type"];
     patch.destination_type = destination as TableUpdate<"branches">["destination_type"];
     patch.internal_route = destination === "INTERNAL" ? internalRoute : null;
     patch.external_url = destination === "EXTERNAL" ? externalUrl : null;
     patch.launch_behavior = text(form, "launch_behavior") as TableUpdate<"branches">["launch_behavior"];
+    patch.launch_status = (destination === "EXTERNAL" ? launchStatus : "live") as TableUpdate<"branches">["launch_status"];
+    patch.launch_date = destination === "EXTERNAL" ? nullable(form, "launch_date") : null;
     patch.featured = checked(form, "featured");
     patch.display_order = number(form, "display_order");
     patch.is_visible = checked(form, "is_visible");
@@ -284,4 +292,114 @@ export async function validateBranchExternalUrl(form: FormData) {
   } catch {
     fail(`/branches/${id}`, "External URL validation is unavailable");
   }
+}
+
+export async function createBranchPage(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/branches", "System Admin cannot create branch pages");
+
+  const branchId = text(form, "branch_id");
+  const title = text(form, "title");
+  const route = text(form, "route").replace(/\/+$/, "");
+  if (!branchId || !title || !route) fail(`/branches/${branchId}/content`, "Title and route are required");
+
+  const branch = await supabase.from("branches").select("internal_route").eq("id", branchId).maybeSingle();
+  const base = branch.data?.internal_route;
+  if (!base) fail(`/branches/${branchId}/content`, "This branch has no internal route");
+  if (route !== base && !route.startsWith(`${base}/`)) {
+    fail(`/branches/${branchId}/content`, "The route must live under this branch");
+  }
+
+  const slug = route.replace(/^\//, "").replace(/\//g, "-");
+  const insert: TableInsert<"pages"> = {
+    slug,
+    route,
+    title,
+    status: "draft",
+    is_visible: true,
+    created_by: user.id,
+  };
+  const { error } = await supabase.from("pages").insert(insert);
+  if (error) fail(`/branches/${branchId}/content`, error.message);
+  revalidatePath("/", "layout");
+  done(`/branches/${branchId}/content`, "Branch page created as a draft");
+}
+
+export async function updateBranchPage(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role === "system_admin") fail("/branches", "System Admin cannot edit branch pages");
+
+  const branchId = text(form, "branch_id");
+  const id = text(form, "id");
+  const requested = text(form, "status");
+  const status =
+    profile.role === "super_admin" ? requested : requested === "in_review" ? "in_review" : "draft";
+  const patch: TableUpdate<"pages"> = {
+    title: text(form, "title"),
+    is_visible: checked(form, "is_visible"),
+    status: status as TableUpdate<"pages">["status"],
+    updated_by: user.id,
+  };
+  if (!patch.title) fail(`/branches/${branchId}/content`, "Page title is required");
+  const { error } = await supabase.from("pages").update(patch).eq("id", id);
+  if (error) fail(`/branches/${branchId}/content`, error.message);
+  revalidatePath("/", "layout");
+  done(`/branches/${branchId}/content`, "Branch page saved");
+}
+
+export async function createBranchNavItem(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/branches", "Only a Super Admin may manage branch navigation");
+
+  const branchId = text(form, "branch_id");
+  const route = text(form, "route");
+  const label = text(form, "label");
+  if (!branchId || !route || !label) fail(`/branches/${branchId}/content`, "Route and label are required");
+
+  const insert: TableInsert<"branch_nav_items"> = {
+    branch_id: branchId,
+    route,
+    label,
+    group_label: nullable(form, "group_label"),
+    display_order: number(form, "display_order"),
+    is_visible: checked(form, "is_visible"),
+    status: "draft",
+    created_by: user.id,
+  };
+  const { error } = await supabase.from("branch_nav_items").insert(insert);
+  if (error) fail(`/branches/${branchId}/content`, error.message);
+  revalidatePath("/", "layout");
+  done(`/branches/${branchId}/content`, "Navigation item created as a draft");
+}
+
+export async function updateBranchNavItem(form: FormData) {
+  const { supabase, user, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/branches", "Only a Super Admin may manage branch navigation");
+
+  const branchId = text(form, "branch_id");
+  const id = text(form, "id");
+  const patch: TableUpdate<"branch_nav_items"> = {
+    label: text(form, "label"),
+    group_label: nullable(form, "group_label"),
+    display_order: number(form, "display_order"),
+    is_visible: checked(form, "is_visible"),
+    status: text(form, "status") as TableUpdate<"branch_nav_items">["status"],
+    updated_by: user.id,
+  };
+  if (!patch.label) fail(`/branches/${branchId}/content`, "Navigation label is required");
+  const { error } = await supabase.from("branch_nav_items").update(patch).eq("id", id);
+  if (error) fail(`/branches/${branchId}/content`, error.message);
+  revalidatePath("/", "layout");
+  done(`/branches/${branchId}/content`, "Navigation item saved");
+}
+
+export async function deleteBranchNavItem(form: FormData) {
+  const { supabase, profile } = await requireAdmin();
+  if (profile.role !== "super_admin") fail("/branches", "Only a Super Admin may manage branch navigation");
+  const branchId = text(form, "branch_id");
+  const id = text(form, "id");
+  const { error } = await supabase.from("branch_nav_items").delete().eq("id", id);
+  if (error) fail(`/branches/${branchId}/content`, error.message);
+  revalidatePath("/", "layout");
+  done(`/branches/${branchId}/content`, "Navigation item removed");
 }
