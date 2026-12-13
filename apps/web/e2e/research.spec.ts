@@ -42,7 +42,7 @@ test("research hub renders the locked sections from published RMS data", async (
   await expect(page.getByText("Department of AI & Scientific Technology", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("AI & Scientific Technologies", { exact: true })).toHaveCount(0);
   await expect(page.locator('a[href="/research/iird/about"]').first()).toBeVisible();
-  await expect(page.locator('a[href="/collaborations"]').first()).toBeVisible();
+  await expect(page.locator('main a[href="/collaborations"]').first()).toBeVisible();
   await expect(page.locator('a[href="/careers"]').first()).toBeVisible();
   await expect(page.locator('main a[href^="/platforms/"]').first()).toBeVisible();
 });

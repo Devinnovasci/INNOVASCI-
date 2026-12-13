@@ -379,3 +379,51 @@ export function buildResearchPublicationsJsonLd(publications: ResearchPublicatio
     ],
   };
 }
+
+export function buildAboutJsonLd(input: {
+  title: string;
+  description?: string | null;
+  route: string;
+  subpage?: string | null;
+  headquarters?: { city: string | null; country: string | null } | null;
+}): JsonLdGraph {
+  const organization: Record<string, unknown> = {
+    "@type": "Organization",
+    "@id": absoluteUrl("/about#organization"),
+    name: SITE_NAME,
+    url: absoluteUrl("/about"),
+  };
+  if (input.headquarters && (input.headquarters.city || input.headquarters.country)) {
+    organization.address = {
+      "@type": "PostalAddress",
+      ...(input.headquarters.city ? { addressLocality: input.headquarters.city } : {}),
+      ...(input.headquarters.country ? { addressCountry: input.headquarters.country } : {}),
+    };
+  }
+
+  const page: Record<string, unknown> = {
+    "@type": "AboutPage",
+    name: input.title,
+    url: absoluteUrl(input.route),
+    about: { "@id": absoluteUrl("/about#organization") },
+  };
+  if (input.description) page.description = input.description;
+
+  const crumbs: Array<Record<string, unknown>> = [
+    { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+    { "@type": "ListItem", position: 2, name: "About", item: absoluteUrl("/about") },
+  ];
+  if (input.subpage) {
+    crumbs.push({
+      "@type": "ListItem",
+      position: 3,
+      name: input.subpage,
+      item: absoluteUrl(input.route),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [organization, page, { "@type": "BreadcrumbList", itemListElement: crumbs }],
+  };
+}

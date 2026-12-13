@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ContentCategory } from "@innovasci/db";
+import type { AboutMenuGroup } from "@/lib/about";
 import type { BranchGroup } from "@/lib/branches";
 import type { MenuCategory, PipelineMenuItem } from "@/lib/data";
 import { NAV_ITEMS } from "@/lib/site";
@@ -254,21 +255,81 @@ function MediaMegaMenu({ categories, compact = false }: { categories: ContentCat
 }
 
 
+function AboutMegaMenu({ groups, compact = false }: { groups: AboutMenuGroup[]; compact?: boolean }) {
+  return (
+    <div
+      data-about-menu
+      className={
+        compact
+          ? "mt-2 space-y-4 border-l border-line pl-4"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,60rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+      }
+    >
+      {groups.length === 0 ? (
+        <p className="text-sm text-ink-muted">About navigation will be published here.</p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-6">
+          {groups.map((group) => (
+            <div key={group.label}>
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{group.label}</p>
+              <ul className="mt-3 space-y-2">
+                {group.items.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={item.route}
+                      className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="mt-5 border-t border-line pt-4">
+        <Link
+          href="/about"
+          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+        >
+          VIEW ABOUT INNOVASCI →
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function DesktopNav({
   categories,
   pipelineMenu,
   branchMenu,
   mediaMenu,
+  aboutMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
+  aboutMenu: AboutMenuGroup[];
 }) {
   return (
     <nav aria-label="Primary" className="hidden lg:block">
       <ul className="flex items-center gap-1">
         {NAV_ITEMS.map((item) => {
+          if (item.megaMenu === "about") {
+            return (
+              <li key={item.href} className="relative">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                    {item.label}
+                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                  </summary>
+                  <AboutMegaMenu groups={aboutMenu} />
+                </details>
+              </li>
+            );
+          }
           if (item.megaMenu === "platforms") {
             return (
               <li key={item.href} className="relative">
@@ -342,11 +403,13 @@ function MobileNav({
   pipelineMenu,
   branchMenu,
   mediaMenu,
+  aboutMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
+  aboutMenu: AboutMenuGroup[];
 }) {
   return (
     <details className="lg:hidden">
@@ -356,6 +419,18 @@ function MobileNav({
       <nav aria-label="Primary mobile" className="absolute left-0 right-0 top-full z-50 border-b border-line bg-white p-4 shadow-lg">
         <ul className="space-y-1">
           {NAV_ITEMS.map((item) => {
+            if (item.megaMenu === "about") {
+              return (
+                <li key={item.href}>
+                  <details>
+                    <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                      {item.label}
+                    </summary>
+                    <AboutMegaMenu groups={aboutMenu} compact />
+                  </details>
+                </li>
+              );
+            }
             if (item.megaMenu === "platforms") {
               return (
                 <li key={item.href}>
@@ -426,19 +501,21 @@ export function SiteHeader({
   pipelineMenu,
   branchMenu,
   mediaMenu,
+  aboutMenu,
 }: {
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
   mediaMenu: ContentCategory[];
+  aboutMenu: AboutMenuGroup[];
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="ml-auto flex items-center gap-2">
-          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} />
-          <MobileNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} />
+          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} />
+          <MobileNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} />
         </div>
       </div>
     </header>

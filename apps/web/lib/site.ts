@@ -7,13 +7,13 @@ export const SITE_URL = (
 export type NavItem = {
   label: string;
   href: string;
-  megaMenu?: "platforms" | "pipelines" | "branches" | "media";
+  megaMenu?: "platforms" | "pipelines" | "branches" | "media" | "about";
 };
 
 /** Locked information architecture (foundation §3). Labels and order are exact. */
 export const NAV_ITEMS: NavItem[] = [
   { label: "HOME", href: "/" },
-  { label: "ABOUT", href: "/about" },
+  { label: "ABOUT", href: "/about", megaMenu: "about" },
   { label: "PLATFORMS", href: "/platforms", megaMenu: "platforms" },
   { label: "PIPELINES", href: "/pipelines", megaMenu: "pipelines" },
   { label: "BRANCHES", href: "/branches", megaMenu: "branches" },

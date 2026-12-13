@@ -3,6 +3,16 @@
     "collect": {
       "url": [
         "http://localhost:3000/",
+        "http://localhost:3000/about",
+        "http://localhost:3000/about/mission",
+        "http://localhost:3000/about/story",
+        "http://localhost:3000/about/values",
+        "http://localhost:3000/about/organization",
+        "http://localhost:3000/about/leadership",
+        "http://localhost:3000/about/team",
+        "http://localhost:3000/about/science",
+        "http://localhost:3000/about/presence",
+        "http://localhost:3000/about/impact",
         "http://localhost:3000/branches",
         "http://localhost:3000/platforms",
         "http://localhost:3000/platforms/lifesynthara",

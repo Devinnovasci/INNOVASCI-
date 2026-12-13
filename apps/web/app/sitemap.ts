@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getAboutSitemapRows } from "@/lib/about";
 import { getPipelineSitemapRows, getSitemapEntries } from "@/lib/data";
 import { getResearchSitemapRows } from "@/lib/research";
 import { getMediaSitemapRows } from "@/lib/media";
@@ -8,12 +9,13 @@ import { absoluteUrl } from "@/lib/site";
 export const revalidate = 300;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [entries, pipelineRows, researchRows, mediaRows, branchRows] = await Promise.all([
+  const [entries, pipelineRows, researchRows, mediaRows, branchRows, aboutRows] = await Promise.all([
     getSitemapEntries(),
     getPipelineSitemapRows(),
     getResearchSitemapRows(),
     getMediaSitemapRows(),
     getBranchSitemapRows(),
+    getAboutSitemapRows(),
   ]);
   const mediaStatic = [
     "/media-insights",
@@ -33,9 +35,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
   const staticRoutes = [
     { url: "/branches", lastModified: new Date().toISOString(), changeFrequency: "weekly" as const, priority: 0.8 },
+    { url: "/collaborations", lastModified: new Date().toISOString(), changeFrequency: "monthly" as const, priority: 0.6 },
+    { url: "/contact", lastModified: new Date().toISOString(), changeFrequency: "monthly" as const, priority: 0.5 },
   ];
   const seen = new Set<string>();
-  return [...entries, ...pipelineRows, ...researchRows, ...mediaStatic, ...mediaRows, ...branchRows, ...staticRoutes]
+  return [...entries, ...pipelineRows, ...researchRows, ...mediaStatic, ...mediaRows, ...branchRows, ...aboutRows, ...staticRoutes]
     .filter((entry) => {
       if (seen.has(entry.url)) return false;
       seen.add(entry.url);
