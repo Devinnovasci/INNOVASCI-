@@ -5,6 +5,7 @@ import { BranchPageFrame, BranchSidebar, DetailFacts, EntityList, TopicGrid } fr
 import {
   getBranchPageData,
   getSafsCategories,
+  getSafsHandoffs,
   getSafsProduct,
   getSafsProducts,
   getSafsTopics,
@@ -152,10 +153,21 @@ export default async function SafsSectionPage({ params }: { params: Promise<Para
       />
     );
   } else if (first === "partnerships" || first === "rd-innovation") {
+    const handoffs = await getSafsHandoffs();
     body = (
-      <div className="rounded-lg border border-line bg-muted p-6 text-sm text-ink-muted">
-        <p className="font-semibold text-ink">Named partners and handoffs are published only with consent.</p>
-        <p className="mt-2">
+      <div className="space-y-8">
+        <EntityList
+          items={handoffs.map((handoff) => ({
+            id: String(handoff.id),
+            href: handoff.source_project_slug ? `/research/iird/projects/${String(handoff.source_project_slug)}` : "/research/iird/projects",
+            title: String(handoff.source_project_name),
+            meta: [handoff.handoff_route, handoff.receiving_entity].filter(Boolean).map(String).join(" · ") || null,
+            summary: handoff.summary ? String(handoff.summary) : null,
+          }))}
+          emptyTitle="No approved development handoffs yet"
+          emptyMessage="Named partners and handoffs appear only after approval and public consent."
+        />
+        <p className="rounded-lg border border-line bg-muted p-6 text-sm text-ink-muted">
           The Institute research record is the source of truth for research-to-product translation.{" "}
           <Link href="/research/iird" className="font-semibold text-brand-deep hover:text-brand-electric">
             Visit IIR&amp;D →

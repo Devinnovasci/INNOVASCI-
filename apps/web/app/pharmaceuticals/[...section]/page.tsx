@@ -7,6 +7,8 @@ import {
   getPharmaAsset,
   getPharmaAssets,
   getPharmaDepartments,
+  getPharmaMilestones,
+  getPharmaPartnerships,
   getPharmaProduct,
   getPharmaProducts,
   getPharmaTopics,
@@ -58,7 +60,10 @@ export default async function PharmaceuticalSectionPage({ params }: { params: Pr
   if (first === "pipeline" && second) {
     const asset = await getPharmaAsset(second);
     if (!asset) notFound();
-    const { site, nav } = await getBranchPageData(BRANCH_SLUG, route);
+    const [milestones, { site, nav }] = await Promise.all([
+      getPharmaMilestones(asset.id),
+      getBranchPageData(BRANCH_SLUG, route),
+    ]);
     if (!site) notFound();
     return (
       <BranchPageFrame
@@ -79,9 +84,30 @@ export default async function PharmaceuticalSectionPage({ params }: { params: Pr
             { label: "Provenance", value: asset.provenance?.replace(/_/g, " ") },
           ]}
         />
-        <p className="max-w-measure text-sm leading-relaxed text-ink-muted">
-          Regulatory milestones and approved claims appear only after they are confirmed and published.
-        </p>
+        <section className="space-y-3">
+          <h2 className="text-2xl font-semibold text-ink">Regulatory milestones</h2>
+          {milestones.length === 0 ? (
+            <p className="text-sm text-ink-muted">No published regulatory milestones yet.</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border border-line bg-white">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted text-xs uppercase tracking-wide text-ink-muted">
+                  <tr><th className="p-3">Milestone</th><th className="p-3">Authority</th><th className="p-3">Status</th><th className="p-3">Date</th></tr>
+                </thead>
+                <tbody>
+                  {milestones.map((milestone) => (
+                    <tr key={String(milestone.id)} className="border-t border-line">
+                      <td className="p-3">{String(milestone.milestone_type)}</td>
+                      <td className="p-3">{String(milestone.authority)}</td>
+                      <td className="p-3">{String(milestone.milestone_status).replace(/_/g, " ")}</td>
+                      <td className="p-3 text-ink-muted">{milestone.milestone_date ? String(milestone.milestone_date) : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
         <Link href={`${BASE}/pipeline`} className="inline-flex text-sm font-semibold text-brand-deep hover:text-brand-electric">
           ← Back to pipeline
         </Link>
@@ -172,12 +198,32 @@ export default async function PharmaceuticalSectionPage({ params }: { params: Pr
     ) : null;
   } else if (first && TOPIC_SECTIONS[first]) {
     const topics = await getPharmaTopics(TOPIC_SECTIONS[first]);
+    const partners = first === "business-development" || first === "research-collaboration"
+      ? await getPharmaPartnerships()
+      : [];
     body = (
-      <TopicGrid
-        topics={topics}
-        emptyTitle="Topics will be published when confirmed"
-        emptyMessage="This section has no published topic labels yet."
-      />
+      <div className="space-y-8">
+        <TopicGrid
+          topics={topics}
+          emptyTitle="Topics will be published when confirmed"
+          emptyMessage="This section has no published topic labels yet."
+        />
+        {first === "business-development" || first === "research-collaboration" ? (
+          <section className="space-y-3">
+            <h2 className="text-2xl font-semibold text-ink">Published partners</h2>
+            <EntityList
+              items={partners.map((partner) => ({
+                id: String(partner.id),
+                href: `${BASE}/${first}`,
+                title: String(partner.partner_name),
+                meta: String(partner.partnership_type).replace(/_/g, " "),
+              }))}
+              emptyTitle="No partners are public yet"
+              emptyMessage="Named partners appear only with written public consent."
+            />
+          </section>
+        ) : null}
+      </div>
     );
   }
 

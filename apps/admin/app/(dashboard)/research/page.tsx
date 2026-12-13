@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import type { ResearchHubContent } from "@innovasci/db";
 import {
@@ -65,6 +66,12 @@ export default async function ResearchAdminPage({
     supabase.from("mv_research_impact").select("*"),
   ]);
 
+  const iirdBranch = await supabase
+    .from("branches")
+    .select("id")
+    .eq("slug", "innova-sci-institute-of-research-development")
+    .maybeSingle();
+
   const hub = hubResult.data ?? [];
   const institute = sectionByKey(hub, "institute");
   const seo = seoResult.data;
@@ -82,11 +89,18 @@ export default async function ResearchAdminPage({
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold text-ink">Research Management System</h1>
-        <p className="mt-1 text-sm text-ink-muted">
-          Research hub content, featured records, laboratory platform links and SEO. Published records only reach the public hub.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold text-ink">Research Management System</h1>
+          <p className="mt-1 text-sm text-ink-muted">
+            Research hub content, featured records, laboratory platform links and SEO. Published records only reach the public hub.
+          </p>
+        </div>
+        {iirdBranch.data ? (
+          <Link className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-brand-deep" href={`/branches/${iirdBranch.data.id}/records`}>
+            IIR&amp;D structured records
+          </Link>
+        ) : null}
       </div>
 
       <Notice error={params.error} ok={params.ok} />

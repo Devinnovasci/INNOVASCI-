@@ -18,7 +18,14 @@
         "http://localhost:3000/pharmaceuticals",
         "http://localhost:3000/technology/smart-agriculture-food-safety",
         "http://localhost:3000/technology/ai-scientific-technologies",
-        "http://localhost:3000/research/iird"
+        "http://localhost:3000/research/iird",
+        "http://localhost:3000/research/iird/teams",
+        "http://localhost:3000/research/iird/news-events",
+        "http://localhost:3000/research/iird/careers",
+        "http://localhost:3000/research/iird/facilities",
+        "http://localhost:3000/research/iird/lifecycle",
+        "http://localhost:3000/research/iird/explore",
+        "http://localhost:3000/research/iird/technology/transfer"
       ],
       "numberOfRuns": 1,
       "settings": {
