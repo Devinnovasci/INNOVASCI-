@@ -980,9 +980,8 @@ begin
       create policy private_documents_read on storage.objects
       for select to authenticated
       using (
-        bucket_id in ('private-documents', 'cv-uploads', 'submissions')
+        bucket_id in ('cv-uploads', 'submissions')
         and public.is_admin()
-        and not (bucket_id = 'private-documents' and name like 'partnerships/%')
         and not (bucket_id = 'submissions' and name like 'partnerships/%')
       )
     $p$;
