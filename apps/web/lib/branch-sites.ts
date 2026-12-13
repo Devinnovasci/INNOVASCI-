@@ -129,6 +129,7 @@ export const IIRD_VIEWS = {
   technology: "v_research_technologies",
   ip: "v_research_ip",
   partnerships: "v_research_partnerships",
+  teams: "v_public_research_teams",
 } as const;
 
 export type IirdView = keyof typeof IIRD_VIEWS;
@@ -396,13 +397,14 @@ export async function getBranchSitemapRows(): Promise<BranchSitemapRow[]> {
       priority: String(page.route).split("/").filter(Boolean).length <= 2 ? 0.7 : 0.6,
     }));
 
-  const [assets, pharmaProducts, categories, safsProducts, lines, iaistProducts] = await Promise.all([
+  const [assets, pharmaProducts, categories, safsProducts, lines, iaistProducts, posts] = await Promise.all([
     select("v_public_pharma_assets"),
     select("v_public_pharma_products"),
     select("v_public_safs_categories"),
     select("v_public_safs_products"),
     select("v_public_iaist_lines"),
     select("v_public_iaist_products"),
+    select("v_public_iird_posts"),
   ]);
   rows.push(
     ...assets.map((row) => ({
@@ -441,6 +443,12 @@ export async function getBranchSitemapRows(): Promise<BranchSitemapRow[]> {
       changeFrequency: "weekly" as const,
       priority: 0.5,
     })),
+    ...posts.map((row) => ({
+      url: `/research/iird/news-events/${String(row.slug)}`,
+      lastModified: (row.updated_at as string | null) ?? now,
+      changeFrequency: "weekly" as const,
+      priority: 0.4,
+    })),
   );
 
   for (const [kind, base] of Object.entries({
@@ -454,6 +462,7 @@ export async function getBranchSitemapRows(): Promise<BranchSitemapRow[]> {
     technology: "/research/iird/technology",
     ip: "/research/iird/ip",
     partnerships: "/research/iird/partnerships",
+    teams: "/research/iird/teams",
   }) as Array<[IirdView, string]>) {
     const records = await getIirdRows(kind);
     rows.push(
@@ -479,3 +488,87 @@ export async function getIirdArea(slug: string): Promise<Record<string, unknown>
   return { ...area, department_name: departments[0]?.name ?? null };
 }
 
+
+// IIR&D structured records -------------------------------------------------------
+export async function getIirdTeams(): Promise<Row[]> {
+  return select("v_public_research_teams", (query) => query.order("display_order", { ascending: true }));
+}
+
+export async function getIirdTeam(slug: string): Promise<Row | null> {
+  return selectOne("v_public_research_teams", (query) => query.eq("slug", slug));
+}
+
+export async function getIirdTeamMembers(teamId: string): Promise<Row[]> {
+  return select("v_public_research_team_members", (query) =>
+    query.eq("team_id", teamId).order("researcher_name", { ascending: true }),
+  );
+}
+
+export async function getIirdPosts(): Promise<Row[]> {
+  return select("v_public_iird_posts", (query) =>
+    query.order("published_at", { ascending: false, nullsFirst: false }).order("display_order", { ascending: true }),
+  );
+}
+
+export async function getIirdPost(slug: string): Promise<Row | null> {
+  return selectOne("v_public_iird_posts", (query) => query.eq("slug", slug));
+}
+
+export async function getIirdPositions(): Promise<Row[]> {
+  return select("v_public_iird_positions", (query) => query.order("display_order", { ascending: true }));
+}
+
+export async function getSharedFacilities(): Promise<Row[]> {
+  return select("v_public_shared_facilities", (query) => query.order("display_order", { ascending: true }));
+}
+
+export async function getTechnologyTransfers(): Promise<Row[]> {
+  return select("v_public_technology_transfers", (query) => query.order("display_order", { ascending: true }));
+}
+
+export async function getIirdLifecycleNodes(): Promise<Row[]> {
+  return select("v_public_lifecycle_nodes", (query) => query.order("position", { ascending: true }));
+}
+
+export async function getIirdLifecycleEdges(): Promise<Row[]> {
+  return select("v_public_lifecycle_edges");
+}
+
+export async function getPharmaPartnerships(): Promise<Row[]> {
+  return select("v_public_pharma_partnerships", (query) => query.order("partner_name"));
+}
+
+export async function getPharmaMilestones(assetId: string): Promise<Row[]> {
+  return select("v_public_pharma_milestones", (query) =>
+    query.eq("asset_id", assetId).order("milestone_date", { ascending: true, nullsFirst: false }),
+  );
+}
+
+export async function getSafsHandoffs(): Promise<Row[]> {
+  return select("v_public_safs_handoffs", (query) => query.order("approved_at", { ascending: false }));
+}
+
+export async function getIaistHandoffs(): Promise<Row[]> {
+  return select("v_public_iaist_handoffs", (query) => query.order("updated_at", { ascending: false }));
+}
+
+export async function getIirdExplorerRows(): Promise<{
+  programs: Row[];
+  projects: Row[];
+  publications: Row[];
+  resources: Row[];
+  teams: Row[];
+}> {
+  const [programs, projects, publications, resources, teams] = await Promise.all([
+    getIirdRows("programs"),
+    getIirdRows("projects"),
+    getIirdRows("publications"),
+    getIirdRows("resources"),
+    getIirdTeams(),
+  ]);
+  return { programs, projects, publications, resources, teams };
+}
+
+export async function getTransferRouteTargets(): Promise<Row[]> {
+  return select("transfer_route_targets", (query) => query.eq("is_active", true).order("route"));
+}

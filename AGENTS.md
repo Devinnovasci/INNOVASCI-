@@ -145,9 +145,30 @@ empty states, never placeholder copy.
   `CollectionPage`/`ItemList` JSON-LD, and branch sub-site pages emit
   `WebPage`/`BreadcrumbList` JSON-LD via `buildBranchPageJsonLd()`.
 - Test fixture: `supabase/fixtures/branches_e2e.sql`. Database rules:
-  `supabase/tests/0800_branches_test.sql` and
-  `supabase/tests/0802_branch_sites_test.sql`. Browser flow:
+  `supabase/tests/0800_branches_test.sql`,
+  `supabase/tests/0802_branch_sites_test.sql` and
+  `supabase/tests/0803_iird_records_test.sql`. Browser flow:
   `apps/web/e2e/branch-sites.spec.ts`.
+
+### IIR&D records and branch structured content
+Migration `0803_iird_and_branch_records.sql` adds research teams and members,
+project/program links, shared facilities, IIR&D posts and positions, technology
+transfer routes and records, and lifecycle nodes/edges. It also adds public
+views for those records and for Pharma partners, milestones, handoffs, SAFS
+handoffs and IAI&ST handoffs.
+
+- Public IIR&D routes: `/research/iird/teams`, `/teams/[slug]`,
+  `/news-events`, `/news-events/[slug]`, `/careers`, `/facilities`,
+  `/technology/transfer`, `/lifecycle` and `/explore`. The explorer filters
+  published programs, projects, publications, resources and teams with a
+  no-JavaScript form.
+- BPMS structured records live at `/branches/[id]/records`. The page selects the
+  module set from the branch slug and writes the typed tables directly.
+  Content Admin policies allow `draft` and `in_review` only; Super Admin can
+  publish, approve and delete. Technology transfers need a different approver,
+  enforced by `transfer_approval_guard`.
+- New records are never fabricated by the seed. Public pages show empty states
+  until a confirmed record is published.
 
 ## Next phase
 

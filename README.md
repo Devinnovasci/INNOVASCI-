@@ -44,8 +44,16 @@ Supabase schema/RLS/seed, and the automated checks around it. `00_FOUNDATION.pdf
   `/technology/ai-scientific-technologies`, built from published CMS pages,
   branch navigation and typed branch records. External branches that are not
   live render an honest "Launching soon" state with no fabricated URL.
-- Branch content management in BPMS at `/branches/[id]/content`, plus branch
-  sitemap and JSON-LD integration.
+- Branch content management in BPMS at `/branches/[id]/content`, plus typed
+  structured-record modules at `/branches/[id]/records` for pipeline assets,
+  products, partners, milestones, handoffs, portfolio categories, product lines,
+  research teams, posts, positions, shared facilities, transfers and lifecycles.
+  Content Admin can save drafts and submit for review; publishing and approval
+  stay with Super Admin.
+- IIR&D public records for teams, news and events, careers, shared facilities,
+  technology transfer routes, lifecycle transitions and a server-rendered
+  research explorer. Empty states are shown when nothing is confirmed.
+- Branch sitemap and JSON-LD integration.
 - Playwright end-to-end, axe accessibility, Vitest unit tests and Lighthouse CI.
 
 CPMS role rules are enforced in the database, not only in the UI: Content Admin

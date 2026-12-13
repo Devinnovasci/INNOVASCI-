@@ -10,6 +10,13 @@ async function refresh(request: Parameters<typeof revalidate>[0]) {
       "/technology/smart-agriculture-food-safety",
       "/technology/ai-scientific-technologies",
       "/research/iird",
+      "/research/iird/teams",
+      "/research/iird/news-events",
+      "/research/iird/careers",
+      "/research/iird/facilities",
+      "/research/iird/lifecycle",
+      "/research/iird/explore",
+      "/research/iird/technology/transfer",
     ],
   });
 }
@@ -26,7 +33,8 @@ test("pharma pipeline detail shows only confirmed fields", async ({ page }) => {
   await page.goto("/pharmaceuticals/pipeline/e2e-pharma-asset");
   await expect(page.getByRole("heading", { level: 1, name: "E2E Pharma Asset" })).toBeVisible();
   await expect(page.getByText("preclinical", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Regulatory milestones and approved claims appear only after/i)).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Regulatory milestones" })).toBeVisible();
+  await expect(page.getByText("No published regulatory milestones yet.")).toBeVisible();
 });
 
 test("SAFS portfolio category links to its products", async ({ page }) => {
@@ -62,7 +70,111 @@ test("IIRD branch keeps its navigation and exposes empty states instead of place
 
   await page.goto("/research/iird/teams");
   await expect(page.getByRole("heading", { level: 1, name: "Teams" })).toBeVisible();
-  await expect(page.getByText("Content will be published when confirmed")).toBeVisible();
+  await expect(page.getByText("Teams will be published when confirmed")).toBeVisible();
+});
+
+
+test("IIRD structured records render teams, posts, careers, facilities, lifecycle and transfer routes", async ({ page, request }) => {
+  const supabase = serviceClient();
+  const suffix = uniqueSuffix();
+  const department = await supabase.from("departments").select("id").eq("slug", "ai-scientific-technology").single();
+  if (department.error) throw department.error;
+
+  const teamSlug = `e2e-team-${suffix}`;
+  const postSlug = `e2e-post-${suffix}`;
+  const positionSlug = `e2e-position-${suffix}`;
+  const facilitySlug = `e2e-facility-${suffix}`;
+  const team = await supabase.from("research_teams").insert({
+    department_id: department.data.id,
+    slug: teamSlug,
+    name: `E2E Team ${suffix}`,
+    description: "Published team description",
+    focus: ["Applied science"],
+    status: "published",
+  }).select("id").single();
+  if (team.error) throw team.error;
+  const post = await supabase.from("iird_posts").insert({
+    slug: postSlug,
+    title: `E2E Post ${suffix}`,
+    post_type: "news",
+    summary: "Published research update",
+    body: "Published post body",
+    published_at: new Date().toISOString(),
+    status: "published",
+  }).select("id").single();
+  if (post.error) throw post.error;
+  const position = await supabase.from("iird_positions").insert({
+    slug: positionSlug,
+    title: `E2E Position ${suffix}`,
+    position_type: "research_position",
+    summary: "Published position",
+    closes_at: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+    status: "published",
+  }).select("id").single();
+  if (position.error) throw position.error;
+  const facility = await supabase.from("shared_facilities").insert({
+    slug: facilitySlug,
+    name: `E2E Facility ${suffix}`,
+    description: "Published facility description",
+    status: "published",
+  }).select("id").single();
+  if (facility.error) throw facility.error;
+  const nodes = await supabase.from("lifecycle_nodes").insert([
+    { key: `e2e-start-${suffix}`, label: "E2E Start", position: 1, status: "published" },
+    { key: `e2e-end-${suffix}`, label: "E2E End", position: 2, status: "published" },
+  ]).select("id,key");
+  if (nodes.error) throw nodes.error;
+  const start = nodes.data?.find((row) => row.key === `e2e-start-${suffix}`);
+  const end = nodes.data?.find((row) => row.key === `e2e-end-${suffix}`);
+  const edge = await supabase.from("lifecycle_edges").insert({
+    from_node_id: start?.id,
+    to_node_id: end?.id,
+    label: "E2E advance",
+    status: "published",
+  }).select("id").single();
+  if (edge.error) throw edge.error;
+
+  try {
+    await refresh(request);
+
+    await page.goto("/research/iird/teams");
+    await expect(page.getByRole("link", { name: `E2E Team ${suffix}` })).toBeVisible();
+    await page.goto(`/research/iird/teams/${teamSlug}`);
+    await expect(page.getByRole("heading", { level: 1, name: `E2E Team ${suffix}` })).toBeVisible();
+    await expect(page.getByText("Published team description")).toBeVisible();
+
+    await page.goto("/research/iird/news-events");
+    await expect(page.getByRole("link", { name: `E2E Post ${suffix}` })).toBeVisible();
+    await page.goto(`/research/iird/news-events/${postSlug}`);
+    await expect(page.getByText("Published post body")).toBeVisible();
+
+    await page.goto("/research/iird/careers");
+    await expect(page.getByText(`E2E Position ${suffix}`)).toBeVisible();
+
+    await page.goto("/research/iird/facilities");
+    await expect(page.getByText(`E2E Facility ${suffix}`)).toBeVisible();
+
+    await page.goto("/research/iird/lifecycle");
+    await expect(page.getByRole("heading", { level: 2, name: "Transitions" })).toBeVisible();
+    await expect(page.getByText("E2E Start").first()).toBeVisible();
+    await expect(page.getByText("E2E advance").first()).toBeVisible();
+
+    await page.goto("/research/iird/technology/transfer");
+    await expect(page.getByRole("heading", { level: 2, name: "Three transfer routes" })).toBeVisible();
+    await expect(page.getByText("Institute-led translation")).toBeVisible();
+
+    await page.goto(`/research/iird/explore?q=E2E+Team+${suffix}&type=Teams`);
+    await expect(page.getByText("1 published record(s).")).toBeVisible();
+    await expect(page.getByRole("link", { name: `E2E Team ${suffix}` })).toBeVisible();
+  } finally {
+    await supabase.from("lifecycle_edges").delete().eq("id", edge.data.id);
+    await supabase.from("lifecycle_nodes").delete().in("id", [start?.id, end?.id].filter(Boolean));
+    await supabase.from("shared_facilities").delete().eq("id", facility.data.id);
+    await supabase.from("iird_positions").delete().eq("id", position.data.id);
+    await supabase.from("iird_posts").delete().eq("id", post.data.id);
+    await supabase.from("research_teams").delete().eq("id", team.data.id);
+    await refresh(request);
+  }
 });
 
 test("launching soon is a disabled CTA with no link and no fabricated URL", async ({ page, request }) => {

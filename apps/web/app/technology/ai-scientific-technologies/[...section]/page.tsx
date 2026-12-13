@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { BranchPageFrame, BranchSidebar, DetailFacts, EntityList, LifecycleLanes, TopicGrid } from "@/components/branch-site";
 import {
   getBranchPageData,
+  getIaistHandoffs,
   getIaistLifecycle,
   getIaistLine,
   getIaistLines,
@@ -184,10 +185,21 @@ export default async function IaistSectionPage({ params }: { params: Promise<Par
       </div>
     );
   } else if (first === "research-interface") {
+    const handoffs = await getIaistHandoffs();
     body = (
-      <div className="rounded-lg border border-line bg-muted p-6 text-sm text-ink-muted">
-        <p className="font-semibold text-ink">Research happens at the Institute.</p>
-        <p className="mt-2">
+      <div className="space-y-8">
+        <EntityList
+          items={handoffs.map((handoff) => ({
+            id: String(handoff.id),
+            href: `${BASE}/research-interface`,
+            title: String(handoff.title),
+            meta: handoff.source_project_name ? `Source: ${String(handoff.source_project_name)}` : "Accepted handoff",
+            summary: handoff.summary ? String(handoff.summary) : null,
+          }))}
+          emptyTitle="No accepted technology handoffs yet"
+          emptyMessage="Handoffs appear only after the Technology Laboratory accepts them."
+        />
+        <p className="rounded-lg border border-line bg-muted p-6 text-sm text-ink-muted">
           The Technology Laboratory originates materials and device work. Product engineering, certification and service happen here.{" "}
           <Link href="/research/iird" className="font-semibold text-brand-deep hover:text-brand-electric">
             Visit IIR&amp;D →

@@ -198,13 +198,20 @@ export default async function BranchContentPage({
       </section>
 
       <section className="rounded-lg border border-line bg-white p-5">
-        <h2 className="text-lg font-semibold text-ink">Structured records</h2>
-        <p className="mt-1 text-sm text-ink-muted">
-          Pipeline assets, products, portfolio categories and research records have their own BPMS modules and publish gates.
-          This screen manages page copy and navigation without duplicating those records.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-ink">Structured records</h2>
+            <p className="mt-1 text-sm text-ink-muted">
+              Pipeline assets, products, partners, research teams, posts, positions, transfers and lifecycle data have
+              typed records and publish gates. This screen manages page copy and navigation only.
+            </p>
+          </div>
+          <Link className={buttonClass} href={`/branches/${id}/records`}>
+            Open structured records
+          </Link>
+        </div>
         <p className="mt-3 text-sm text-ink-muted">
-          Status badges: <StatusBadge status={branch.data.status} />
+          Status badge: <StatusBadge status={branch.data.status} />
         </p>
       </section>
     </div>
