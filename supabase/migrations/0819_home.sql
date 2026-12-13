@@ -333,8 +333,36 @@ create trigger home_featured_items_audit after insert or update or delete on pub
 create trigger home_featured_items_revision after insert or update on public.home_featured_items
   for each row execute function public.snapshot_revision();
 
+create or replace function public.home_metric_sources_audit()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_row_id text;
+  v_diff jsonb;
+begin
+  if tg_op = 'DELETE' then
+    v_row_id := coalesce(to_jsonb(old)->>'key', md5(to_jsonb(old)::text));
+    v_diff := jsonb_build_object('old', to_jsonb(old));
+  elsif tg_op = 'UPDATE' then
+    v_row_id := coalesce(to_jsonb(new)->>'key', md5(to_jsonb(new)::text));
+    v_diff := jsonb_build_object('old', to_jsonb(old), 'new', to_jsonb(new));
+  else
+    v_row_id := coalesce(to_jsonb(new)->>'key', md5(to_jsonb(new)::text));
+    v_diff := jsonb_build_object('new', to_jsonb(new));
+  end if;
+
+  insert into public.audit_log (actor, actor_role, action, table_name, row_id, diff)
+  values (auth.uid(), public.current_app_role()::text, tg_op, tg_table_name, v_row_id, v_diff);
+
+  return null;
+end;
+$$;
+
 create trigger home_metric_sources_audit after insert or update or delete on public.home_metric_sources
-  for each row execute function public.audit_row();
+  for each row execute function public.home_metric_sources_audit();
 
 grant select on public.nav_items, public.footer_groups, public.footer_links,
   public.home_teasers, public.home_featured_items to anon, authenticated;
