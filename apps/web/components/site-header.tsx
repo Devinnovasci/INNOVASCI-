@@ -4,9 +4,11 @@ import type { AboutMenuGroup } from "@/lib/about";
 import type { BenchmarkDomain } from "@/lib/benchmarks";
 import type { BranchGroup } from "@/lib/branches";
 import type { MenuCategory, PipelineMenuItem } from "@/lib/data";
-import { NAV_ITEMS } from "@/lib/site";
+import { NAV_ITEMS, type NavItem } from "@/lib/site";
 import { BranchTrackedLink } from "./branch-tracked-link";
 import { Logo } from "./logo";
+import { NavActive } from "./nav-active";
+import { NavKeyboard } from "./nav-keyboard";
 
 function MegaMenu({ categories, compact = false }: { categories: MenuCategory[]; compact?: boolean }) {
   return (
@@ -356,6 +358,7 @@ function AboutMegaMenu({ groups, compact = false }: { groups: AboutMenuGroup[]; 
 }
 
 function DesktopNav({
+  navItems,
   categories,
   pipelineMenu,
   branchMenu,
@@ -363,6 +366,7 @@ function DesktopNav({
   aboutMenu,
   benchmarkMenu,
 }: {
+  navItems: NavItem[];
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
@@ -373,12 +377,12 @@ function DesktopNav({
   return (
     <nav aria-label="Primary" className="hidden lg:block">
       <ul className="flex items-center gap-1">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           if (item.megaMenu === "about") {
             return (
-              <li key={item.href} className="relative">
+              <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
@@ -389,9 +393,9 @@ function DesktopNav({
           }
           if (item.megaMenu === "platforms") {
             return (
-              <li key={item.href} className="relative">
+              <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
@@ -402,9 +406,9 @@ function DesktopNav({
           }
           if (item.megaMenu === "pipelines") {
             return (
-              <li key={item.href} className="relative">
+              <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
@@ -415,9 +419,9 @@ function DesktopNav({
           }
           if (item.megaMenu === "branches") {
             return (
-              <li key={item.href} className="relative">
+              <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
@@ -428,9 +432,9 @@ function DesktopNav({
           }
           if (item.megaMenu === "benchmarks") {
             return (
-              <li key={item.href} className="relative">
+              <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
@@ -441,9 +445,9 @@ function DesktopNav({
           }
           if (item.megaMenu === "media") {
             return (
-              <li key={item.href} className="relative">
+              <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
                     <span aria-hidden="true" className="text-[0.6rem]">▼</span>
                   </summary>
@@ -453,10 +457,10 @@ function DesktopNav({
             );
           }
           return (
-            <li key={item.href}>
+            <li key={item.href} data-nav-href={item.href}>
               <Link
                 href={item.href}
-                className="block rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                className="block rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
               >
                 {item.label}
               </Link>
@@ -469,6 +473,7 @@ function DesktopNav({
 }
 
 function MobileNav({
+  navItems,
   categories,
   pipelineMenu,
   branchMenu,
@@ -476,6 +481,7 @@ function MobileNav({
   aboutMenu,
   benchmarkMenu,
 }: {
+  navItems: NavItem[];
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
@@ -490,10 +496,10 @@ function MobileNav({
       </summary>
       <nav aria-label="Primary mobile" className="absolute left-0 right-0 top-full z-50 border-b border-line bg-white p-4 shadow-lg">
         <ul className="space-y-1">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             if (item.megaMenu === "about") {
               return (
-                <li key={item.href}>
+                <li key={item.href} data-nav-href={item.href}>
                   <details>
                     <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                       {item.label}
@@ -505,7 +511,7 @@ function MobileNav({
             }
             if (item.megaMenu === "platforms") {
               return (
-                <li key={item.href}>
+                <li key={item.href} data-nav-href={item.href}>
                   <details>
                     <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                       {item.label}
@@ -517,7 +523,7 @@ function MobileNav({
             }
             if (item.megaMenu === "pipelines") {
               return (
-                <li key={item.href}>
+                <li key={item.href} data-nav-href={item.href}>
                   <details>
                     <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                       {item.label}
@@ -529,7 +535,7 @@ function MobileNav({
             }
             if (item.megaMenu === "branches") {
               return (
-                <li key={item.href}>
+                <li key={item.href} data-nav-href={item.href}>
                   <details>
                     <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                       {item.label}
@@ -541,7 +547,7 @@ function MobileNav({
             }
             if (item.megaMenu === "benchmarks") {
               return (
-                <li key={item.href}>
+                <li key={item.href} data-nav-href={item.href}>
                   <details>
                     <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                       {item.label}
@@ -553,7 +559,7 @@ function MobileNav({
             }
             if (item.megaMenu === "media") {
               return (
-                <li key={item.href}>
+                <li key={item.href} data-nav-href={item.href}>
                   <details>
                     <summary className="cursor-pointer list-none rounded-md px-2 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                       {item.label}
@@ -564,7 +570,7 @@ function MobileNav({
               );
             }
             return (
-              <li key={item.href}>
+              <li key={item.href} data-nav-href={item.href}>
                 <Link
                   href={item.href}
                   className="block rounded-md px-2 py-2 text-sm font-semibold hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
@@ -581,6 +587,7 @@ function MobileNav({
 }
 
 export function SiteHeader({
+  navItems = NAV_ITEMS,
   categories,
   pipelineMenu,
   branchMenu,
@@ -588,6 +595,7 @@ export function SiteHeader({
   aboutMenu,
   benchmarkMenu,
 }: {
+  navItems?: NavItem[];
   categories: MenuCategory[];
   pipelineMenu: PipelineMenuItem[];
   branchMenu: BranchGroup[];
@@ -597,11 +605,13 @@ export function SiteHeader({
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <NavKeyboard />
+      <NavActive />
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="ml-auto flex items-center gap-2">
-          <DesktopNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
-          <MobileNav categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
+          <DesktopNav navItems={navItems} categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
+          <MobileNav navItems={navItems} categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />
         </div>
       </div>
     </header>

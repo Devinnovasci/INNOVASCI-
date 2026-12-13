@@ -252,3 +252,27 @@ public read views and RLS-gated admin modules.
 - Database rules: `supabase/tests/0807_investors_test.sql`,
   `0808_careers_test.sql` and `0809_contact_test.sql`. Browser flows:
   `apps/web/e2e/investors.spec.ts`, `careers.spec.ts` and `contact.spec.ts`.
+
+## Home
+
+PAGE_01 is implemented. `/` renders the locked thirteen sections in
+`apps/web/app/page.tsx` from `page_sections`; `apps/web/lib/home.ts` aggregates
+published sources with `Promise.allSettled` and caches tags `home`, `nav` and
+`footer`. Navigation is seeded in `nav_items` with the twelve locked labels and
+order; a trigger blocks label/route/position changes and deletion, while a
+Super Admin may hide an item. Footer groups/links, teasers and featured pointers
+are Home-owned; `home_featured_items` is validated against published owning
+rows. Home never stores scientific facts or fabricated fallbacks. Admin editing
+is at `/home` in CPMS (Content Admin drafts, Super Admin publishes, System Admin
+is read-only for copy). Revalidate with tags `home`, `nav`, `footer` through
+`supabase/functions/revalidate-home`. Tests:
+`supabase/tests/0100_home_test.sql` and `apps/web/e2e/home.spec.ts`; details in
+`docs/home.md`.
+
+Verification for PAGE_01: `./scripts/db/run_local.sh` (830 pgTAP assertions),
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run build`,
+`npm run build:admin` with placeholder Supabase env, the client service-role
+scan, a production `next start` curl (13 sections, HTTP 200), axe (0 violations,
+0 console errors) and Lighthouse (performance 100, accessibility 100). The
+Playwright Home spec is discoverable but needs the Supabase local stack, which
+is unavailable in this container (no Docker/Supabase CLI).

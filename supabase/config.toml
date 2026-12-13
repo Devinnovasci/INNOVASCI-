@@ -369,3 +369,6 @@ verify_jwt = true
 
 [functions.scan-upload]
 verify_jwt = true
+
+[functions.revalidate-home]
+verify_jwt = false
