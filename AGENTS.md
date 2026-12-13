@@ -121,6 +121,34 @@ use `supabase/functions/check-external-url`. Test fixture:
 `supabase/tests/0800_branches_test.sql`; browser flow:
 `apps/web/e2e/branches.spec.ts`.
 
+## Branch sub-sites
+
+BRANCH_01..04 public sites are implemented on top of the branch registry.
+`/research/iird`, `/pharmaceuticals`,
+`/technology/smart-agriculture-food-safety` and
+`/technology/ai-scientific-technologies` render published CMS pages through the
+shared `BranchPageFrame`/`BranchNav` components. Catch-all section routes read
+`pages` + `page_sections`; typed records come from `pharma_*`, `safs_*` and
+`iaist_*` tables and their `v_public_*` views. Missing records render honest
+empty states, never placeholder copy.
+
+- External branches default to `launch_status='launching_soon'`; internal
+  branches are live. A live external branch needs an HTTPS URL. The branch card
+  renders "Launching soon" as a disabled label with no href.
+- `branch_nav_items` drives sub-site navigation. `pages` remains the route
+  source of truth. A trigger rejects pharma/SAFS/IAIST routes that model labs as
+  sub-units.
+- Structured taxonomy is seeded as draft labels only. No assets, products,
+  partners, claims or milestones are seeded.
+- Admin content management lives at `/branches/[id]/content` in BPMS.
+- `getBranchSitemapRows()` feeds `/sitemap.xml`; `/branches` emits
+  `CollectionPage`/`ItemList` JSON-LD, and branch sub-site pages emit
+  `WebPage`/`BreadcrumbList` JSON-LD via `buildBranchPageJsonLd()`.
+- Test fixture: `supabase/fixtures/branches_e2e.sql`. Database rules:
+  `supabase/tests/0800_branches_test.sql` and
+  `supabase/tests/0802_branch_sites_test.sql`. Browser flow:
+  `apps/web/e2e/branch-sites.spec.ts`.
+
 ## Next phase
 
 Implement the remaining public pages: About, Benchmarks, Collaborations,

@@ -33,7 +33,9 @@ join (values
   ('virtual-labs', 'Simulations', 2),
   ('virtual-labs', 'Virtual instruments', 3)
 ) as v(slug, label, ord) on v.slug = p.slug
-on conflict do nothing;
+where not exists (
+  select 1 from public.platform_capabilities c where c.platform_id = p.id and c.label = v.label
+);
 
 insert into public.platform_components (parent_platform_id, name, display_order, status)
 select p.id, v.name, v.ord, 'published'
@@ -50,7 +52,9 @@ join (values
   ('lifesynthara', 'LifeDataMesh', 9),
   ('lifesynthara', 'Intent-to-Therapy', 10)
 ) as v(slug, name, ord) on v.slug = p.slug
-on conflict do nothing;
+where not exists (
+  select 1 from public.platform_components c where c.parent_platform_id = p.id and c.name = v.name
+);
 
 insert into public.platform_relationships (from_platform_id, to_platform_id, kind, display_order, status)
 select f.id, t.id, v.kind::public.relationship_kind, v.ord, 'published'

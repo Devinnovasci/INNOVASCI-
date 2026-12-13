@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import {
   addPipelineStage,
-  deletePipelineStage,
-  movePipelineStage,
   updatePipelineStage,
   updateStageTemplate,
 } from "../../../../actions";

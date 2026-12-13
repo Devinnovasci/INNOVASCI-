@@ -124,6 +124,37 @@ export function buildBranchesCollectionJsonLd(groups: BranchGroup[]): JsonLdGrap
   };
 }
 
+export function buildBranchPageJsonLd(input: {
+  name: string;
+  description?: string | null;
+  route: string;
+  parentName: string;
+  parentRoute: string;
+}): JsonLdGraph {
+  const page: Record<string, unknown> = {
+    "@type": "WebPage",
+    name: input.name,
+    url: absoluteUrl(input.route),
+  };
+  if (input.description) page.description = input.description;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      page,
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Branches", item: absoluteUrl("/branches") },
+          { "@type": "ListItem", position: 3, name: input.parentName, item: absoluteUrl(input.parentRoute) },
+          { "@type": "ListItem", position: 4, name: input.name, item: absoluteUrl(input.route) },
+        ],
+      },
+    ],
+  };
+}
+
 export function buildPipelinesCollectionJsonLd(
   summaries: Array<Pick<PipelineSummary, "platform_slug" | "platform_name" | "pipeline_name" | "domain" | "domain_slug" | "pipeline_id">>,
 ): JsonLdGraph {

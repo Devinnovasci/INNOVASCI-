@@ -27,6 +27,8 @@ export type BranchItem = {
   internalRoute: string | null;
   externalUrl: string | null;
   launchBehavior: NonNullable<PublicBranch["launch_behavior"]>;
+  launchStatus: NonNullable<PublicBranch["launch_status"]>;
+  launchDate: string | null;
   logoUrl: string | null;
   logoAlt: string | null;
   thumbnailUrl: string | null;
@@ -64,6 +66,29 @@ function publicUrl(bucket: string | null, path: string | null): string | null {
   return `${base.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${path}`;
 }
 
+function resolveExternalUrl(row: PublicBranch): string | null {
+  if (row.external_url) return row.external_url;
+
+  const genericKey = `BRANCH_EXTERNAL_URL_${(row.slug ?? "").toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+  const candidates = [
+    genericKey,
+    row.short_name === "ISOU" ? "ISOU_EXTERNAL_URL" : "",
+    row.short_name === "ISOA" ? "ISOA_EXTERNAL_URL" : "",
+  ].filter(Boolean);
+
+  for (const key of candidates) {
+    const value = process.env[key];
+    if (!value) continue;
+    try {
+      const url = new URL(value);
+      if (url.protocol === "https:") return url.toString();
+    } catch {
+      console.error(`${key} is not a valid HTTPS URL`);
+    }
+  }
+  return null;
+}
+
 function toItem(row: PublicBranch): BranchItem | null {
   if (
     !row.id ||
@@ -93,8 +118,11 @@ function toItem(row: PublicBranch): BranchItem | null {
     entityType: row.entity_type,
     destinationType: row.destination_type,
     internalRoute: row.internal_route,
-    externalUrl: row.external_url,
+    externalUrl: resolveExternalUrl(row),
     launchBehavior: row.launch_behavior,
+    launchStatus:
+      row.launch_status ?? (row.destination_type === "EXTERNAL" ? "launching_soon" : "live"),
+    launchDate: row.launch_date,
     logoUrl: publicUrl(row.logo_bucket, row.logo_path),
     logoAlt: row.logo_alt,
     thumbnailUrl: publicUrl(row.thumbnail_bucket, row.thumbnail_path),

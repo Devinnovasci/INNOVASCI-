@@ -7,6 +7,8 @@ import {
   BRANCH_ENTITY_LABELS,
   BRANCH_ENTITY_TYPES,
   BRANCH_LAUNCH_BEHAVIORS,
+  BRANCH_LAUNCH_STATUSES,
+  BRANCH_LAUNCH_STATUS_LABELS,
   CONTENT_STATUSES,
 } from "@/lib/constants";
 import {
@@ -66,6 +68,9 @@ export default async function BranchEditorPage({
               View public page
             </a>
           ) : null}
+          <Link className={secondaryButtonClass} href={`/branches/${branch.id}/content`}>
+            Manage content
+          </Link>
           <Link className={secondaryButtonClass} href="/branches">
             Back to BPMS
           </Link>
@@ -181,8 +186,20 @@ export default async function BranchEditorPage({
             <Field label="Internal route" hint="Must exist in routes_registry or use an override.">
               <input className={inputClass} name="internal_route" defaultValue={branch.internal_route ?? ""} />
             </Field>
-            <Field label="External URL" hint="HTTPS only. Required before publishing an external entity.">
+            <Field label="External URL" hint="HTTPS only. Required when launch state is live.">
               <input className={inputClass} name="external_url" type="url" defaultValue={branch.external_url ?? ""} />
+            </Field>
+            <Field label="Launch state" hint="Launching soon publishes an honest disabled CTA with no link.">
+              <select className={inputClass} name="launch_status" defaultValue={branch.launch_status}>
+                {BRANCH_LAUNCH_STATUSES.map((state) => (
+                  <option key={state} value={state}>
+                    {BRANCH_LAUNCH_STATUS_LABELS[state]}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Launch date" hint="Optional. Leave blank until the owner confirms a date.">
+              <input className={inputClass} name="launch_date" type="date" defaultValue={branch.launch_date ?? ""} />
             </Field>
             <Field label="Launch behavior">
               <select className={inputClass} name="launch_behavior" defaultValue={branch.launch_behavior}>

@@ -5,7 +5,15 @@ import type { BranchItem } from "@/lib/branches";
 
 type LaunchLinkProps = Pick<
   BranchItem,
-  "id" | "name" | "destinationType" | "internalRoute" | "externalUrl" | "launchBehavior" | "ctaLabel"
+  | "id"
+  | "name"
+  | "destinationType"
+  | "internalRoute"
+  | "externalUrl"
+  | "launchBehavior"
+  | "launchStatus"
+  | "launchDate"
+  | "ctaLabel"
 > & {
   className?: string;
   showIcon?: boolean;
@@ -24,16 +32,31 @@ export function BranchLaunchLink({
   internalRoute,
   externalUrl,
   launchBehavior,
+  launchStatus,
+  launchDate,
   ctaLabel,
   className,
   showIcon = true,
 }: LaunchLinkProps) {
   const external = destinationType === "EXTERNAL";
+  const launchingSoon = external && launchStatus !== "live";
   const label = ctaLabel?.trim() || `${external ? "Open" : "Explore"} ${name}`;
   const icon = external ? "↗" : "→";
   const classes =
     className ??
     "inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric";
+
+  if (launchingSoon) {
+    return (
+      <span
+        aria-disabled="true"
+        className="inline-flex cursor-not-allowed items-center gap-1 text-xs font-semibold uppercase tracking-wide text-ink-muted"
+      >
+        Launching soon
+        {launchDate ? <span className="sr-only"> — {launchDate}</span> : null}
+      </span>
+    );
+  }
 
   const content = (
     <>
