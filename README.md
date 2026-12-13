@@ -54,6 +54,17 @@ Supabase schema/RLS/seed, and the automated checks around it. `00_FOUNDATION.pdf
   technology transfer routes, lifecycle transitions and a server-rendered
   research explorer. Empty states are shown when nothing is confirmed.
 - Branch sitemap and JSON-LD integration.
+- `/about` hub and nine sub-pages (`mission`, `story`, `values`, `organization`,
+  `leadership`, `team`, `science`, `presence`, `impact`) with the 18 locked
+  landing sections, a database-driven four-group mega menu, branch-backed
+  organization tree, platform-backed science graph, consented people, confirmed
+  presence and sourced impact metrics.
+- About CMS in `apps/admin`: section editor, values, milestones, people,
+  leadership, presence, impact metrics, navigation, SEO, embed allow-list and
+  section revisions. Content Admin drafts and submits for review; publishing,
+  navigation, settings and SEO stay with Super Admin.
+- About sitemap, JSON-LD and a `revalidate-about` Edge Function for Database
+  Webhooks.
 - Playwright end-to-end, axe accessibility, Vitest unit tests and Lighthouse CI.
 
 CPMS role rules are enforced in the database, not only in the UI: Content Admin
@@ -159,7 +170,7 @@ private and sends `noindex` headers.
 
 ```bash
 npm test                       # Vitest unit tests (filters, graph, JSON-LD)
-supabase test db               # pgTAP: 355 assertions
+supabase test db               # pgTAP: 470 assertions
 npm run test:e2e               # Playwright + axe
 npm run lighthouse             # Lighthouse CI assertions
 npm run lint -w @innovasci/admin
@@ -173,11 +184,12 @@ The e2e suite needs the fixture applied and these environment variables loaded
 
 Current results:
 
-- pgTAP: 355/355 passing.
+- pgTAP: 470/470 passing.
 - Vitest: 18/18 passing.
-- Playwright: 67/67 passing, including no-JavaScript filters, dynamic platform
+- Playwright: 77/77 passing, including no-JavaScript filters, dynamic platform
   pipelines with revalidation, cross-template stage isolation, branch sub-site
-  routes, launching-soon states, unpublished exclusion and axe checks.
+  routes, launching-soon states, About section order and publishing, unpublished
+  exclusion and axe checks.
 - Lighthouse (desktop, production build): performance 100, accessibility 100,
   best practices 96, SEO 92–100.
 
@@ -192,6 +204,14 @@ Deploy the function and create Database Webhooks on `platforms`,
 `platform_categories`, `platform_relationships` and the child tables. Set
 `REVALIDATE_SECRET` and `SITE_URL` as Edge Function secrets. The Next.js project
 must use the same `REVALIDATE_SECRET`.
+
+`supabase/functions/revalidate-about` forwards About CMS changes with the
+`about` and `nav` tags and the ten About paths. Create Database Webhooks on
+`about_sections`, `about_values`, `about_milestones`, `about_people`,
+`about_leadership`, `about_person_publications`, `about_presence`,
+`about_impact_metrics`, `about_menu_items` and `about_settings`. The admin
+server actions also call `/api/revalidate` directly after each save so the public
+site updates without waiting for a webhook.
 
 ## Deployment
 

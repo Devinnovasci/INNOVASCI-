@@ -718,3 +718,67 @@ values
   ('/technology/ai-scientific-technologies/marketplace',410,'Marketplace lives on the ModelGateway platform page'),
   ('/technology/ai-scientific-technologies/billing',410,'Retired billing route')
 on conflict (path) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- About structural seed. The page shell, 18 locked section rows,
+-- grouped navigation, story stage taxonomy and settings only. No values,
+-- people, locations, milestones with dates or impact metrics are seeded.
+-- ---------------------------------------------------------------------------
+
+insert into public.pages (slug, route, title, status, is_visible, published_at)
+values ('about', '/about', 'About InnovaSci', 'published', true, now())
+on conflict (slug) do nothing;
+
+insert into public.about_sections (page_id, section_type, display_order, status)
+select p.id, v.section_type::public.about_section_type, v.ord, 'draft'
+from public.pages p
+cross join (values
+  ('hero', 1), ('company_intro', 2), ('mission', 3), ('vision', 4),
+  ('values_grid', 5), ('story_timeline', 6), ('what_we_build', 7),
+  ('scientific_ecosystem', 8), ('organization_tree', 9), ('people_grid', 10),
+  ('research_teaser', 11), ('technology_teaser', 12), ('global_presence', 13),
+  ('partnerships_teaser', 14), ('impact_metrics', 15), ('milestones', 16),
+  ('latest_news', 17), ('cta', 18)
+) as v(section_type, ord)
+where p.slug = 'about'
+  and not exists (
+    select 1 from public.about_sections s
+    where s.page_id = p.id and s.display_order = v.ord
+  );
+
+insert into public.about_menu_items (group_label, group_order, label, route, display_order, is_visible)
+values
+  ('COMPANY', 1, 'About InnovaSci', '/about', 1, true),
+  ('COMPANY', 1, 'Our Story', '/about/story', 2, true),
+  ('COMPANY', 1, 'Mission & Vision', '/about/mission', 3, true),
+  ('COMPANY', 1, 'Values', '/about/values', 4, true),
+  ('SCIENCE & INNOVATION', 2, 'Our Science', '/about/science', 1, true),
+  ('SCIENCE & INNOVATION', 2, 'Research & Development', '/research', 2, true),
+  ('SCIENCE & INNOVATION', 2, 'Technology Ecosystem', '/about/science#technology-ecosystem', 3, true),
+  ('PEOPLE & ORGANIZATION', 3, 'Leadership', '/about/leadership', 1, true),
+  ('PEOPLE & ORGANIZATION', 3, 'Team', '/about/team', 2, true),
+  ('PEOPLE & ORGANIZATION', 3, 'Organization', '/about/organization', 3, true),
+  ('GLOBAL & IMPACT', 4, 'Global Presence', '/about/presence', 1, true),
+  ('GLOBAL & IMPACT', 4, 'Collaborations & Partnerships', '/collaborations', 2, true),
+  ('GLOBAL & IMPACT', 4, 'Impact', '/about/impact', 3, true)
+on conflict (group_label, label, route) do nothing;
+
+insert into public.about_milestones (kind, stage_label, title, display_order, status)
+select 'story', v.stage_label, v.stage_label, v.ord, 'draft'
+from (values
+  ('Foundation', 1),
+  ('Early Research', 2),
+  ('Platform Development (LifeSynthara, AgriIntelliX)', 3),
+  ('Infrastructure (ISCF, LabSynape, ModelForge, ModelGateway)', 4),
+  ('Expansion (Education, Research, Technology Commercialization)', 5)
+) as v(stage_label, ord)
+where not exists (
+  select 1 from public.about_milestones m
+  where m.kind = 'story' and m.stage_label = v.stage_label and m.archived_at is null
+);
+
+insert into public.about_settings (key, value)
+values
+  ('embed_hosts', '[]'::jsonb),
+  ('awards_enabled', 'false'::jsonb)
+on conflict (key) do nothing;

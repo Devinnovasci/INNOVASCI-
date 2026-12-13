@@ -170,7 +170,29 @@ handoffs and IAI&ST handoffs.
 - New records are never fabricated by the seed. Public pages show empty states
   until a confirmed record is published.
 
+## About
+
+The About module is implemented at `/about` plus nine sub-pages. The landing
+renders 18 locked section types in order; missing data renders an honest empty
+state. Organization output comes from branches, science and technology output
+comes from platforms, research teasers from RMS and news from Media Insights.
+ModelForge and ModelGateway remain standalone platform entries.
+
+The mega menu has four database groups in `about_menu_items`. Public reads use
+the anon client and cache tags `about` and `nav`. Admin CRUD lives at `/about` in
+CPMS; Content Admin drafts and submits, System Admin is read-only, and Super
+Admin owns publishing, navigation, SEO, settings, revisions and deletes. Custom
+embeds require an allow-listed host. `about_publish_validation()` blocks
+incomplete publishing, and pg_cron promotes scheduled approved sections while
+RLS still applies the publish window.
+
+Revalidate with tags `about` and `nav` through
+`supabase/functions/revalidate-about`; admin server actions also call
+`/api/revalidate` directly. Database rules:
+`supabase/tests/0804_about_test.sql`. Browser flow:
+`apps/web/e2e/about.spec.ts`. Details are in `docs/about.md`.
+
 ## Next phase
 
-Implement the remaining public pages: About, Benchmarks, Collaborations,
-Careers, Investors and PAGE_12.
+Implement the remaining public pages: Benchmarks, Collaborations, Careers,
+Investors and PAGE_12.
