@@ -224,3 +224,31 @@ rules are covered by `supabase/tests/0806_collaborations_test.sql`.
 ## Next phase
 
 Implement the remaining public pages: Careers, Investors and PAGE_12.
+
+## Careers, Investors and Contact (PAGE_09/11/12)
+
+`/careers`, `/investors` and `/contact` are implemented with DB-backed content,
+public read views and RLS-gated admin modules.
+
+- Careers: `/careers` plus jobs, talent community, research, life, people,
+  internships/fellowships, platforms, branches, apply and confirmation routes.
+  Applications require a scanned PDF/DOCX CV, use `JOB-APP-YYYY-NNNNNN`
+  references, and notify `contact_routes.recruitment` plus assigned
+  `job_reviewers`. `advance_application()` and reviewer RLS are the only status
+  path; candidates/applications are invisible to System Admin. CV signed URLs
+  are issued only for `scan_status = 'clean'`.
+- Investors: `/investors` and sub-routes read `investor_content`; the data room
+  is never a hidden URL. Requests are authenticated, approved, tier-scoped,
+  NDA/expiry checked and logged in `data_room_access_log`. Unpublished or
+  unscanned documents return 404. Admin decisions also write access-log rows.
+- Contact: `/contact` renders published `page_sections` in `position` order, so
+  sections can be reordered or disabled without a deploy. Categories and field
+  configuration come from `contact_categories`/`contact_form_fields`; no email,
+  phone, office or routing destination is hard-coded. Restricted categories
+  require `function_grants`, including for Super Admin, and the same rule now
+  covers inquiry attachments and timeline events via `inquiry_required_fn()`.
+  Inquiries use `INQ-YYYY-NNNNNN` references, rate limits, scanned attachments,
+  templated auto-responses and a staff reply action.
+- Database rules: `supabase/tests/0807_investors_test.sql`,
+  `0808_careers_test.sql` and `0809_contact_test.sql`. Browser flows:
+  `apps/web/e2e/investors.spec.ts`, `careers.spec.ts` and `contact.spec.ts`.

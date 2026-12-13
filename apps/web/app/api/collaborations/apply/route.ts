@@ -35,13 +35,14 @@ async function turnstileOk(request: NextRequest, token: string): Promise<boolean
 
 async function sendEmail(to: string, subject: string, body: string): Promise<void> {
   const key = process.env.RESEND_API_KEY;
-  if (!key) return;
+  const from = process.env.RESEND_FROM;
+  if (!key || !from) return;
   try {
     await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({
-        from: process.env.RESEND_FROM ?? "InnovaSci <noreply@innovasci.ai>",
+        from,
         to,
         subject,
         text: body,
