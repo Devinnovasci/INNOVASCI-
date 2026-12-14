@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { publicSiteBase } from "@/lib/public-site";
 import {
   BRANCH_DESTINATIONS,
   BRANCH_DESTINATION_LABELS,
@@ -47,7 +48,7 @@ export default async function BranchEditorPage({
   const isSuper = profile.role === "super_admin";
   const canEdit = profile.role !== "system_admin";
   const statusOptions = isSuper ? CONTENT_STATUSES : (["draft", "in_review"] as const);
-  const publicBase = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const publicBase = publicSiteBase();
   const mediaNames = new Map((media.data ?? []).map((asset) => [asset.id, asset.file_name]));
 
   return (

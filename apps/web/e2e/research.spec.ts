@@ -213,7 +213,7 @@ test("anonymous users read published rows but cannot read drafts or write RMS ta
   const service = serviceClient();
   const anon = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
+    (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) ?? "",
     { auth: { persistSession: false } },
   );
   const suffix = uniqueSuffix();

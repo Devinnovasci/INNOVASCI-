@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { publicSiteBase } from "@/lib/public-site";
 import {
   CONTENT_STATUSES,
   DESTINATION_TYPES,
@@ -48,6 +49,7 @@ export default async function PlatformEditorPage({
   const canEdit = profile.role !== "system_admin";
   const statusOptions = isSuper ? CONTENT_STATUSES : (["draft", "in_review"] as const);
   const categoryName = categories.data?.find((row) => row.id === platform.category_id)?.name ?? "Not assigned";
+  const publicBase = publicSiteBase();
 
   return (
     <div className="space-y-6">
@@ -60,7 +62,7 @@ export default async function PlatformEditorPage({
         <div className="flex items-center gap-3">
           <StatusBadge status={platform.status} />
           {platform.status === "published" ? (
-            <a className={secondaryButtonClass} href={`http://localhost:3000/platforms/${platform.slug}`} target="_blank" rel="noreferrer">
+            <a className={secondaryButtonClass} href={`${publicBase}/platforms/${platform.slug}`} target="_blank" rel="noreferrer">
               View public page
             </a>
           ) : null}

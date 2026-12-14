@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any };
 
@@ -52,20 +53,10 @@ async function refresh() {
   revalidatePath("/benchmarks/explorer");
   revalidatePath("/benchmarks/leaderboard");
   revalidatePath("/benchmarks/methodology");
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const secret = process.env.REVALIDATE_SECRET;
-  if (!secret) return;
-  try {
-    await fetch(`${base}/api/revalidate`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-revalidate-secret": secret },
-      body: JSON.stringify({ tags: ["benchmarks", "nav"], paths: ["/benchmarks", "/benchmarks/explorer", "/benchmarks/leaderboard", "/benchmarks/methodology"] }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    // Local revalidation still clears the admin render cache.
-  }
+  await revalidateWeb(
+    ["benchmarks", "nav", "home"],
+    ["/", "/benchmarks", "/benchmarks/explorer", "/benchmarks/leaderboard", "/benchmarks/methodology"],
+  );
 }
 
 function ensureContentRole(role: string) {

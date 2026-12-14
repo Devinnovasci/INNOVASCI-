@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any; rpc: (name: string, args?: Record<string, unknown>) => any };
 const PATH = "/contact";
@@ -15,7 +16,11 @@ function number(form: FormData, key: string, fallback = 0): number { const parse
 function checked(form: FormData, key: string): boolean { return form.get(key) === "on" || form.get(key) === "true"; }
 function fail(message: string): never { redirect(`${PATH}?error=${encodeURIComponent(message)}`); }
 function done(message: string): never { redirect(`${PATH}?ok=${encodeURIComponent(message)}`); }
-async function refresh() { for (const path of ["/contact", "/contact?category=general"]) revalidatePath(path); }
+async function refresh() {
+  const paths = ["/contact", "/contact?category=general"];
+  for (const path of paths) revalidatePath(path);
+  await revalidateWeb(["contact", "nav", "home"], ["/contact", "/"]);
+}
 
 export async function saveContactCategory(form: FormData) {
   const { supabase, profile } = await requireAdmin();

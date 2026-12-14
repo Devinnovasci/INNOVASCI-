@@ -10,7 +10,7 @@ type LooseClient = { from: (table: string) => any };
 
 function client(): LooseClient | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!url || !key) return null;
   // The branch sub-site tables are deliberately queried through a loose client:
   // they are new in this phase and the generated types are refreshed separately.

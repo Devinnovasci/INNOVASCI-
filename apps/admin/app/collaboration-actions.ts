@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@innovasci/db/service";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any; storage: any };
 
@@ -50,20 +51,10 @@ function done(message: string): never {
 
 async function refresh() {
   for (const path of ["/collaborations", "/collaborations/partners", "/collaborations/areas", "/collaborations/projects", "/collaborations/case-studies", "/collaborations/partner-with-us"]) revalidatePath(path);
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const secret = process.env.REVALIDATE_SECRET;
-  if (!secret) return;
-  try {
-    await fetch(`${base}/api/revalidate`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-revalidate-secret": secret },
-      body: JSON.stringify({ tags: ["collaborations", "nav"], paths: ["/collaborations", "/collaborations/partners", "/collaborations/areas", "/collaborations/projects", "/collaborations/case-studies"] }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    // Local revalidation still clears the admin render cache.
-  }
+  await revalidateWeb(
+    ["collaborations", "nav", "home"],
+    ["/", "/collaborations", "/collaborations/partners", "/collaborations/areas", "/collaborations/projects", "/collaborations/case-studies"],
+  );
 }
 
 function contentRole(role: string) {
@@ -292,12 +283,12 @@ export async function saveTimelineEvent(form: FormData) {
 
 async function scanStoredDocument(path: string): Promise<string> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY);
   if (!url || !key) return "pending";
   try {
     const response = await fetch(`${url.replace(/\/$/, "")}/functions/v1/scan-upload`, {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      headers: { "content-type": "application/json", apikey: key },
       body: JSON.stringify({ path }),
       signal: AbortSignal.timeout(30000),
     });

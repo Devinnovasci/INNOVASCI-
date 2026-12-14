@@ -6,7 +6,11 @@ Deno.serve(async (request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return methodNotAllowed();
   const serviceKey = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
-  if (request.headers.get("authorization") !== `Bearer ${serviceKey}`) return json({ error: "Worker authentication is required" }, 401);
+  const legacyKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const provided = request.headers.get("apikey") ?? request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (!provided || (provided !== serviceKey && provided !== legacyKey)) {
+    return json({ error: "Worker authentication is required" }, 401);
+  }
 
   const body = (await request.json().catch(() => ({}))) as { submissionId?: unknown };
   const submissionId = typeof body.submissionId === "string" ? body.submissionId : "";

@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin, requireAdminBase } from "@/lib/auth";
 import { COMMON_DOMAIN_METADATA_FIELDS, DOMAIN_METADATA_FIELDS } from "@/lib/constants";
+import { consumeMfaRateLimit, consumeSignInRateLimit } from "@/lib/rate-limit";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { revalidateWeb } from "@/lib/web-service";
 
 function text(form: FormData, key: string): string {
   const value = form.get(key);
@@ -34,7 +36,7 @@ function done(path: string, message: string): never {
   redirect(`${path}?ok=${encodeURIComponent(message)}`);
 }
 
-function refresh() {
+async function refresh(web = true) {
   revalidatePath("/");
   revalidatePath("/platforms");
   revalidatePath("/pipelines");
@@ -45,12 +47,25 @@ function refresh() {
   revalidatePath("/research");
   revalidatePath("/research/iird");
   revalidatePath("/research/iird/about");
+  if (!web) return;
+  await revalidateWeb(
+    ["platforms", "nav", "pipelines", "research", "media", "home", "footer", "about", "branches", "benchmarks", "collaborations"],
+    ["/", "/platforms", "/pipelines", "/research", "/media-insights", "/branches", "/benchmarks", "/collaborations", "/about"],
+  );
 }
 
 export async function signIn(form: FormData) {
   const email = text(form, "email");
   const password = text(form, "password");
   if (!email || !password) fail("/login", "Email and password are required");
+
+  let allowed = false;
+  try {
+    allowed = await consumeSignInRateLimit(email);
+  } catch {
+    allowed = false;
+  }
+  if (!allowed) fail("/login", "Too many sign-in attempts. Try again later.");
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -94,7 +109,7 @@ export async function createPlatform(form: FormData) {
 
   const { data, error } = await supabase.from("platforms").insert(insert).select("id").single();
   if (error) fail("/platforms", error.message);
-  refresh();
+  await refresh();
   done(`/platforms/${data.id}`, "Platform created");
 }
 
@@ -134,7 +149,7 @@ export async function updatePlatform(form: FormData) {
 
   const { error } = await supabase.from("platforms").update(patch).eq("id", id);
   if (error) fail(`/platforms/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/platforms/${id}`, "Platform saved");
 }
 
@@ -154,7 +169,7 @@ export async function createCategory(form: FormData) {
 
   const { error } = await supabase.from("platform_categories").insert(insert);
   if (error) fail("/categories", error.message);
-  refresh();
+  await refresh();
   done("/categories", "Category created");
 }
 
@@ -172,7 +187,7 @@ export async function updateCategory(form: FormData) {
   };
   const { error } = await supabase.from("platform_categories").update(patch).eq("id", id);
   if (error) fail("/categories", error.message);
-  refresh();
+  await refresh();
   done("/categories", "Category saved");
 }
 
@@ -194,7 +209,7 @@ export async function createRelationship(form: FormData) {
 
   const { error } = await supabase.from("platform_relationships").insert(insert);
   if (error) fail("/relationships", error.message);
-  refresh();
+  await refresh();
   done("/relationships", "Relationship created");
 }
 
@@ -205,7 +220,7 @@ export async function publishRelationship(form: FormData) {
   const id = text(form, "id");
   const { error } = await supabase.from("platform_relationships").update({ status: "published" }).eq("id", id);
   if (error) fail("/relationships", error.message);
-  refresh();
+  await refresh();
   done("/relationships", "Relationship published");
 }
 
@@ -228,7 +243,7 @@ export async function requestSignoff(form: FormData) {
     { onConflict: "content_type,content_id,required_signoff_role" },
   );
   if (error) fail("/relationships", error.message);
-  refresh();
+  await refresh();
   done("/relationships", "Sign-off requested");
 }
 
@@ -253,7 +268,7 @@ export async function decideApproval(form: FormData) {
     })
     .eq("id", id);
   if (error) fail("/approvals", error.message);
-  refresh();
+  await refresh();
   done("/approvals", `Approval ${decision}`);
 }
 
@@ -270,7 +285,7 @@ export async function addCapability(form: FormData) {
     status: (profile.role === "super_admin" ? text(form, "status") : "draft") as TableInsert<"platform_capabilities">["status"],
   });
   if (error) fail(`/platforms/${platformId}`, error.message);
-  refresh();
+  await refresh();
   done(`/platforms/${platformId}`, "Capability added");
 }
 
@@ -287,7 +302,7 @@ export async function addComponent(form: FormData) {
     status: (profile.role === "super_admin" ? text(form, "status") : "draft") as TableInsert<"platform_components">["status"],
   });
   if (error) fail(`/platforms/${platformId}`, error.message);
-  refresh();
+  await refresh();
   done(`/platforms/${platformId}`, "Sub-component added");
 }
 
@@ -310,7 +325,7 @@ export async function upsertSeo(form: FormData) {
     { onConflict: "content_type,content_id" },
   );
   if (error) fail(`/platforms/${platformId}`, error.message);
-  refresh();
+  await refresh();
   done(`/platforms/${platformId}`, "SEO saved");
 }
 
@@ -355,7 +370,7 @@ export async function uploadMedia(form: FormData) {
     await supabase.storage.from("public-media").remove([path]);
     fail("/media", error.message);
   }
-  refresh();
+  await refresh();
   done("/media", "Media uploaded");
 }
 
@@ -403,6 +418,14 @@ export async function verifyMfa(_previous: MfaVerifyState, form: FormData): Prom
   if (!factorId) return { error: "Start authenticator setup again." };
   if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from your authenticator." };
 
+  let allowed = false;
+  try {
+    allowed = await consumeMfaRateLimit(user.id);
+  } catch {
+    allowed = false;
+  }
+  if (!allowed) return { error: "Too many verification attempts. Try again later." };
+
   const challenge = await supabase.auth.mfa.challenge({ factorId });
   if (challenge.error) return { error: challenge.error.message };
 
@@ -414,7 +437,7 @@ export async function verifyMfa(_previous: MfaVerifyState, form: FormData): Prom
   if (verify.error) return { error: verify.error.message };
 
   await supabase.from("profiles").update({ mfa_enrolled: true }).eq("id", user.id);
-  refresh();
+  await refresh(false);
   redirect("/");
 }
 
@@ -462,7 +485,7 @@ export async function createPipeline(form: FormData) {
 
   const { data, error } = await supabase.from("pipelines").insert(insert).select("id").single();
   if (error) fail("/pipelines", error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/${data.id}`, "Pipeline created");
 }
 
@@ -496,7 +519,7 @@ export async function updatePipeline(form: FormData) {
 
   const { error } = await supabase.from("pipelines").update(patch).eq("id", id);
   if (error) fail(`/pipelines/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/${id}`, "Pipeline saved");
 }
 
@@ -519,7 +542,7 @@ export async function createStageTemplate(form: FormData) {
     .select("id")
     .single();
   if (error) fail("/pipelines", error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${data.id}`, "Stage template created");
 }
 
@@ -537,7 +560,7 @@ export async function updateStageTemplate(form: FormData) {
     })
     .eq("id", id);
   if (error) fail(`/pipelines/templates/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${id}`, "Stage template saved");
 }
 
@@ -555,7 +578,7 @@ export async function addPipelineStage(form: FormData) {
     is_advanced: checked(form, "is_advanced"),
   });
   if (error) fail(`/pipelines/templates/${templateId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${templateId}`, "Stage added");
 }
 
@@ -576,7 +599,7 @@ export async function updatePipelineStage(form: FormData) {
     })
     .eq("id", id);
   if (error) fail(`/pipelines/templates/${templateId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${templateId}`, "Stage saved");
 }
 
@@ -592,7 +615,7 @@ export async function movePipelineStage(form: FormData) {
     p_direction: direction,
   });
   if (error) fail(`/pipelines/templates/${templateId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${templateId}`, "Stage order updated");
 }
 
@@ -610,7 +633,7 @@ export async function reorderPipelineStages(form: FormData) {
     p_stage_ids: stageIds,
   });
   if (error) fail(`/pipelines/templates/${templateId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${templateId}`, "Stage order updated");
 }
 
@@ -622,7 +645,7 @@ export async function deletePipelineStage(form: FormData) {
   const templateId = text(form, "template_id");
   const { error } = await supabase.from("pipeline_stage_template_stages").delete().eq("id", id);
   if (error) fail(`/pipelines/templates/${templateId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/templates/${templateId}`, "Stage removed");
 }
 
@@ -666,7 +689,7 @@ export async function createProgram(form: FormData) {
 
   const { data, error } = await supabase.from("programs").insert(insert).select("id").single();
   if (error) fail(`/pipelines/${pipelineId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${data.id}`, "Program created as a draft");
 }
 
@@ -736,7 +759,7 @@ export async function updateProgram(form: FormData) {
 
   const { error } = await supabase.from("programs").update(patch).eq("id", id);
   if (error) fail(`/pipelines/programs/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${id}`, "Program saved");
 }
 
@@ -759,7 +782,7 @@ export async function requestProgramSignoff(form: FormData) {
     { onConflict: "content_type,content_id,required_signoff_role" },
   );
   if (error) fail(`/pipelines/programs/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${id}`, "Program sign-off requested");
 }
 
@@ -773,7 +796,7 @@ export async function publishProgram(form: FormData) {
     .update({ status_content: "published" })
     .eq("id", id);
   if (error) fail(`/pipelines/programs/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${id}`, "Program published");
 }
 
@@ -795,7 +818,7 @@ export async function setPartnershipStatus(form: FormData) {
     })
     .eq("id", id);
   if (error) fail(`/pipelines/programs/${id}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${id}`, "Partnership status saved");
 }
 
@@ -816,7 +839,7 @@ export async function addProgramMilestone(form: FormData) {
     updated_by: user.id,
   });
   if (error) fail(`/pipelines/programs/${programId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${programId}`, "Milestone added");
 }
 
@@ -834,7 +857,7 @@ export async function addProgramLink(form: FormData) {
     updated_by: user.id,
   });
   if (error) fail(`/pipelines/programs/${programId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${programId}`, "Program link added");
 }
 
@@ -858,7 +881,7 @@ export async function upsertProgramSeo(form: FormData) {
     { onConflict: "content_type,content_id" },
   );
   if (error) fail(`/pipelines/programs/${programId}`, error.message);
-  refresh();
+  await refresh();
   done(`/pipelines/programs/${programId}`, "Program SEO saved");
 }
 
@@ -911,7 +934,7 @@ export async function updateResearchHubSection(form: FormData) {
 
   const { error } = await supabase.from("research_hub_content").update(patch).eq("id", id);
   if (error) fail("/research", error.message);
-  refresh();
+  await refresh();
   done("/research", "Research hub section saved");
 }
 
@@ -932,7 +955,7 @@ export async function updateResearchFeatured(form: FormData) {
   };
   const { error } = await supabase.from("research_hub_content").update(patch).eq("id", id);
   if (error) fail("/research", error.message);
-  refresh();
+  await refresh();
   done("/research", "Featured research saved");
 }
 
@@ -962,7 +985,7 @@ export async function linkLaboratoryPlatform(form: FormData) {
     .eq("id", laboratoryId)
     .is("platform_id", null);
 
-  refresh();
+  await refresh();
   done("/research", "Laboratory platform link saved");
 }
 
@@ -985,7 +1008,7 @@ export async function unlinkLaboratoryPlatform(form: FormData) {
     .eq("id", laboratoryId)
     .eq("platform_id", platformId);
 
-  refresh();
+  await refresh();
   done("/research", "Laboratory platform link removed");
 }
 
@@ -994,7 +1017,7 @@ export async function refreshResearchImpact() {
   if (profile.role === "content_admin") fail("/research", "Only a Super Admin or System Admin may refresh research impact");
   const { error } = await supabase.rpc("refresh_research_impact");
   if (error) fail("/research", error.message);
-  refresh();
+  await refresh();
   done("/research", "Research impact refreshed");
 }
 
@@ -1017,6 +1040,6 @@ export async function upsertResearchSeo(form: FormData) {
     { onConflict: "content_type,content_id" },
   );
   if (error) fail("/research", error.message);
-  refresh();
+  await refresh();
   done("/research", "Research hub SEO saved");
 }

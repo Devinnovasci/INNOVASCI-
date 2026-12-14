@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { ADMIN_BASE_PATH } from "./lib/base-path";
 
 const nextConfig: NextConfig = {
+  basePath: ADMIN_BASE_PATH,
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ["@innovasci/ui", "@innovasci/db"],

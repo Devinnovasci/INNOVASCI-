@@ -2,10 +2,11 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@innovasci/db/service";
 import { requireAdmin } from "@/lib/auth";
+import { ADMIN_BASE_PATH } from "@/lib/base-path";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  const { supabase, profile } = await requireAdmin();
+  const { supabase, profile } = await requireAdmin({ prefix: ADMIN_BASE_PATH });
   const client = supabase as any;
   const attachment = await client.from("contact_attachments").select("id,inquiry_id,storage_path,scan_status").eq("id", id).maybeSingle();
   if (!attachment.data || attachment.data.scan_status !== "clean") return NextResponse.json({ error: "Not found" }, { status: 404 });

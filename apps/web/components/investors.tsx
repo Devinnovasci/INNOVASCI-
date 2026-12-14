@@ -166,7 +166,7 @@ export function DataRoomGate({ turnstileSiteKey }: { turnstileSiteKey?: string }
 
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
     if (!url || !key) { setLoading(false); return; }
     const browser = createClient(url, key);
     setSupabase(browser);

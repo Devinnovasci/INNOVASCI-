@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { publicSiteBase } from "@/lib/public-site";
 import {
   deleteFeaturedItem,
   deleteFooterGroup,
@@ -78,6 +79,7 @@ export default async function HomeAdminPage({
   const client = supabase as unknown as { from: (table: string) => any; rpc: (fn: string, args?: any) => any };
   const canEdit = profile.role !== "system_admin";
   const isSuper = profile.role === "super_admin";
+  const publicBase = publicSiteBase();
 
   const [pageResult, sectionsResult, teasersResult, groupsResult, linksResult, featuredResult, metricsResult, revisionsResult, navResult] = await Promise.all([
     client.from("pages").select("*").eq("slug", "home").maybeSingle(),
@@ -123,7 +125,7 @@ export default async function HomeAdminPage({
           Content Admin drafts; Super Admin publishes; System Admin is read-only for copy.
         </p>
         <div className="mt-3 flex flex-wrap gap-3">
-          <Link href="/" className={secondaryButtonClass}>Open public Home</Link>
+          <a href={`${publicBase}/`} className={secondaryButtonClass} target="_blank" rel="noreferrer">Open public Home</a>
           <Link href="/revisions" className={secondaryButtonClass}>All revisions</Link>
         </div>
       </div>

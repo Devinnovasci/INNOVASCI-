@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any };
 
@@ -68,20 +69,7 @@ const ABOUT_PATHS = [
 async function refresh() {
   for (const path of ABOUT_PATHS) revalidatePath(path);
   revalidatePath("/");
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const secret = process.env.REVALIDATE_SECRET;
-  if (!secret) return;
-  try {
-    await fetch(`${base}/api/revalidate`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-revalidate-secret": secret },
-      body: JSON.stringify({ tags: ["about", "nav"], paths: ABOUT_PATHS }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    // The local revalidatePath calls still clear the admin cache.
-  }
+  await revalidateWeb(["about", "nav", "home"], [...ABOUT_PATHS, "/"]);
 }
 
 function jsonValue(form: FormData, key: string, fallback: unknown): unknown {

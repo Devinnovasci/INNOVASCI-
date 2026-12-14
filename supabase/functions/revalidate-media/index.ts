@@ -1,3 +1,4 @@
+import { secretKey } from "../_shared/http.ts";
 // Database Webhook target: media content, events, coverage, presentation rows,
 // RMS publications, platforms and pipelines -> Next.js ISR.
 const corsHeaders = { "content-type": "application/json" };
@@ -41,10 +42,10 @@ function addPath(paths: Set<string>, path: string) {
 
 async function rest(path: string): Promise<Row[]> {
   const url = Deno.env.get("SUPABASE_URL");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const key = secretKey();
   if (!url || !key) return [];
   const response = await fetch(`${url.replace(/\/$/, "")}/rest/v1/${path}`, {
-    headers: { apikey: key, authorization: `Bearer ${key}` },
+    headers: { apikey: key },
   });
   if (!response.ok) return [];
   const data = await response.json();

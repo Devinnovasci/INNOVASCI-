@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 type LooseClient = {
   from: (table: string) => {
@@ -46,9 +47,13 @@ function done(path: string, message: string): never {
   redirect(`${path}?ok=${encodeURIComponent(message)}`);
 }
 
-function refresh(path: string) {
+async function refresh(path: string) {
   revalidatePath(path);
   revalidatePath("/branches");
+  await revalidateWeb(
+    ["branches", "nav", "research", "home", "platforms"],
+    ["/", "/branches", "/platforms", "/research/iird", "/pharmaceuticals", "/technology/smart-agriculture-food-safety", "/technology/ai-scientific-technologies"],
+  );
 }
 
 function fieldValue(form: FormData, name: string): unknown {
@@ -117,7 +122,7 @@ export async function saveBranchRecord(form: FormData) {
     ? await client.from(table).update(payload).eq("id", id)
     : await client.from(table).insert(payload).select("id").single();
   if (result.error) fail(returnPath, result.error.message);
-  refresh(returnPath);
+  await refresh(returnPath);
   done(returnPath, id ? "Record saved" : "Record created");
 }
 
@@ -131,7 +136,7 @@ export async function deleteBranchRecord(form: FormData) {
   const client = supabase as unknown as LooseClient;
   const { error } = await client.from(table).delete().eq("id", id);
   if (error) fail(returnPath, error.message);
-  refresh(returnPath);
+  await refresh(returnPath);
   done(returnPath, "Record deleted");
 }
 
@@ -149,6 +154,6 @@ export async function approveTechnologyTransfer(form: FormData) {
     updated_by: user.id,
   }).eq("id", id);
   if (error) fail(returnPath, error.message);
-  refresh(returnPath);
+  await refresh(returnPath);
   done(returnPath, "Transfer approved");
 }

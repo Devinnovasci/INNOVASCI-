@@ -9,7 +9,7 @@ platforms, capabilities or relationships. Public pages render only rows that RLS
 
 ```bash
 npm run dev                 # public web app, port 3000
-npm run dev:admin           # private CPMS, port 3001
+npm run dev:admin           # CPMS at /admin, port 3001
 npm run lint
 npm run typecheck
 npm test                    # Vitest
@@ -51,16 +51,40 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
 ## Testing expectations
 
 Before claiming completion run `npm run lint`, `npm run typecheck`, `npm test`,
-`supabase test db`, `npm run test:e2e`, and `npm run lighthouse` against a
-production build. Check `node scripts/check-no-service-role.mjs
-apps/web/.next/static` if the build changed.
+`npm run lint -w @innovasci/admin`, `npm run typecheck -w @innovasci/admin`,
+`npm run build`, `npm run build:admin`, `supabase test db`, `npm run test:e2e`,
+and `npm run lighthouse` against a production build. The root lint and typecheck
+scripts only cover `apps/web`. Check `node scripts/check-no-service-role.mjs
+apps/web/.next/static apps/admin/.next/static` if the build changed.
+
+## Vercel services
+
+Root `vercel.json` deploys `web` (`apps/web`) at `/` and `admin` (`apps/admin`)
+at `/admin`. The admin app sets `basePath` from `apps/admin/lib/base-path.ts`,
+so its routes and links live under `/admin`. It declares a `web` service binding
+injected as `WEB_URL`; server actions use `revalidateWeb()` from
+`apps/admin/lib/web-service.ts` to reach `/api/revalidate`. Bindings resolve at
+runtime in functions only, never in middleware or during builds. Both services
+set explicit `installCommand` (`cd ../.. && npm ci --include=dev`) and
+`buildCommand` (`cd ../.. && npm run build -w @innovasci/web` or
+`@innovasci/admin`) so the root lockfile and workspace scripts are used.
+
+Supabase keys: `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` is client-safe and falls
+back to the legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`. `SUPABASE_SECRET_KEY` is
+server-only and falls back to the legacy `SUPABASE_SERVICE_ROLE_KEY`. Edge
+functions read `SUPABASE_PUBLISHABLE_KEYS` / `SUPABASE_SECRET_KEYS` with the
+legacy names as fallbacks through `supabase/functions/_shared/http.ts`.
+Supabase Edge Functions use the `SITE_URL` secret for the public web origin; they
+cannot read Vercel service bindings.
 
 ## CPMS
 
 `apps/admin` is a separate Next.js app with password auth plus mandatory TOTP
-MFA, `X-Robots-Tag: noindex`, and database-enforced role rules. Create an Auth user, then set
-`profiles.role`. The media library uploads to the `public-media` bucket and the
-profile editor selects logo/thumbnail assets from it.
+MFA, `X-Robots-Tag: noindex`, and database-enforced role rules. Sign-in and MFA
+verification use the service-role-only `consume_rate_limit` RPC and fail closed
+if the check cannot run. Create an Auth user, then set `profiles.role`. The media
+library uploads to the `public-media` bucket and the profile editor selects
+logo/thumbnail assets from it.
 
 ## Pipelines
 

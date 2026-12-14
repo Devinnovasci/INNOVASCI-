@@ -2,8 +2,14 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 const roots = process.argv.slice(2);
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const forbidden = ["SUPABASE_SERVICE_ROLE_KEY", ...(serviceKey ? [serviceKey] : [])];
+const secretKeys = [process.env.SUPABASE_SECRET_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY].filter(Boolean);
+const forbidden = [
+  "SUPABASE_SECRET_KEY",
+  "SUPABASE_SERVICE_ROLE_KEY",
+  "REVALIDATE_SECRET",
+  "WEB_URL",
+  ...secretKeys,
+];
 
 let files = 0;
 let failed = false;
@@ -28,7 +34,7 @@ async function walk(dir) {
     files += 1;
     for (const needle of forbidden) {
       if (content.includes(needle)) {
-        console.error(`Service-role material found in client output: ${path}`);
+        console.error(`Secret key material found in client output: ${path}`);
         failed = true;
       }
     }
@@ -38,4 +44,4 @@ async function walk(dir) {
 for (const root of roots) await walk(root);
 
 if (failed) process.exit(1);
-console.log(`Checked ${files} client files; no service-role key or variable name found.`);
+console.log(`Checked ${files} client files; no secret key or secret variable name found.`);
