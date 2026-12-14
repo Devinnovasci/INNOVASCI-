@@ -1,6 +1,6 @@
 -- Service-role-only rate limiting and privacy-safe platform view counting.
 
-create table public.rate_limits (
+create table if not exists public.rate_limits (
   bucket text not null,
   window_start timestamptz not null,
   count int not null default 0,
@@ -8,6 +8,7 @@ create table public.rate_limits (
 );
 
 alter table public.rate_limits enable row level security;
+drop policy if exists rate_limits_deny_clients on public.rate_limits;
 create policy rate_limits_deny_clients on public.rate_limits
   for all to anon, authenticated using (false) with check (false);
 revoke all on public.rate_limits from anon, authenticated;

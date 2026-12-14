@@ -2,26 +2,134 @@
 -- approval chain, public read views and role-scoped access.
 -- Structure only: no benchmark, dataset, model submission or score is seeded.
 
-create type public.benchmark_type as enum ('public','internal','private','research','production','challenge','experimental');
-create type public.benchmark_status as enum ('draft','internal_testing','validated','published','deprecated','archived');
-create type public.result_visibility as enum ('public','partner','research','internal','confidential');
-create type public.governance_status as enum ('not_run','in_progress','passed','failed');
-create type public.eval_stage as enum ('security_validation','interface_validation','benchmark_selection','iscf_job','benchmark_runner','metrics_engine','quality_checks','human_review','results');
-create type public.eval_state as enum ('queued','running','succeeded','failed','rejected');
-create type public.evaluation_kind as enum ('offline','online','agentic','end_to_end');
-create type public.modality as enum ('text','sequence','structure','image','tabular','multimodal');
-create type public.benchmark_approval_stage as enum ('scientific_reviewer','technical_reviewer','super_admin');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'benchmark_type'
+  ) then
+    create type public.benchmark_type as enum ('public','internal','private','research','production','challenge','experimental');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'benchmark_status'
+  ) then
+    create type public.benchmark_status as enum ('draft','internal_testing','validated','published','deprecated','archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'result_visibility'
+  ) then
+    create type public.result_visibility as enum ('public','partner','research','internal','confidential');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'governance_status'
+  ) then
+    create type public.governance_status as enum ('not_run','in_progress','passed','failed');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'eval_stage'
+  ) then
+    create type public.eval_stage as enum ('security_validation','interface_validation','benchmark_selection','iscf_job','benchmark_runner','metrics_engine','quality_checks','human_review','results');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'eval_state'
+  ) then
+    create type public.eval_state as enum ('queued','running','succeeded','failed','rejected');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'evaluation_kind'
+  ) then
+    create type public.evaluation_kind as enum ('offline','online','agentic','end_to_end');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'modality'
+  ) then
+    create type public.modality as enum ('text','sequence','structure','image','tabular','multimodal');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'benchmark_approval_stage'
+  ) then
+    create type public.benchmark_approval_stage as enum ('scientific_reviewer','technical_reviewer','super_admin');
+  end if;
+end;
+$$;
 
 -- Dataset kinds are a table, not an enum, so a Super Admin can add one from
 -- BMS without a code or migration change.
-create table public.dataset_kinds (
+create table if not exists public.dataset_kinds (
   slug text primary key check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
   display_order int not null default 0,
   status public.content_status not null default 'published'
 );
 
-create table public.benchmark_domains (
+create table if not exists public.benchmark_domains (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -37,7 +145,7 @@ create table public.benchmark_domains (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.benchmark_categories (
+create table if not exists public.benchmark_categories (
   id uuid primary key default gen_random_uuid(),
   domain_id uuid not null references public.benchmark_domains(id) on delete restrict,
   slug text not null check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -54,7 +162,7 @@ create table public.benchmark_categories (
   unique (domain_id, slug)
 );
 
-create table public.datasets (
+create table if not exists public.datasets (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   kind text not null references public.dataset_kinds(slug),
@@ -79,7 +187,7 @@ create table public.datasets (
   unique (name, version)
 );
 
-create table public.metrics (
+create table if not exists public.metrics (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   metric_type text not null,
@@ -96,7 +204,7 @@ create table public.metrics (
   unique (name, version)
 );
 
-create table public.evaluation_protocols (
+create table if not exists public.evaluation_protocols (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   description text,
@@ -110,7 +218,7 @@ create table public.evaluation_protocols (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.leaderboard_dimensions (
+create table if not exists public.leaderboard_dimensions (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -118,7 +226,7 @@ create table public.leaderboard_dimensions (
   display_order int not null default 0
 );
 
-create table public.benchmarks (
+create table if not exists public.benchmarks (
   id uuid primary key default gen_random_uuid(),
   domain_id uuid not null references public.benchmark_domains(id) on delete restrict,
   category_id uuid not null references public.benchmark_categories(id) on delete restrict,
@@ -158,24 +266,24 @@ create table public.benchmarks (
   unique (domain_id, slug),
   check (status <> 'published' or published_at is not null)
 );
-create index benchmarks_domain_idx on public.benchmarks(domain_id, category_id, display_order) where archived_at is null;
-create index benchmarks_public_idx on public.benchmarks(status, content_status, benchmark_type) where archived_at is null;
+create index if not exists benchmarks_domain_idx on public.benchmarks(domain_id, category_id, display_order) where archived_at is null;
+create index if not exists benchmarks_public_idx on public.benchmarks(status, content_status, benchmark_type) where archived_at is null;
 
-create table public.benchmark_metrics (
+create table if not exists public.benchmark_metrics (
   benchmark_id uuid not null references public.benchmarks(id) on delete cascade,
   metric_id uuid not null references public.metrics(id) on delete restrict,
   is_primary boolean not null default false,
   primary key (benchmark_id, metric_id)
 );
-create unique index benchmark_one_primary_metric on public.benchmark_metrics(benchmark_id) where is_primary;
+create unique index if not exists benchmark_one_primary_metric on public.benchmark_metrics(benchmark_id) where is_primary;
 
-create table public.benchmark_dimensions (
+create table if not exists public.benchmark_dimensions (
   benchmark_id uuid not null references public.benchmarks(id) on delete cascade,
   dimension_id uuid not null references public.leaderboard_dimensions(id) on delete restrict,
   primary key (benchmark_id, dimension_id)
 );
 
-create table public.benchmark_baselines (
+create table if not exists public.benchmark_baselines (
   id uuid primary key default gen_random_uuid(),
   benchmark_id uuid not null references public.benchmarks(id) on delete cascade,
   label text not null,
@@ -185,7 +293,7 @@ create table public.benchmark_baselines (
   created_at timestamptz not null default now()
 );
 
-create table public.benchmark_versions (
+create table if not exists public.benchmark_versions (
   id uuid primary key default gen_random_uuid(),
   benchmark_id uuid not null references public.benchmarks(id) on delete cascade,
   version text not null,
@@ -194,14 +302,14 @@ create table public.benchmark_versions (
   unique (benchmark_id, version)
 );
 
-create table public.benchmark_related (
+create table if not exists public.benchmark_related (
   benchmark_id uuid not null references public.benchmarks(id) on delete cascade,
   related_id uuid not null references public.benchmarks(id) on delete cascade,
   primary key (benchmark_id, related_id),
   check (benchmark_id <> related_id)
 );
 
-create table public.methodology_sections (
+create table if not exists public.methodology_sections (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title text not null,
@@ -215,7 +323,7 @@ create table public.methodology_sections (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.model_submissions (
+create table if not exists public.model_submissions (
   id uuid primary key default gen_random_uuid(),
   model_name text not null,
   model_version text not null,
@@ -237,13 +345,13 @@ create table public.model_submissions (
   check (consent_given)
 );
 
-create table public.submission_benchmarks (
+create table if not exists public.submission_benchmarks (
   submission_id uuid not null references public.model_submissions(id) on delete cascade,
   benchmark_id uuid not null references public.benchmarks(id) on delete restrict,
   primary key (submission_id, benchmark_id)
 );
 
-create table public.evaluation_jobs (
+create table if not exists public.evaluation_jobs (
   id uuid primary key default gen_random_uuid(),
   submission_id uuid not null references public.model_submissions(id) on delete cascade,
   benchmark_id uuid not null references public.benchmarks(id) on delete restrict,
@@ -256,9 +364,9 @@ create table public.evaluation_jobs (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index evaluation_jobs_state_idx on public.evaluation_jobs(state, stage);
+create index if not exists evaluation_jobs_state_idx on public.evaluation_jobs(state, stage);
 
-create table public.benchmark_results (
+create table if not exists public.benchmark_results (
   id uuid primary key default gen_random_uuid(),
   benchmark_id uuid not null references public.benchmarks(id) on delete restrict,
   submission_id uuid not null references public.model_submissions(id) on delete restrict,
@@ -292,9 +400,9 @@ create table public.benchmark_results (
   check (status <> 'published' or published_at is not null),
   check (corrects_result_id is null or nullif(btrim(correction_note), '') is not null)
 );
-create index results_board_idx on public.benchmark_results(benchmark_id, metric_id, score desc) where status = 'published';
+create index if not exists results_board_idx on public.benchmark_results(benchmark_id, metric_id, score desc) where status = 'published';
 
-create table public.benchmark_approvals (
+create table if not exists public.benchmark_approvals (
   id uuid primary key default gen_random_uuid(),
   content_type text not null check (content_type in ('benchmark','benchmark_result')),
   content_id uuid not null,
@@ -305,7 +413,7 @@ create table public.benchmark_approvals (
   unique (content_type, content_id, stage)
 );
 
-create table public.benchmark_reviewer_scopes (
+create table if not exists public.benchmark_reviewer_scopes (
   user_id uuid not null references public.profiles(id) on delete cascade,
   scope text not null check (scope in ('researcher','scientific_reviewer','technical_reviewer','confidential_access')),
   granted_by uuid references public.profiles(id),
@@ -313,7 +421,7 @@ create table public.benchmark_reviewer_scopes (
   primary key (user_id, scope)
 );
 
-create table public.benchmark_views (
+create table if not exists public.benchmark_views (
   benchmark_id uuid not null references public.benchmarks(id) on delete cascade,
   day date not null default current_date,
   views int not null default 0,
@@ -551,29 +659,41 @@ begin
 end;
 $$;
 
+drop trigger if exists benchmark_domains_updated_at on public.benchmark_domains;
 create trigger benchmark_domains_updated_at before update on public.benchmark_domains
   for each row execute function public.set_updated_at();
+drop trigger if exists benchmark_categories_updated_at on public.benchmark_categories;
 create trigger benchmark_categories_updated_at before update on public.benchmark_categories
   for each row execute function public.set_updated_at();
+drop trigger if exists datasets_updated_at on public.datasets;
 create trigger datasets_updated_at before update on public.datasets
   for each row execute function public.set_updated_at();
+drop trigger if exists metrics_updated_at on public.metrics;
 create trigger metrics_updated_at before update on public.metrics
   for each row execute function public.set_updated_at();
+drop trigger if exists evaluation_protocols_updated_at on public.evaluation_protocols;
 create trigger evaluation_protocols_updated_at before update on public.evaluation_protocols
   for each row execute function public.set_updated_at();
+drop trigger if exists benchmarks_updated_at on public.benchmarks;
 create trigger benchmarks_updated_at before update on public.benchmarks
   for each row execute function public.set_updated_at();
+drop trigger if exists methodology_sections_updated_at on public.methodology_sections;
 create trigger methodology_sections_updated_at before update on public.methodology_sections
   for each row execute function public.set_updated_at();
+drop trigger if exists model_submissions_updated_at on public.model_submissions;
 create trigger model_submissions_updated_at before update on public.model_submissions
   for each row execute function public.set_updated_at();
+drop trigger if exists evaluation_jobs_updated_at on public.evaluation_jobs;
 create trigger evaluation_jobs_updated_at before update on public.evaluation_jobs
   for each row execute function public.set_updated_at();
+drop trigger if exists benchmark_results_updated_at on public.benchmark_results;
 create trigger benchmark_results_updated_at before update on public.benchmark_results
   for each row execute function public.set_updated_at();
 
+drop trigger if exists benchmark_publish_guard on public.benchmarks;
 create trigger benchmark_publish_guard before insert or update on public.benchmarks
   for each row execute function public.benchmark_publish_guard();
+drop trigger if exists benchmark_result_publish_guard on public.benchmark_results;
 create trigger benchmark_result_publish_guard before insert or update on public.benchmark_results
   for each row execute function public.result_publish_guard();
 
@@ -608,8 +728,10 @@ begin
 end;
 $$;
 
+drop trigger if exists benchmark_dimension_guard on public.benchmark_dimensions;
 create trigger benchmark_dimension_guard before insert or update or delete on public.benchmark_dimensions
   for each row execute function public.benchmark_dimension_guard();
+drop trigger if exists benchmark_approval_guard on public.benchmark_approvals;
 create trigger benchmark_approval_guard before insert or update on public.benchmark_approvals
   for each row execute function public.benchmark_approval_guard();
 
@@ -617,7 +739,7 @@ create trigger benchmark_approval_guard before insert or update on public.benchm
 -- Public views
 -- ---------------------------------------------------------------------------
 
-create view public.v_public_benchmarks
+create or replace view public.v_public_benchmarks
 with (security_invoker = true)
 as
 select
@@ -659,7 +781,7 @@ where b.status = 'published'
   and c.status = 'published' and c.archived_at is null
   and ds.status = 'published' and ds.archived_at is null;
 
-create view public.v_public_results
+create or replace view public.v_public_results
 with (security_invoker = true)
 as
 select
@@ -692,7 +814,7 @@ where r.status = 'published'
   and ds.leakage_check_status = 'passed'
   and ds.decontamination_status = 'passed';
 
-create view public.v_public_leaderboard
+create or replace view public.v_public_leaderboard
 with (security_invoker = true)
 as
 select
@@ -770,128 +892,175 @@ alter table public.benchmark_approvals enable row level security;
 alter table public.benchmark_reviewer_scopes enable row level security;
 alter table public.benchmark_views enable row level security;
 
+drop policy if exists dataset_kinds_public on public.dataset_kinds;
 create policy dataset_kinds_public on public.dataset_kinds for select to anon, authenticated
   using (status = 'published');
+drop policy if exists dataset_kinds_admin on public.dataset_kinds;
 create policy dataset_kinds_admin on public.dataset_kinds for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_domains_public on public.benchmark_domains;
 create policy benchmark_domains_public on public.benchmark_domains for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null);
+drop policy if exists benchmark_domains_admin on public.benchmark_domains;
 create policy benchmark_domains_admin on public.benchmark_domains for select to authenticated using (public.is_admin());
+drop policy if exists benchmark_domains_write on public.benchmark_domains;
 create policy benchmark_domains_write on public.benchmark_domains for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_categories_public on public.benchmark_categories;
 create policy benchmark_categories_public on public.benchmark_categories for select to anon, authenticated
   using (status = 'published' and archived_at is null and exists (
     select 1 from public.benchmark_domains d where d.id = domain_id
       and d.status = 'published' and d.is_visible and d.archived_at is null));
+drop policy if exists benchmark_categories_admin on public.benchmark_categories;
 create policy benchmark_categories_admin on public.benchmark_categories for select to authenticated using (public.is_admin());
+drop policy if exists benchmark_categories_write on public.benchmark_categories;
 create policy benchmark_categories_write on public.benchmark_categories for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists datasets_public on public.datasets;
 create policy datasets_public on public.datasets for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists datasets_admin on public.datasets;
 create policy datasets_admin on public.datasets for select to authenticated using (public.is_admin());
+drop policy if exists datasets_write on public.datasets;
 create policy datasets_write on public.datasets for all to authenticated
   using (public.is_super_admin() or public.has_role('system_admin')) with check (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists metrics_public on public.metrics;
 create policy metrics_public on public.metrics for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists metrics_admin on public.metrics;
 create policy metrics_admin on public.metrics for select to authenticated using (public.is_admin());
+drop policy if exists metrics_write on public.metrics;
 create policy metrics_write on public.metrics for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists protocols_public on public.evaluation_protocols;
 create policy protocols_public on public.evaluation_protocols for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists protocols_admin on public.evaluation_protocols;
 create policy protocols_admin on public.evaluation_protocols for select to authenticated using (public.is_admin());
+drop policy if exists protocols_write on public.evaluation_protocols;
 create policy protocols_write on public.evaluation_protocols for all to authenticated
   using (public.is_super_admin() or public.has_role('system_admin')) with check (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists dimensions_public on public.leaderboard_dimensions;
 create policy dimensions_public on public.leaderboard_dimensions for select to anon, authenticated using (true);
+drop policy if exists dimensions_admin on public.leaderboard_dimensions;
 create policy dimensions_admin on public.leaderboard_dimensions for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmarks_public on public.benchmarks;
 create policy benchmarks_public on public.benchmarks for select to anon, authenticated
   using (status = 'published' and content_status = 'published' and benchmark_type = 'public'
     and archived_at is null and not is_demo);
+drop policy if exists benchmarks_admin on public.benchmarks;
 create policy benchmarks_admin on public.benchmarks for select to authenticated using (public.is_admin());
+drop policy if exists benchmarks_content_insert on public.benchmarks;
 create policy benchmarks_content_insert on public.benchmarks for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and content_status = 'draft' and status = 'draft'));
+drop policy if exists benchmarks_content_update on public.benchmarks;
 create policy benchmarks_content_update on public.benchmarks for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and content_status in ('draft','in_review') and status in ('draft','internal_testing')));
+drop policy if exists benchmarks_super_delete on public.benchmarks;
 create policy benchmarks_super_delete on public.benchmarks for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists benchmark_metrics_public on public.benchmark_metrics;
 create policy benchmark_metrics_public on public.benchmark_metrics for select to anon, authenticated
   using (exists (select 1 from public.benchmarks b where b.id = benchmark_id
     and b.status = 'published' and b.content_status = 'published' and b.benchmark_type = 'public'
     and b.archived_at is null and not b.is_demo));
+drop policy if exists benchmark_metrics_admin on public.benchmark_metrics;
 create policy benchmark_metrics_admin on public.benchmark_metrics for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_dimensions_public on public.benchmark_dimensions;
 create policy benchmark_dimensions_public on public.benchmark_dimensions for select to anon, authenticated
   using (exists (select 1 from public.benchmarks b where b.id = benchmark_id
     and b.status = 'published' and b.content_status = 'published' and b.benchmark_type = 'public'
     and b.archived_at is null and not b.is_demo));
+drop policy if exists benchmark_dimensions_admin on public.benchmark_dimensions;
 create policy benchmark_dimensions_admin on public.benchmark_dimensions for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_baselines_public on public.benchmark_baselines;
 create policy benchmark_baselines_public on public.benchmark_baselines for select to anon, authenticated
   using (exists (select 1 from public.benchmarks b where b.id = benchmark_id
     and b.status = 'published' and b.content_status = 'published' and b.benchmark_type = 'public'
     and b.archived_at is null and not b.is_demo));
+drop policy if exists benchmark_baselines_admin on public.benchmark_baselines;
 create policy benchmark_baselines_admin on public.benchmark_baselines for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_versions_public on public.benchmark_versions;
 create policy benchmark_versions_public on public.benchmark_versions for select to anon, authenticated
   using (exists (select 1 from public.benchmarks b where b.id = benchmark_id
     and b.status = 'published' and b.content_status = 'published' and b.benchmark_type = 'public'
     and b.archived_at is null and not b.is_demo));
+drop policy if exists benchmark_versions_admin on public.benchmark_versions;
 create policy benchmark_versions_admin on public.benchmark_versions for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_related_public on public.benchmark_related;
 create policy benchmark_related_public on public.benchmark_related for select to anon, authenticated
   using (exists (select 1 from public.benchmarks b where b.id = benchmark_id
     and b.status = 'published' and b.content_status = 'published' and b.benchmark_type = 'public'
     and b.archived_at is null and not b.is_demo));
+drop policy if exists benchmark_related_admin on public.benchmark_related;
 create policy benchmark_related_admin on public.benchmark_related for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists methodology_public on public.methodology_sections;
 create policy methodology_public on public.methodology_sections for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists methodology_admin on public.methodology_sections;
 create policy methodology_admin on public.methodology_sections for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin());
 
+drop policy if exists model_submissions_admin on public.model_submissions;
 create policy model_submissions_admin on public.model_submissions for select to authenticated using (public.is_admin());
+drop policy if exists model_submissions_super_update on public.model_submissions;
 create policy model_submissions_super_update on public.model_submissions for update to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists submission_benchmarks_admin on public.submission_benchmarks;
 create policy submission_benchmarks_admin on public.submission_benchmarks for select to authenticated using (public.is_admin());
 
+drop policy if exists evaluation_jobs_admin on public.evaluation_jobs;
 create policy evaluation_jobs_admin on public.evaluation_jobs for select to authenticated using (public.is_admin());
+drop policy if exists evaluation_jobs_insert on public.evaluation_jobs;
 create policy evaluation_jobs_insert on public.evaluation_jobs for insert to authenticated
   with check (public.is_super_admin() or public.has_role('system_admin'));
+drop policy if exists evaluation_jobs_system on public.evaluation_jobs;
 create policy evaluation_jobs_system on public.evaluation_jobs for update to authenticated
   using (public.is_super_admin() or public.has_role('system_admin'))
   with check (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists benchmark_results_public on public.benchmark_results;
 create policy benchmark_results_public on public.benchmark_results for select to anon, authenticated
   using (status = 'published' and result_visibility = 'public' and model_leakage_check = 'passed'
     and exists (select 1 from public.benchmarks b where b.id = benchmark_id
       and b.status = 'published' and b.content_status = 'published' and b.benchmark_type = 'public'
       and b.archived_at is null and not b.is_demo));
+drop policy if exists benchmark_results_restricted on public.benchmark_results;
 create policy benchmark_results_restricted on public.benchmark_results for select to authenticated
   using (
     (result_visibility in ('internal','confidential') and public.has_bench_scope('confidential_access'))
     or (result_visibility in ('partner','research') and public.is_admin())
   );
+drop policy if exists benchmark_results_admin on public.benchmark_results;
 create policy benchmark_results_admin on public.benchmark_results for select to authenticated
   using (public.is_admin() and (result_visibility not in ('internal','confidential') or public.has_bench_scope('confidential_access')));
+drop policy if exists benchmark_results_content_insert on public.benchmark_results;
 create policy benchmark_results_content_insert on public.benchmark_results for insert to authenticated
   with check (
     (result_visibility not in ('internal','confidential') or public.has_bench_scope('confidential_access'))
     and (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'))
   );
+drop policy if exists benchmark_results_content_update on public.benchmark_results;
 create policy benchmark_results_content_update on public.benchmark_results for update to authenticated
   using (
     (result_visibility not in ('internal','confidential') or public.has_bench_scope('confidential_access'))
@@ -902,10 +1071,13 @@ create policy benchmark_results_content_update on public.benchmark_results for u
     and (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   );
 
+drop policy if exists benchmark_approvals_admin on public.benchmark_approvals;
 create policy benchmark_approvals_admin on public.benchmark_approvals for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+drop policy if exists benchmark_approvals_reviewer_read on public.benchmark_approvals;
 create policy benchmark_approvals_reviewer_read on public.benchmark_approvals for select to authenticated
   using (reviewer_id = auth.uid());
+drop policy if exists benchmark_approvals_reviewer_insert on public.benchmark_approvals;
 create policy benchmark_approvals_reviewer_insert on public.benchmark_approvals for insert to authenticated
   with check (
     reviewer_id = auth.uid()
@@ -915,11 +1087,14 @@ create policy benchmark_approvals_reviewer_insert on public.benchmark_approvals 
     )
   );
 
+drop policy if exists scopes_self on public.benchmark_reviewer_scopes;
 create policy scopes_self on public.benchmark_reviewer_scopes for select to authenticated
   using (user_id = auth.uid() or public.is_admin());
+drop policy if exists scopes_super_write on public.benchmark_reviewer_scopes;
 create policy scopes_super_write on public.benchmark_reviewer_scopes for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists benchmark_views_deny on public.benchmark_views;
 create policy benchmark_views_deny on public.benchmark_views for all to anon, authenticated
   using (false) with check (false);
 
@@ -929,6 +1104,7 @@ do $$
 declare t text; tables text[] := array['benchmark_domains', 'benchmark_categories', 'datasets', 'metrics', 'evaluation_protocols', 'benchmarks', 'benchmark_metrics', 'benchmark_dimensions', 'benchmark_baselines', 'benchmark_versions', 'benchmark_related', 'methodology_sections', 'model_submissions', 'submission_benchmarks', 'evaluation_jobs', 'benchmark_results', 'benchmark_approvals', 'benchmark_reviewer_scopes', 'publish_approvals'];
 begin
   foreach t in array tables loop
+    execute format('drop trigger if exists %I_audit on public.%I', t, t);
     execute format('drop trigger if exists %I_audit on public.%I', t, t);
     execute format('create trigger %I_audit after insert or update or delete on public.%I for each row execute function public.audit_row()', t, t);
   end loop;

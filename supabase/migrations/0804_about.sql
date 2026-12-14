@@ -25,7 +25,7 @@ do $$ begin
   );
 exception when duplicate_object then null; end $$;
 
-create table public.about_sections (
+create table if not exists public.about_sections (
   id uuid primary key default gen_random_uuid(),
   page_id uuid not null references public.pages(id) on delete cascade,
   section_type public.about_section_type not null,
@@ -48,9 +48,9 @@ create table public.about_sections (
   constraint about_sections_order_uq unique (page_id, display_order) deferrable initially deferred,
   check (unpublish_at is null or publish_at is null or unpublish_at > publish_at)
 );
-create index about_sections_page_idx on public.about_sections(page_id, display_order);
+create index if not exists about_sections_page_idx on public.about_sections(page_id, display_order);
 
-create table public.about_values (
+create table if not exists public.about_values (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   description text,
@@ -65,7 +65,7 @@ create table public.about_values (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.about_milestones (
+create table if not exists public.about_milestones (
   id uuid primary key default gen_random_uuid(),
   kind public.milestone_kind not null default 'milestone',
   stage_label text,
@@ -85,9 +85,9 @@ create table public.about_milestones (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create index about_milestones_kind_date_idx on public.about_milestones(kind, event_date);
+create index if not exists about_milestones_kind_date_idx on public.about_milestones(kind, event_date);
 
-create table public.about_people (
+create table if not exists public.about_people (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   full_name text not null,
@@ -108,7 +108,7 @@ create table public.about_people (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.about_leadership (
+create table if not exists public.about_leadership (
   id uuid primary key default gen_random_uuid(),
   person_id uuid not null references public.about_people(id) on delete cascade,
   group_key public.people_group not null,
@@ -117,13 +117,13 @@ create table public.about_leadership (
   unique (person_id, group_key)
 );
 
-create table public.about_person_publications (
+create table if not exists public.about_person_publications (
   person_id uuid references public.about_people(id) on delete cascade,
   publication_id uuid references public.publications(id) on delete cascade,
   primary key (person_id, publication_id)
 );
 
-create table public.about_presence (
+create table if not exists public.about_presence (
   id uuid primary key default gen_random_uuid(),
   category text not null check (category in (
     'headquarters','research_location','laboratory','educational_presence','technology_operations','strategic_region'
@@ -143,7 +143,7 @@ create table public.about_presence (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.about_impact_metrics (
+create table if not exists public.about_impact_metrics (
   id uuid primary key default gen_random_uuid(),
   category text not null check (category in ('scientific','healthcare','agricultural','educational','technology','societal')),
   label text not null,
@@ -161,7 +161,7 @@ create table public.about_impact_metrics (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.about_menu_items (
+create table if not exists public.about_menu_items (
   id uuid primary key default gen_random_uuid(),
   group_label text not null,
   group_order int not null default 0,
@@ -172,7 +172,7 @@ create table public.about_menu_items (
   unique (group_label, label, route)
 );
 
-create table public.about_settings (
+create table if not exists public.about_settings (
   key text primary key,
   value jsonb not null,
   updated_at timestamptz not null default now()
@@ -297,79 +297,114 @@ begin
 end;
 $$;
 
+drop trigger if exists about_sections_updated_at on public.about_sections;
 create trigger about_sections_updated_at before update on public.about_sections
   for each row execute function public.set_updated_at();
+drop trigger if exists about_values_updated_at on public.about_values;
 create trigger about_values_updated_at before update on public.about_values
   for each row execute function public.set_updated_at();
+drop trigger if exists about_milestones_updated_at on public.about_milestones;
 create trigger about_milestones_updated_at before update on public.about_milestones
   for each row execute function public.set_updated_at();
+drop trigger if exists about_people_updated_at on public.about_people;
 create trigger about_people_updated_at before update on public.about_people
   for each row execute function public.set_updated_at();
+drop trigger if exists about_presence_updated_at on public.about_presence;
 create trigger about_presence_updated_at before update on public.about_presence
   for each row execute function public.set_updated_at();
+drop trigger if exists about_impact_metrics_updated_at on public.about_impact_metrics;
 create trigger about_impact_metrics_updated_at before update on public.about_impact_metrics
   for each row execute function public.set_updated_at();
+drop trigger if exists about_settings_updated_at on public.about_settings;
 create trigger about_settings_updated_at before update on public.about_settings
   for each row execute function public.set_updated_at();
 
+drop trigger if exists about_sections_publish_guard on public.about_sections;
 create trigger about_sections_publish_guard before insert or update on public.about_sections
   for each row execute function public.guard_publish_transition();
+drop trigger if exists about_values_publish_guard on public.about_values;
 create trigger about_values_publish_guard before insert or update on public.about_values
   for each row execute function public.guard_publish_transition();
+drop trigger if exists about_milestones_publish_guard on public.about_milestones;
 create trigger about_milestones_publish_guard before insert or update on public.about_milestones
   for each row execute function public.guard_publish_transition();
+drop trigger if exists about_people_publish_guard on public.about_people;
 create trigger about_people_publish_guard before insert or update on public.about_people
   for each row execute function public.guard_publish_transition();
+drop trigger if exists about_presence_publish_guard on public.about_presence;
 create trigger about_presence_publish_guard before insert or update on public.about_presence
   for each row execute function public.guard_publish_transition();
+drop trigger if exists about_impact_metrics_publish_guard on public.about_impact_metrics;
 create trigger about_impact_metrics_publish_guard before insert or update on public.about_impact_metrics
   for each row execute function public.guard_publish_transition();
 
+drop trigger if exists about_sections_guard on public.about_sections;
 create trigger about_sections_guard before insert or update on public.about_sections
   for each row execute function public.about_section_guard();
+drop trigger if exists about_sections_version on public.about_sections;
 create trigger about_sections_version before update on public.about_sections
   for each row execute function public.about_section_version();
+drop trigger if exists about_sections_revision on public.about_sections;
 create trigger about_sections_revision after insert or update on public.about_sections
   for each row execute function public.snapshot_revision();
+drop trigger if exists about_values_revision on public.about_values;
 create trigger about_values_revision after insert or update on public.about_values
   for each row execute function public.snapshot_revision();
+drop trigger if exists about_milestones_revision on public.about_milestones;
 create trigger about_milestones_revision after insert or update on public.about_milestones
   for each row execute function public.snapshot_revision();
+drop trigger if exists about_people_revision on public.about_people;
 create trigger about_people_revision after insert or update on public.about_people
   for each row execute function public.snapshot_revision();
+drop trigger if exists about_presence_revision on public.about_presence;
 create trigger about_presence_revision after insert or update on public.about_presence
   for each row execute function public.snapshot_revision();
+drop trigger if exists about_impact_metrics_revision on public.about_impact_metrics;
 create trigger about_impact_metrics_revision after insert or update on public.about_impact_metrics
   for each row execute function public.snapshot_revision();
 
+drop trigger if exists about_sections_validation on public.about_sections;
 create trigger about_sections_validation before insert or update on public.about_sections
   for each row execute function public.about_publish_validation();
+drop trigger if exists about_milestones_validation on public.about_milestones;
 create trigger about_milestones_validation before insert or update on public.about_milestones
   for each row execute function public.about_publish_validation();
+drop trigger if exists about_people_validation on public.about_people;
 create trigger about_people_validation before insert or update on public.about_people
   for each row execute function public.about_publish_validation();
+drop trigger if exists about_presence_validation on public.about_presence;
 create trigger about_presence_validation before insert or update on public.about_presence
   for each row execute function public.about_publish_validation();
+drop trigger if exists about_impact_metrics_validation on public.about_impact_metrics;
 create trigger about_impact_metrics_validation before insert or update on public.about_impact_metrics
   for each row execute function public.about_publish_validation();
+drop trigger if exists about_people_guard on public.about_people;
 create trigger about_people_guard before insert or update on public.about_people
   for each row execute function public.about_person_guard();
 
+drop trigger if exists about_sections_audit on public.about_sections;
 create trigger about_sections_audit after insert or update or delete on public.about_sections
   for each row execute function public.audit_row();
+drop trigger if exists about_values_audit on public.about_values;
 create trigger about_values_audit after insert or update or delete on public.about_values
   for each row execute function public.audit_row();
+drop trigger if exists about_milestones_audit on public.about_milestones;
 create trigger about_milestones_audit after insert or update or delete on public.about_milestones
   for each row execute function public.audit_row();
+drop trigger if exists about_people_audit on public.about_people;
 create trigger about_people_audit after insert or update or delete on public.about_people
   for each row execute function public.audit_row();
+drop trigger if exists about_presence_audit on public.about_presence;
 create trigger about_presence_audit after insert or update or delete on public.about_presence
   for each row execute function public.audit_row();
+drop trigger if exists about_impact_metrics_audit on public.about_impact_metrics;
 create trigger about_impact_metrics_audit after insert or update or delete on public.about_impact_metrics
   for each row execute function public.audit_row();
+drop trigger if exists about_menu_items_audit on public.about_menu_items;
 create trigger about_menu_items_audit after insert or update or delete on public.about_menu_items
   for each row execute function public.audit_row();
 
+drop trigger if exists seo_meta_about_guard on public.seo_meta;
 create trigger seo_meta_about_guard before insert or update on public.seo_meta
   for each row execute function public.about_seo_guard();
 
@@ -385,6 +420,7 @@ alter table public.about_impact_metrics enable row level security;
 alter table public.about_menu_items enable row level security;
 alter table public.about_settings enable row level security;
 
+drop policy if exists about_sections_public_read on public.about_sections;
 create policy about_sections_public_read on public.about_sections
   for select to anon, authenticated
   using (
@@ -396,63 +432,83 @@ create policy about_sections_public_read on public.about_sections
       where p.id = page_id and p.status = 'published' and p.is_visible and p.archived_at is null
     )
   );
+drop policy if exists about_sections_admin_read on public.about_sections;
 create policy about_sections_admin_read on public.about_sections
   for select to authenticated using (public.is_admin());
+drop policy if exists about_sections_insert on public.about_sections;
 create policy about_sections_insert on public.about_sections
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists about_sections_update on public.about_sections;
 create policy about_sections_update on public.about_sections
   for update to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
+drop policy if exists about_sections_delete on public.about_sections;
 create policy about_sections_delete on public.about_sections
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_values_public_read on public.about_values;
 create policy about_values_public_read on public.about_values
   for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null);
+drop policy if exists about_values_admin_read on public.about_values;
 create policy about_values_admin_read on public.about_values
   for select to authenticated using (public.is_admin());
+drop policy if exists about_values_insert on public.about_values;
 create policy about_values_insert on public.about_values
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists about_values_update on public.about_values;
 create policy about_values_update on public.about_values
   for update to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
+drop policy if exists about_values_delete on public.about_values;
 create policy about_values_delete on public.about_values
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_milestones_public_read on public.about_milestones;
 create policy about_milestones_public_read on public.about_milestones
   for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null);
+drop policy if exists about_milestones_admin_read on public.about_milestones;
 create policy about_milestones_admin_read on public.about_milestones
   for select to authenticated using (public.is_admin());
+drop policy if exists about_milestones_insert on public.about_milestones;
 create policy about_milestones_insert on public.about_milestones
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists about_milestones_update on public.about_milestones;
 create policy about_milestones_update on public.about_milestones
   for update to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
+drop policy if exists about_milestones_delete on public.about_milestones;
 create policy about_milestones_delete on public.about_milestones
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_people_public_read on public.about_people;
 create policy about_people_public_read on public.about_people
   for select to anon, authenticated
   using (status = 'published' and archived_at is null and consent_confirmed);
+drop policy if exists about_people_admin_read on public.about_people;
 create policy about_people_admin_read on public.about_people
   for select to authenticated using (public.is_admin());
+drop policy if exists about_people_insert on public.about_people;
 create policy about_people_insert on public.about_people
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists about_people_update on public.about_people;
 create policy about_people_update on public.about_people
   for update to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
+drop policy if exists about_people_delete on public.about_people;
 create policy about_people_delete on public.about_people
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_leadership_public_read on public.about_leadership;
 create policy about_leadership_public_read on public.about_leadership
   for select to anon, authenticated
   using (
@@ -461,18 +517,23 @@ create policy about_leadership_public_read on public.about_leadership
       where p.id = person_id and p.status = 'published' and p.archived_at is null and p.consent_confirmed
     )
   );
+drop policy if exists about_leadership_admin_read on public.about_leadership;
 create policy about_leadership_admin_read on public.about_leadership
   for select to authenticated using (public.is_admin());
+drop policy if exists about_leadership_insert on public.about_leadership;
 create policy about_leadership_insert on public.about_leadership
   for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists about_leadership_update on public.about_leadership;
 create policy about_leadership_update on public.about_leadership
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists about_leadership_delete on public.about_leadership;
 create policy about_leadership_delete on public.about_leadership
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_person_publications_public_read on public.about_person_publications;
 create policy about_person_publications_public_read on public.about_person_publications
   for select to anon, authenticated
   using (
@@ -481,63 +542,83 @@ create policy about_person_publications_public_read on public.about_person_publi
       where p.id = person_id and p.status = 'published' and p.archived_at is null and p.consent_confirmed
     )
   );
+drop policy if exists about_person_publications_admin_read on public.about_person_publications;
 create policy about_person_publications_admin_read on public.about_person_publications
   for select to authenticated using (public.is_admin());
+drop policy if exists about_person_publications_insert on public.about_person_publications;
 create policy about_person_publications_insert on public.about_person_publications
   for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists about_person_publications_update on public.about_person_publications;
 create policy about_person_publications_update on public.about_person_publications
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists about_person_publications_delete on public.about_person_publications;
 create policy about_person_publications_delete on public.about_person_publications
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_presence_public_read on public.about_presence;
 create policy about_presence_public_read on public.about_presence
   for select to anon, authenticated
   using (status = 'published' and archived_at is null and officially_confirmed);
+drop policy if exists about_presence_admin_read on public.about_presence;
 create policy about_presence_admin_read on public.about_presence
   for select to authenticated using (public.is_admin());
+drop policy if exists about_presence_insert on public.about_presence;
 create policy about_presence_insert on public.about_presence
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists about_presence_update on public.about_presence;
 create policy about_presence_update on public.about_presence
   for update to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
+drop policy if exists about_presence_delete on public.about_presence;
 create policy about_presence_delete on public.about_presence
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_impact_metrics_public_read on public.about_impact_metrics;
 create policy about_impact_metrics_public_read on public.about_impact_metrics
   for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists about_impact_metrics_admin_read on public.about_impact_metrics;
 create policy about_impact_metrics_admin_read on public.about_impact_metrics
   for select to authenticated using (public.is_admin());
+drop policy if exists about_impact_metrics_insert on public.about_impact_metrics;
 create policy about_impact_metrics_insert on public.about_impact_metrics
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists about_impact_metrics_update on public.about_impact_metrics;
 create policy about_impact_metrics_update on public.about_impact_metrics
   for update to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
+drop policy if exists about_impact_metrics_delete on public.about_impact_metrics;
 create policy about_impact_metrics_delete on public.about_impact_metrics
   for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists about_menu_items_public_read on public.about_menu_items;
 create policy about_menu_items_public_read on public.about_menu_items
   for select to anon, authenticated using (is_visible);
+drop policy if exists about_menu_items_admin_read on public.about_menu_items;
 create policy about_menu_items_admin_read on public.about_menu_items
   for select to authenticated using (public.is_admin());
+drop policy if exists about_menu_items_super_write on public.about_menu_items;
 create policy about_menu_items_super_write on public.about_menu_items
   for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists about_settings_admin_read on public.about_settings;
 create policy about_settings_admin_read on public.about_settings
   for select to authenticated using (public.is_reviewer());
+drop policy if exists about_settings_admin_write on public.about_settings;
 create policy about_settings_admin_write on public.about_settings
   for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
 -- About SEO is public; all other SEO rows keep the foundation policies.
+drop policy if exists about_seo_public_read on public.seo_meta;
 create policy about_seo_public_read on public.seo_meta
   for select to anon, authenticated using (content_type = 'about');
 

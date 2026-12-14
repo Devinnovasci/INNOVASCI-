@@ -3,15 +3,51 @@
 -- audit log, SEO, contact routing, form submissions and the role helpers.
 -- Page prompts extend this file; they do not redefine these objects.
 
-create type public.app_role as enum ('super_admin', 'system_admin', 'content_admin');
-create type public.content_status as enum ('draft', 'in_review', 'approved', 'published', 'archived');
-create type public.approval_status as enum ('pending', 'approved', 'rejected', 'revoked');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'app_role'
+  ) then
+    create type public.app_role as enum ('super_admin', 'system_admin', 'content_admin');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'content_status'
+  ) then
+    create type public.content_status as enum ('draft', 'in_review', 'approved', 'published', 'archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'approval_status'
+  ) then
+    create type public.approval_status as enum ('pending', 'approved', 'rejected', 'revoked');
+  end if;
+end;
+$$;
 
 -- ---------------------------------------------------------------------------
 -- Profiles & role helpers
 -- ---------------------------------------------------------------------------
 
-create table public.profiles (
+create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text,
   role public.app_role,
@@ -158,6 +194,7 @@ begin
 end;
 $$;
 
+drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
@@ -166,7 +203,7 @@ create trigger on_auth_user_created
 -- Media, pages, sections, SEO
 -- ---------------------------------------------------------------------------
 
-create table public.media_assets (
+create table if not exists public.media_assets (
   id uuid primary key default gen_random_uuid(),
   bucket text not null default 'public-media',
   path text not null,
@@ -186,7 +223,7 @@ create table public.media_assets (
   unique (bucket, path)
 );
 
-create table public.pages (
+create table if not exists public.pages (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   route text not null unique check (route ~ '^/[a-z0-9/-]*[a-z0-9]$'),
@@ -201,7 +238,7 @@ create table public.pages (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.page_sections (
+create table if not exists public.page_sections (
   id uuid primary key default gen_random_uuid(),
   page_id uuid not null references public.pages(id) on delete cascade,
   type text not null,
@@ -214,10 +251,10 @@ create table public.page_sections (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create unique index page_sections_position_uq
+create unique index if not exists page_sections_position_uq
   on public.page_sections(page_id, position) where archived_at is null;
 
-create table public.seo_meta (
+create table if not exists public.seo_meta (
   id uuid primary key default gen_random_uuid(),
   content_type text not null,
   content_id uuid not null,
@@ -238,7 +275,7 @@ create table public.seo_meta (
 -- Workflow: revisions, approvals, audit
 -- ---------------------------------------------------------------------------
 
-create table public.content_revisions (
+create table if not exists public.content_revisions (
   id bigint generated always as identity primary key,
   content_type text not null,
   content_id uuid not null,
@@ -247,10 +284,10 @@ create table public.content_revisions (
   created_by uuid references public.profiles(id),
   created_at timestamptz not null default now()
 );
-create index content_revisions_target_idx
+create index if not exists content_revisions_target_idx
   on public.content_revisions(content_type, content_id, created_at desc);
 
-create table public.publish_approvals (
+create table if not exists public.publish_approvals (
   id uuid primary key default gen_random_uuid(),
   content_type text not null,
   content_id uuid not null,
@@ -264,10 +301,10 @@ create table public.publish_approvals (
   updated_at timestamptz not null default now(),
   unique (content_type, content_id, required_signoff_role)
 );
-create index publish_approvals_queue_idx
+create index if not exists publish_approvals_queue_idx
   on public.publish_approvals(status, required_signoff_role, created_at);
 
-create table public.audit_log (
+create table if not exists public.audit_log (
   id bigint generated always as identity primary key,
   actor uuid,
   actor_role text,
@@ -277,14 +314,14 @@ create table public.audit_log (
   diff jsonb,
   at timestamptz not null default now()
 );
-create index audit_log_at_idx on public.audit_log(at desc);
-create index audit_log_target_idx on public.audit_log(table_name, row_id, at desc);
+create index if not exists audit_log_at_idx on public.audit_log(at desc);
+create index if not exists audit_log_target_idx on public.audit_log(table_name, row_id, at desc);
 
 -- ---------------------------------------------------------------------------
 -- Contact routing and submissions (foundation surface; PAGE_12 extends)
 -- ---------------------------------------------------------------------------
 
-create table public.contact_routes (
+create table if not exists public.contact_routes (
   id uuid primary key default gen_random_uuid(),
   route_key text not null unique check (route_key ~ '^[a-z0-9_]+$'),
   label text not null,
@@ -301,9 +338,9 @@ create table public.contact_routes (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create unique index contact_routes_one_default on public.contact_routes((true)) where is_default;
+create unique index if not exists contact_routes_one_default on public.contact_routes((true)) where is_default;
 
-create table public.form_submissions (
+create table if not exists public.form_submissions (
   id uuid primary key default gen_random_uuid(),
   form_type text not null,
   payload jsonb not null default '{}'::jsonb,
@@ -377,6 +414,7 @@ begin
 end;
 $$;
 
+drop trigger if exists audit_log_append_only on public.audit_log;
 create trigger audit_log_append_only
   before update or delete on public.audit_log
   for each row execute function public.block_append_only_mutation();
@@ -494,50 +532,69 @@ as $$
 $$;
 
 -- Triggers: workflow/audit
+drop trigger if exists pages_publish_guard on public.pages;
 create trigger pages_publish_guard
   before insert or update on public.pages
   for each row execute function public.guard_publish_transition();
+drop trigger if exists page_sections_publish_guard on public.page_sections;
 create trigger page_sections_publish_guard
   before insert or update on public.page_sections
   for each row execute function public.guard_publish_transition();
+drop trigger if exists media_assets_column_guard on public.media_assets;
 create trigger media_assets_column_guard
   before update on public.media_assets
   for each row execute function public.guard_media_columns();
+drop trigger if exists profiles_role_guard on public.profiles;
 create trigger profiles_role_guard
   before update on public.profiles
   for each row execute function public.guard_profile_role();
+drop trigger if exists publish_approvals_guard on public.publish_approvals;
 create trigger publish_approvals_guard
   before insert or update on public.publish_approvals
   for each row execute function public.guard_approval();
 
+drop trigger if exists profiles_updated_at on public.profiles;
 create trigger profiles_updated_at before update on public.profiles
   for each row execute function public.set_updated_at();
+drop trigger if exists pages_updated_at on public.pages;
 create trigger pages_updated_at before update on public.pages
   for each row execute function public.set_updated_at();
+drop trigger if exists page_sections_updated_at on public.page_sections;
 create trigger page_sections_updated_at before update on public.page_sections
   for each row execute function public.set_updated_at();
+drop trigger if exists media_assets_updated_at on public.media_assets;
 create trigger media_assets_updated_at before update on public.media_assets
   for each row execute function public.set_updated_at();
+drop trigger if exists seo_meta_updated_at on public.seo_meta;
 create trigger seo_meta_updated_at before update on public.seo_meta
   for each row execute function public.set_updated_at();
+drop trigger if exists publish_approvals_updated_at on public.publish_approvals;
 create trigger publish_approvals_updated_at before update on public.publish_approvals
   for each row execute function public.set_updated_at();
+drop trigger if exists contact_routes_updated_at on public.contact_routes;
 create trigger contact_routes_updated_at before update on public.contact_routes
   for each row execute function public.set_updated_at();
 
+drop trigger if exists pages_audit on public.pages;
 create trigger pages_audit after insert or update or delete on public.pages
   for each row execute function public.audit_row();
+drop trigger if exists page_sections_audit on public.page_sections;
 create trigger page_sections_audit after insert or update or delete on public.page_sections
   for each row execute function public.audit_row();
+drop trigger if exists media_assets_audit on public.media_assets;
 create trigger media_assets_audit after insert or update or delete on public.media_assets
   for each row execute function public.audit_row();
+drop trigger if exists contact_routes_audit on public.contact_routes;
 create trigger contact_routes_audit after insert or update or delete on public.contact_routes
   for each row execute function public.audit_row();
+drop trigger if exists profiles_audit on public.profiles;
 create trigger profiles_audit after insert or update or delete on public.profiles
   for each row execute function public.audit_row();
 
+drop trigger if exists pages_revision on public.pages;
 create trigger pages_revision after insert or update on public.pages
   for each row execute function public.snapshot_revision();
+drop trigger if exists page_sections_revision on public.page_sections;
 create trigger page_sections_revision after insert or update on public.page_sections
   for each row execute function public.snapshot_revision();
 
@@ -556,45 +613,57 @@ alter table public.audit_log enable row level security;
 alter table public.contact_routes enable row level security;
 alter table public.form_submissions enable row level security;
 
+drop policy if exists profiles_self_read on public.profiles;
 create policy profiles_self_read on public.profiles
   for select to authenticated
   using (id = auth.uid() or public.is_admin());
+drop policy if exists profiles_self_update on public.profiles;
 create policy profiles_self_update on public.profiles
   for update to authenticated
   using (id = auth.uid() or public.is_super_admin())
   with check (id = auth.uid() or public.is_super_admin());
+drop policy if exists profiles_super_insert on public.profiles;
 create policy profiles_super_insert on public.profiles
   for insert to authenticated
   with check (public.is_super_admin());
 
+drop policy if exists media_public_read on public.media_assets;
 create policy media_public_read on public.media_assets
   for select to anon, authenticated
   using (is_public and status = 'published' and archived_at is null);
+drop policy if exists media_admin_read on public.media_assets;
 create policy media_admin_read on public.media_assets
   for select to authenticated
   using (public.is_admin());
+drop policy if exists media_write on public.media_assets;
 create policy media_write on public.media_assets
   for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists media_update on public.media_assets;
 create policy media_update on public.media_assets
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists pages_public_read on public.pages;
 create policy pages_public_read on public.pages
   for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null);
+drop policy if exists pages_admin_read on public.pages;
 create policy pages_admin_read on public.pages
   for select to authenticated
   using (public.is_admin());
+drop policy if exists pages_insert on public.pages;
 create policy pages_insert on public.pages
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists pages_update on public.pages;
 create policy pages_update on public.pages
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft', 'in_review')));
 
+drop policy if exists page_sections_public_read on public.page_sections;
 create policy page_sections_public_read on public.page_sections
   for select to anon, authenticated
   using (
@@ -604,58 +673,73 @@ create policy page_sections_public_read on public.page_sections
       where p.id = page_id and p.status = 'published' and p.is_visible and p.archived_at is null
     )
   );
+drop policy if exists page_sections_admin_read on public.page_sections;
 create policy page_sections_admin_read on public.page_sections
   for select to authenticated
   using (public.is_admin());
+drop policy if exists page_sections_insert on public.page_sections;
 create policy page_sections_insert on public.page_sections
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists page_sections_update on public.page_sections;
 create policy page_sections_update on public.page_sections
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft', 'in_review')));
 
+drop policy if exists seo_meta_admin_read on public.seo_meta;
 create policy seo_meta_admin_read on public.seo_meta
   for select to authenticated
   using (public.is_admin());
+drop policy if exists seo_meta_write on public.seo_meta;
 create policy seo_meta_write on public.seo_meta
   for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists seo_meta_update on public.seo_meta;
 create policy seo_meta_update on public.seo_meta
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists content_revisions_admin_read on public.content_revisions;
 create policy content_revisions_admin_read on public.content_revisions
   for select to authenticated
   using (public.is_admin());
 
+drop policy if exists publish_approvals_read on public.publish_approvals;
 create policy publish_approvals_read on public.publish_approvals
   for select to authenticated
   using (requested_by = auth.uid() or public.is_reviewer());
+drop policy if exists publish_approvals_request on public.publish_approvals;
 create policy publish_approvals_request on public.publish_approvals
   for insert to authenticated
   with check (requested_by = auth.uid() or public.is_admin());
+drop policy if exists publish_approvals_decide on public.publish_approvals;
 create policy publish_approvals_decide on public.publish_approvals
   for update to authenticated
   using (public.is_admin())
   with check (public.is_admin());
 
+drop policy if exists audit_log_admin_read on public.audit_log;
 create policy audit_log_admin_read on public.audit_log
   for select to authenticated
   using (public.is_reviewer());
 
+drop policy if exists contact_routes_public_read on public.contact_routes;
 create policy contact_routes_public_read on public.contact_routes
   for select to anon, authenticated
   using (status = 'published' and is_active);
+drop policy if exists contact_routes_admin_read on public.contact_routes;
 create policy contact_routes_admin_read on public.contact_routes
   for select to authenticated
   using (public.is_admin());
+drop policy if exists contact_routes_super_write on public.contact_routes;
 create policy contact_routes_super_write on public.contact_routes
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists form_submissions_admin_read on public.form_submissions;
 create policy form_submissions_admin_read on public.form_submissions
   for select to authenticated
   using (public.is_reviewer());

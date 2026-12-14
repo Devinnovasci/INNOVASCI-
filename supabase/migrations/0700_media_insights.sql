@@ -3,16 +3,64 @@
 -- Press Resources and Brand Assets. Publications are read through the RMS
 -- publications table; this migration only adds a presentation overlay.
 
-create type public.content_type as enum
-  ('news','press_release','insight','blog','media_coverage','event',
-   'platform_update','pipeline_update','press_resource','media_asset');
-create type public.coverage_type as enum
-  ('news','interview','podcast','television','magazine','scientific_media',
-   'technology_media','business_media');
-create type public.event_status as enum ('upcoming','live','past');
-create type public.relation_target as enum
-  ('platform','branch','department','research_program','research_project',
-   'pipeline','technology','product');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'content_type'
+  ) then
+    create type public.content_type as enum
+      ('news','press_release','insight','blog','media_coverage','event',
+       'platform_update','pipeline_update','press_resource','media_asset');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'coverage_type'
+  ) then
+    create type public.coverage_type as enum
+      ('news','interview','podcast','television','magazine','scientific_media',
+       'technology_media','business_media');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'event_status'
+  ) then
+    create type public.event_status as enum ('upcoming','live','past');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'relation_target'
+  ) then
+    create type public.relation_target as enum
+      ('platform','branch','department','research_program','research_project',
+       'pipeline','technology','product');
+  end if;
+end;
+$$;
 
 -- Approval scopes are permissions, not app roles. publish_approvals can now
 -- carry either the legacy role sign-off or a PAGE_07 scope sign-off.
@@ -26,7 +74,7 @@ alter table public.publish_approvals
   add constraint publish_approvals_required_signoff_check
   check (required_scope is not null or required_signoff_role is not null);
 
-create table public.content_categories (
+create table if not exists public.content_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -41,10 +89,10 @@ create table public.content_categories (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create unique index content_categories_order_uq
+create unique index if not exists content_categories_order_uq
   on public.content_categories(display_order) where archived_at is null and show_in_menu;
 
-create table public.authors (
+create table if not exists public.authors (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
   role_title text,
@@ -59,7 +107,7 @@ create table public.authors (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.content_items (
+create table if not exists public.content_items (
   id uuid primary key default gen_random_uuid(),
   content_type public.content_type not null,
   title text not null,
@@ -87,30 +135,30 @@ create table public.content_items (
   unique (content_type, slug),
   check (status <> 'published' or published_at is not null)
 );
-create index content_items_list_idx
+create index if not exists content_items_list_idx
   on public.content_items(content_type, published_at desc) where status = 'published';
-create index content_items_search_idx on public.content_items using gin
+create index if not exists content_items_search_idx on public.content_items using gin
   (to_tsvector('simple', coalesce(title,'') || ' ' || coalesce(excerpt,'')));
-create index content_items_tags_idx on public.content_items using gin(tags);
+create index if not exists content_items_tags_idx on public.content_items using gin(tags);
 
-create table public.content_item_authors (
+create table if not exists public.content_item_authors (
   content_item_id uuid not null references public.content_items(id) on delete cascade,
   author_id uuid not null references public.authors(id) on delete restrict,
   position int not null default 0,
   primary key (content_item_id, author_id)
 );
 
-create table public.content_relations (
+create table if not exists public.content_relations (
   id uuid primary key default gen_random_uuid(),
   content_item_id uuid not null references public.content_items(id) on delete cascade,
   target_type public.relation_target not null,
   target_id uuid not null,
   unique (content_item_id, target_type, target_id)
 );
-create index content_relations_target_idx
+create index if not exists content_relations_target_idx
   on public.content_relations(target_type, target_id);
 
-create table public.media_coverage_items (
+create table if not exists public.media_coverage_items (
   content_item_id uuid primary key references public.content_items(id) on delete cascade,
   source text not null,
   publication_name text not null,
@@ -120,7 +168,7 @@ create table public.media_coverage_items (
   summary text
 );
 
-create table public.event_items (
+create table if not exists public.event_items (
   content_item_id uuid primary key references public.content_items(id) on delete cascade,
   event_type text not null,
   organizer text,
@@ -135,7 +183,7 @@ create table public.event_items (
   event_status public.event_status not null default 'upcoming'
 );
 
-create table public.press_resource_files (
+create table if not exists public.press_resource_files (
   content_item_id uuid primary key references public.content_items(id) on delete cascade,
   kit text not null check (kit in ('press','design')),
   file_id uuid not null references public.media_assets(id) on delete restrict,
@@ -143,7 +191,7 @@ create table public.press_resource_files (
   display_order int not null default 0
 );
 
-create table public.publication_media_presentation (
+create table if not exists public.publication_media_presentation (
   id uuid primary key default gen_random_uuid(),
   publication_id uuid not null unique references public.publications(id) on delete cascade,
   featured boolean not null default false,
@@ -156,7 +204,7 @@ create table public.publication_media_presentation (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.approval_scopes (
+create table if not exists public.approval_scopes (
   user_id uuid not null references public.profiles(id) on delete cascade,
   scope text not null check (scope in (
     'editorial','executive_communications','scientific',
@@ -167,7 +215,7 @@ create table public.approval_scopes (
   primary key (user_id, scope)
 );
 
-create table public.approval_matrix (
+create table if not exists public.approval_matrix (
   content_type public.content_type not null,
   required_scope text not null check (required_scope in (
     'editorial','executive_communications','scientific',
@@ -176,7 +224,7 @@ create table public.approval_matrix (
   primary key (content_type, required_scope)
 );
 
-create table public.newsletter_subscribers (
+create table if not exists public.newsletter_subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null unique check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'),
   confirmed_at timestamptz,
@@ -184,10 +232,10 @@ create table public.newsletter_subscribers (
   consent_text_version text not null,
   created_at timestamptz not null default now()
 );
-create index newsletter_subscribers_pending_idx
+create index if not exists newsletter_subscribers_pending_idx
   on public.newsletter_subscribers(created_at) where confirmed_at is null and unsubscribed_at is null;
 
-create table public.content_views (
+create table if not exists public.content_views (
   content_item_id uuid not null references public.content_items(id) on delete cascade,
   day date not null default current_date,
   views int not null default 0 check (views >= 0),
@@ -875,43 +923,60 @@ $$;
 -- Triggers
 -- ---------------------------------------------------------------------------
 
+drop trigger if exists content_categories_updated_at on public.content_categories;
 create trigger content_categories_updated_at before update on public.content_categories
   for each row execute function public.set_updated_at();
+drop trigger if exists authors_updated_at on public.authors;
 create trigger authors_updated_at before update on public.authors
   for each row execute function public.set_updated_at();
+drop trigger if exists content_items_updated_at on public.content_items;
 create trigger content_items_updated_at before update on public.content_items
   for each row execute function public.set_updated_at();
+drop trigger if exists publication_media_presentation_updated_at on public.publication_media_presentation;
 create trigger publication_media_presentation_updated_at before update on public.publication_media_presentation
   for each row execute function public.set_updated_at();
 
+drop trigger if exists content_items_publish_guard on public.content_items;
 create trigger content_items_publish_guard before insert or update on public.content_items
   for each row execute function public.content_publish_guard();
+drop trigger if exists content_relations_guard on public.content_relations;
 create trigger content_relations_guard before insert or update on public.content_relations
   for each row execute function public.content_relation_guard();
+drop trigger if exists publication_media_presentation_guard on public.publication_media_presentation;
 create trigger publication_media_presentation_guard
   before insert or update on public.publication_media_presentation
   for each row execute function public.publication_presentation_guard();
 
+drop trigger if exists content_categories_audit on public.content_categories;
 create trigger content_categories_audit after insert or update or delete on public.content_categories
   for each row execute function public.audit_row();
+drop trigger if exists authors_audit on public.authors;
 create trigger authors_audit after insert or update or delete on public.authors
   for each row execute function public.audit_row();
+drop trigger if exists content_items_audit on public.content_items;
 create trigger content_items_audit after insert or update or delete on public.content_items
   for each row execute function public.audit_row();
+drop trigger if exists media_coverage_items_audit on public.media_coverage_items;
 create trigger media_coverage_items_audit after insert or update or delete on public.media_coverage_items
   for each row execute function public.audit_child_row();
+drop trigger if exists event_items_audit on public.event_items;
 create trigger event_items_audit after insert or update or delete on public.event_items
   for each row execute function public.audit_child_row();
+drop trigger if exists press_resource_files_audit on public.press_resource_files;
 create trigger press_resource_files_audit after insert or update or delete on public.press_resource_files
   for each row execute function public.audit_child_row();
+drop trigger if exists publication_media_presentation_audit on public.publication_media_presentation;
 create trigger publication_media_presentation_audit
   after insert or update or delete on public.publication_media_presentation
   for each row execute function public.audit_row();
+drop trigger if exists approval_scopes_audit on public.approval_scopes;
 create trigger approval_scopes_audit after insert or update or delete on public.approval_scopes
   for each row execute function public.audit_approval_scope();
 
+drop trigger if exists content_items_revision on public.content_items;
 create trigger content_items_revision after insert or update on public.content_items
   for each row execute function public.snapshot_revision();
+drop trigger if exists publication_media_presentation_revision on public.publication_media_presentation;
 create trigger publication_media_presentation_revision
   after insert or update on public.publication_media_presentation
   for each row execute function public.snapshot_revision();
@@ -934,47 +999,61 @@ alter table public.approval_matrix enable row level security;
 alter table public.newsletter_subscribers enable row level security;
 alter table public.content_views enable row level security;
 
+drop policy if exists content_categories_public on public.content_categories;
 create policy content_categories_public on public.content_categories
   for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists content_categories_admin_read on public.content_categories;
 create policy content_categories_admin_read on public.content_categories
   for select to authenticated using (public.is_admin());
+drop policy if exists content_categories_super_write on public.content_categories;
 create policy content_categories_super_write on public.content_categories
   for all to authenticated using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists authors_public on public.authors;
 create policy authors_public on public.authors
   for select to anon, authenticated
   using (status = 'published' and archived_at is null);
+drop policy if exists authors_admin_read on public.authors;
 create policy authors_admin_read on public.authors
   for select to authenticated using (public.is_admin());
+drop policy if exists authors_insert on public.authors;
 create policy authors_insert on public.authors
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists authors_update on public.authors;
 create policy authors_update on public.authors
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
 
+drop policy if exists ci_public on public.content_items;
 create policy ci_public on public.content_items
   for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and published_at <= now());
+drop policy if exists ci_admin_read on public.content_items;
 create policy ci_admin_read on public.content_items
   for select to authenticated using (public.is_admin());
+drop policy if exists ci_insert on public.content_items;
 create policy ci_insert on public.content_items
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists ci_update on public.content_items;
 create policy ci_update on public.content_items
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
 
+drop policy if exists content_item_authors_public on public.content_item_authors;
 create policy content_item_authors_public on public.content_item_authors
   for select to anon, authenticated
   using (exists (select 1 from public.content_items ci where ci.id = content_item_id
     and ci.status = 'published' and ci.archived_at is null and not ci.is_demo and ci.published_at <= now()));
+drop policy if exists content_item_authors_admin_read on public.content_item_authors;
 create policy content_item_authors_admin_read on public.content_item_authors
   for select to authenticated using (public.is_admin());
+drop policy if exists content_item_authors_write on public.content_item_authors;
 create policy content_item_authors_write on public.content_item_authors
   for all to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and exists (
@@ -982,12 +1061,15 @@ create policy content_item_authors_write on public.content_item_authors
   with check (public.is_super_admin() or (public.has_role('content_admin') and exists (
     select 1 from public.content_items ci where ci.id = content_item_id and ci.status in ('draft','in_review'))));
 
+drop policy if exists content_relations_public on public.content_relations;
 create policy content_relations_public on public.content_relations
   for select to anon, authenticated
   using (exists (select 1 from public.content_items ci where ci.id = content_item_id
     and ci.status = 'published' and ci.archived_at is null and not ci.is_demo and ci.published_at <= now()));
+drop policy if exists content_relations_admin_read on public.content_relations;
 create policy content_relations_admin_read on public.content_relations
   for select to authenticated using (public.is_admin());
+drop policy if exists content_relations_write on public.content_relations;
 create policy content_relations_write on public.content_relations
   for all to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and exists (
@@ -995,12 +1077,15 @@ create policy content_relations_write on public.content_relations
   with check (public.is_super_admin() or (public.has_role('content_admin') and exists (
     select 1 from public.content_items ci where ci.id = content_item_id and ci.status in ('draft','in_review'))));
 
+drop policy if exists media_coverage_public on public.media_coverage_items;
 create policy media_coverage_public on public.media_coverage_items
   for select to anon, authenticated
   using (exists (select 1 from public.content_items ci where ci.id = content_item_id
     and ci.status = 'published' and ci.archived_at is null and not ci.is_demo and ci.published_at <= now()));
+drop policy if exists media_coverage_admin_read on public.media_coverage_items;
 create policy media_coverage_admin_read on public.media_coverage_items
   for select to authenticated using (public.is_admin());
+drop policy if exists media_coverage_write on public.media_coverage_items;
 create policy media_coverage_write on public.media_coverage_items
   for all to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and exists (
@@ -1008,12 +1093,15 @@ create policy media_coverage_write on public.media_coverage_items
   with check (public.is_super_admin() or (public.has_role('content_admin') and exists (
     select 1 from public.content_items ci where ci.id = content_item_id and ci.status in ('draft','in_review'))));
 
+drop policy if exists event_items_public on public.event_items;
 create policy event_items_public on public.event_items
   for select to anon, authenticated
   using (exists (select 1 from public.content_items ci where ci.id = content_item_id
     and ci.status = 'published' and ci.archived_at is null and not ci.is_demo and ci.published_at <= now()));
+drop policy if exists event_items_admin_read on public.event_items;
 create policy event_items_admin_read on public.event_items
   for select to authenticated using (public.is_admin());
+drop policy if exists event_items_write on public.event_items;
 create policy event_items_write on public.event_items
   for all to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and exists (
@@ -1021,12 +1109,15 @@ create policy event_items_write on public.event_items
   with check (public.is_super_admin() or (public.has_role('content_admin') and exists (
     select 1 from public.content_items ci where ci.id = content_item_id and ci.status in ('draft','in_review'))));
 
+drop policy if exists press_resource_files_public on public.press_resource_files;
 create policy press_resource_files_public on public.press_resource_files
   for select to anon, authenticated
   using (exists (select 1 from public.content_items ci where ci.id = content_item_id
     and ci.status = 'published' and ci.archived_at is null and not ci.is_demo and ci.published_at <= now()));
+drop policy if exists press_resource_files_admin_read on public.press_resource_files;
 create policy press_resource_files_admin_read on public.press_resource_files
   for select to authenticated using (public.is_admin());
+drop policy if exists press_resource_files_write on public.press_resource_files;
 create policy press_resource_files_write on public.press_resource_files
   for all to authenticated
   using (public.is_super_admin() or (public.has_role('content_admin') and exists (
@@ -1034,29 +1125,37 @@ create policy press_resource_files_write on public.press_resource_files
   with check (public.is_super_admin() or (public.has_role('content_admin') and exists (
     select 1 from public.content_items ci where ci.id = content_item_id and ci.status in ('draft','in_review'))));
 
+drop policy if exists publication_media_presentation_public on public.publication_media_presentation;
 create policy publication_media_presentation_public on public.publication_media_presentation
   for select to anon, authenticated
   using (status = 'published' and exists (
     select 1 from public.publications p where p.id = publication_id
       and p.status = 'published' and p.archived_at is null and not p.is_demo));
+drop policy if exists publication_media_presentation_admin_read on public.publication_media_presentation;
 create policy publication_media_presentation_admin_read on public.publication_media_presentation
   for select to authenticated using (public.is_admin());
+drop policy if exists publication_media_presentation_insert on public.publication_media_presentation;
 create policy publication_media_presentation_insert on public.publication_media_presentation
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists publication_media_presentation_update on public.publication_media_presentation;
 create policy publication_media_presentation_update on public.publication_media_presentation
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review')));
 
+drop policy if exists approval_scopes_read on public.approval_scopes;
 create policy approval_scopes_read on public.approval_scopes
   for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists approval_scopes_super_write on public.approval_scopes;
 create policy approval_scopes_super_write on public.approval_scopes
   for all to authenticated using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists approval_matrix_admin_read on public.approval_matrix;
 create policy approval_matrix_admin_read on public.approval_matrix
   for select to authenticated using (public.is_admin());
+drop policy if exists approval_matrix_super_write on public.approval_matrix;
 create policy approval_matrix_super_write on public.approval_matrix
   for all to authenticated using (public.is_super_admin())
   with check (public.is_super_admin());
@@ -1065,8 +1164,10 @@ drop policy if exists publish_approvals_read on public.publish_approvals;
 create policy publish_approvals_read on public.publish_approvals
   for select to authenticated using (requested_by = auth.uid() or public.is_admin());
 
+drop policy if exists newsletter_super_read on public.newsletter_subscribers;
 create policy newsletter_super_read on public.newsletter_subscribers
   for select to authenticated using (public.is_super_admin());
+drop policy if exists content_views_admin_read on public.content_views;
 create policy content_views_admin_read on public.content_views
   for select to authenticated using (public.is_admin());
 

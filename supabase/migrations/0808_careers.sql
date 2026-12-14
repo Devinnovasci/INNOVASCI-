@@ -1,15 +1,99 @@
 -- PAGE 11 — Careers. Database-driven talent ecosystem; no jobs, people,
 -- benefits, offices or claims are seeded.
 
-create type public.listing_kind as enum ('job','research_opportunity','internship','fellowship');
-create type public.employment_type as enum ('full_time','part_time','internship','fellowship','contract');
-create type public.work_mode as enum ('on_site','hybrid','remote');
-create type public.experience_level as enum ('entry','mid','senior','lead','executive');
-create type public.application_status as enum ('submitted','under_review','shortlisted','assessment','interview','final_review','offer','hired','rejected','withdrawn','talent_pool');
-create type public.stage_result as enum ('pending','passed','failed','skipped');
-create type public.scan_status as enum ('pending','clean','infected','failed');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'listing_kind'
+  ) then
+    create type public.listing_kind as enum ('job','research_opportunity','internship','fellowship');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'employment_type'
+  ) then
+    create type public.employment_type as enum ('full_time','part_time','internship','fellowship','contract');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'work_mode'
+  ) then
+    create type public.work_mode as enum ('on_site','hybrid','remote');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'experience_level'
+  ) then
+    create type public.experience_level as enum ('entry','mid','senior','lead','executive');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'application_status'
+  ) then
+    create type public.application_status as enum ('submitted','under_review','shortlisted','assessment','interview','final_review','offer','hired','rejected','withdrawn','talent_pool');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'stage_result'
+  ) then
+    create type public.stage_result as enum ('pending','passed','failed','skipped');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'scan_status'
+  ) then
+    create type public.scan_status as enum ('pending','clean','infected','failed');
+  end if;
+end;
+$$;
 
-create table public.career_areas (
+create table if not exists public.career_areas (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   name text not null,
@@ -19,7 +103,7 @@ create table public.career_areas (
   archived_at timestamptz
 );
 
-create table public.job_locations (
+create table if not exists public.job_locations (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   label text not null,
@@ -28,14 +112,14 @@ create table public.job_locations (
   status public.content_status not null default 'draft'
 );
 
-create table public.assessment_pipelines (
+create table if not exists public.assessment_pipelines (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   description text,
   status public.content_status not null default 'draft'
 );
 
-create table public.assessment_stages (
+create table if not exists public.assessment_stages (
   id uuid primary key default gen_random_uuid(),
   pipeline_id uuid not null references public.assessment_pipelines(id) on delete cascade,
   position int not null,
@@ -44,7 +128,7 @@ create table public.assessment_stages (
   unique (pipeline_id, position)
 );
 
-create table public.jobs (
+create table if not exists public.jobs (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title text not null,
@@ -87,16 +171,16 @@ create table public.jobs (
   check (not salary_visibility or compensation_text is not null),
   check (status <> 'published' or assessment_pipeline_id is not null)
 );
-create index jobs_filter_idx on public.jobs(status, listing_kind, branch_id, career_area_id);
-create index jobs_fts on public.jobs using gin (to_tsvector('simple', coalesce(title,'')||' '||coalesce(short_description,'')));
+create index if not exists jobs_filter_idx on public.jobs(status, listing_kind, branch_id, career_area_id);
+create index if not exists jobs_fts on public.jobs using gin (to_tsvector('simple', coalesce(title,'')||' '||coalesce(short_description,'')));
 
-create table public.job_platforms (
+create table if not exists public.job_platforms (
   job_id uuid references public.jobs(id) on delete cascade,
   platform_id uuid references public.platforms(id) on delete restrict,
   primary key (job_id, platform_id)
 );
 
-create table public.application_questions (
+create table if not exists public.application_questions (
   id uuid primary key default gen_random_uuid(),
   job_id uuid not null references public.jobs(id) on delete cascade,
   position int not null,
@@ -105,7 +189,7 @@ create table public.application_questions (
   max_length int not null default 2000
 );
 
-create table public.job_reviewers (
+create table if not exists public.job_reviewers (
   job_id uuid references public.jobs(id) on delete cascade,
   profile_id uuid references public.profiles(id) on delete cascade,
   granted_by uuid references public.profiles(id),
@@ -113,7 +197,7 @@ create table public.job_reviewers (
   primary key (job_id, profile_id)
 );
 
-create table public.candidates (
+create table if not exists public.candidates (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
   email text not null,
@@ -136,10 +220,10 @@ create table public.candidates (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index candidates_skills_gin on public.candidates using gin (skills);
-create index candidates_fts on public.candidates using gin (to_tsvector('simple', coalesce(research_interests,'')));
+create index if not exists candidates_skills_gin on public.candidates using gin (skills);
+create index if not exists candidates_fts on public.candidates using gin (to_tsvector('simple', coalesce(research_interests,'')));
 
-create table public.candidate_consents (
+create table if not exists public.candidate_consents (
   id uuid primary key default gen_random_uuid(),
   candidate_id uuid not null references public.candidates(id) on delete cascade,
   purpose text not null check (purpose in ('application','talent_community','communications')),
@@ -148,8 +232,8 @@ create table public.candidate_consents (
   withdrawn_at timestamptz
 );
 
-create sequence public.application_ref_seq;
-create table public.applications (
+create sequence if not exists public.application_ref_seq;
+create table if not exists public.applications (
   id uuid primary key default gen_random_uuid(),
   reference text not null unique default ('APP-'||extract(year from now())::int||'-'||lpad(nextval('public.application_ref_seq')::text,6,'0')),
   candidate_id uuid not null references public.candidates(id) on delete restrict,
@@ -169,7 +253,7 @@ create table public.applications (
   unique (candidate_id, job_id)
 );
 
-create table public.application_events (
+create table if not exists public.application_events (
   id bigint generated always as identity primary key,
   application_id uuid not null references public.applications(id) on delete cascade,
   from_status public.application_status,
@@ -179,7 +263,7 @@ create table public.application_events (
   at timestamptz not null default now()
 );
 
-create table public.application_stage_results (
+create table if not exists public.application_stage_results (
   application_id uuid references public.applications(id) on delete cascade,
   stage_id uuid references public.assessment_stages(id),
   result public.stage_result not null default 'pending',
@@ -189,7 +273,7 @@ create table public.application_stage_results (
   primary key (application_id, stage_id)
 );
 
-create table public.candidate_documents (
+create table if not exists public.candidate_documents (
   id uuid primary key default gen_random_uuid(),
   candidate_id uuid not null references public.candidates(id) on delete cascade,
   application_id uuid references public.applications(id) on delete cascade,
@@ -201,7 +285,7 @@ create table public.candidate_documents (
   created_at timestamptz not null default now()
 );
 
-create table public.candidate_access_log (
+create table if not exists public.candidate_access_log (
   id bigint generated always as identity primary key,
   candidate_id uuid,
   application_id uuid,
@@ -211,7 +295,7 @@ create table public.candidate_access_log (
   at timestamptz not null default now()
 );
 
-create table public.career_benefits (
+create table if not exists public.career_benefits (
   id uuid primary key default gen_random_uuid(),
   label text not null,
   description text,
@@ -219,7 +303,7 @@ create table public.career_benefits (
   status public.content_status not null default 'draft'
 );
 
-create table public.life_items (
+create table if not exists public.life_items (
   id uuid primary key default gen_random_uuid(),
   group_key text not null check (group_key in ('research','ai_tech','laboratory','other')),
   title text not null,
@@ -229,7 +313,7 @@ create table public.life_items (
   status public.content_status not null default 'draft'
 );
 
-create table public.team_profiles (
+create table if not exists public.team_profiles (
   id uuid primary key default gen_random_uuid(),
   researcher_id uuid references public.researchers(id) on delete set null,
   name text,
@@ -247,7 +331,7 @@ create table public.team_profiles (
   check (status <> 'published' or (consented_public and consent_recorded_at is not null))
 );
 
-create table public.application_transitions (
+create table if not exists public.application_transitions (
   from_status public.application_status not null,
   to_status public.application_status not null,
   primary key (from_status, to_status)
@@ -366,7 +450,7 @@ begin
 end;
 $$;
 
-create view public.v_public_jobs as
+create or replace view public.v_public_jobs as
 select j.id, j.slug, j.title, j.listing_kind, j.branch_id, b.name as branch_name, b.slug as branch_slug, b.category_id as branch_category_id,
        j.department_id, coalesce(d.name, pd.name) as department_name,
        j.career_area_id, ca.name as career_area_name, ca.slug as career_area_slug,
@@ -384,22 +468,22 @@ left join public.pharma_departments pd on pd.id = j.pharma_function_id
 left join public.job_locations l on l.id = j.location_id and l.status = 'published'
 where j.status = 'published' and j.archived_at is null and not j.is_demo;
 
-create view public.v_public_job_platforms as
+create or replace view public.v_public_job_platforms as
 select jp.job_id, jp.platform_id, p.slug as platform_slug, p.name as platform_name
 from public.job_platforms jp
 join public.jobs j on j.id = jp.job_id and j.status = 'published' and j.archived_at is null and not j.is_demo
 join public.platforms p on p.id = jp.platform_id and p.status = 'published' and p.archived_at is null;
 
-create view public.v_public_application_questions as
+create or replace view public.v_public_application_questions as
 select q.id, q.job_id, q.position, q.prompt, q.required, q.max_length
 from public.application_questions q
 join public.jobs j on j.id = q.job_id and j.status = 'published' and j.archived_at is null and not j.is_demo;
 
-create view public.v_public_career_areas as
+create or replace view public.v_public_career_areas as
 select id, slug, name, description, display_order from public.career_areas
 where status = 'published' and archived_at is null;
 
-create view public.v_public_job_locations as
+create or replace view public.v_public_job_locations as
 select id, slug, label, country, display_order from public.job_locations where status = 'published';
 
 -- ---------------------------------------------------------------------------
@@ -426,68 +510,113 @@ alter table public.life_items enable row level security;
 alter table public.team_profiles enable row level security;
 alter table public.application_transitions enable row level security;
 
+drop policy if exists career_areas_public on public.career_areas;
 create policy career_areas_public on public.career_areas for select to anon, authenticated using (status = 'published' and archived_at is null);
+drop policy if exists career_areas_admin on public.career_areas;
 create policy career_areas_admin on public.career_areas for select to authenticated using (public.is_admin());
+drop policy if exists career_areas_write on public.career_areas;
 create policy career_areas_write on public.career_areas for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists job_locations_public on public.job_locations;
 create policy job_locations_public on public.job_locations for select to anon, authenticated using (status = 'published');
+drop policy if exists job_locations_admin on public.job_locations;
 create policy job_locations_admin on public.job_locations for select to authenticated using (public.is_admin());
+drop policy if exists job_locations_write on public.job_locations;
 create policy job_locations_write on public.job_locations for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists pipelines_admin on public.assessment_pipelines;
 create policy pipelines_admin on public.assessment_pipelines for select to authenticated using (public.is_admin());
+drop policy if exists pipelines_write on public.assessment_pipelines;
 create policy pipelines_write on public.assessment_pipelines for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists stages_admin on public.assessment_stages;
 create policy stages_admin on public.assessment_stages for select to authenticated using (public.is_admin());
+drop policy if exists stages_write on public.assessment_stages;
 create policy stages_write on public.assessment_stages for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists jobs_admin on public.jobs;
 create policy jobs_admin on public.jobs for select to authenticated using (public.is_admin());
+drop policy if exists jobs_write on public.jobs;
 create policy jobs_write on public.jobs for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists job_platforms_admin on public.job_platforms;
 create policy job_platforms_admin on public.job_platforms for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists questions_admin on public.application_questions;
 create policy questions_admin on public.application_questions for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists reviewers_admin on public.job_reviewers;
 create policy reviewers_admin on public.job_reviewers for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists candidates_reviewer on public.candidates;
 create policy candidates_reviewer on public.candidates for select to authenticated
   using (public.is_super_admin() or exists (
     select 1 from public.applications a join public.job_reviewers r on r.job_id = a.job_id
     where a.candidate_id = candidates.id and r.profile_id = auth.uid()
   ));
+drop policy if exists consents_reviewer on public.candidate_consents;
 create policy consents_reviewer on public.candidate_consents for select to authenticated
   using (public.is_super_admin() or exists (
     select 1 from public.applications a join public.job_reviewers r on r.job_id = a.job_id
     where a.candidate_id = candidate_consents.candidate_id and r.profile_id = auth.uid()
   ));
+drop policy if exists applications_reviewer on public.applications;
 create policy applications_reviewer on public.applications for select to authenticated
   using (public.is_super_admin() or exists (select 1 from public.job_reviewers r where r.job_id = applications.job_id and r.profile_id = auth.uid()));
+drop policy if exists applications_reviewer_update on public.applications;
 create policy applications_reviewer_update on public.applications for update to authenticated
   using (public.is_super_admin() or exists (select 1 from public.job_reviewers r where r.job_id = applications.job_id and r.profile_id = auth.uid()))
   with check (public.is_super_admin() or exists (select 1 from public.job_reviewers r where r.job_id = applications.job_id and r.profile_id = auth.uid()));
+drop policy if exists events_reviewer on public.application_events;
 create policy events_reviewer on public.application_events for select to authenticated
   using (public.is_super_admin() or exists (select 1 from public.applications a join public.job_reviewers r on r.job_id = a.job_id where a.id = application_events.application_id and r.profile_id = auth.uid()));
+drop policy if exists stage_results_reviewer on public.application_stage_results;
 create policy stage_results_reviewer on public.application_stage_results for all to authenticated
   using (public.is_super_admin() or exists (select 1 from public.applications a join public.job_reviewers r on r.job_id = a.job_id where a.id = application_stage_results.application_id and r.profile_id = auth.uid()))
   with check (public.is_super_admin() or exists (select 1 from public.applications a join public.job_reviewers r on r.job_id = a.job_id where a.id = application_stage_results.application_id and r.profile_id = auth.uid()));
+drop policy if exists candidate_docs_reviewer on public.candidate_documents;
 create policy candidate_docs_reviewer on public.candidate_documents for select to authenticated
   using (public.is_super_admin() or exists (select 1 from public.applications a join public.job_reviewers r on r.job_id = a.job_id where a.candidate_id = candidate_documents.candidate_id and r.profile_id = auth.uid()));
+drop policy if exists access_log_admin on public.candidate_access_log;
 create policy access_log_admin on public.candidate_access_log for select to authenticated using (public.is_super_admin());
+drop policy if exists transitions_read on public.application_transitions;
 create policy transitions_read on public.application_transitions for select to authenticated using (public.is_admin());
 
+drop policy if exists benefits_public on public.career_benefits;
 create policy benefits_public on public.career_benefits for select to anon, authenticated using (status = 'published');
+drop policy if exists benefits_admin on public.career_benefits;
 create policy benefits_admin on public.career_benefits for select to authenticated using (public.is_admin());
+drop policy if exists benefits_write on public.career_benefits;
 create policy benefits_write on public.career_benefits for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists life_public on public.life_items;
 create policy life_public on public.life_items for select to anon, authenticated using (status = 'published');
+drop policy if exists life_admin on public.life_items;
 create policy life_admin on public.life_items for select to authenticated using (public.is_admin());
+drop policy if exists life_write on public.life_items;
 create policy life_write on public.life_items for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists team_public on public.team_profiles;
 create policy team_public on public.team_profiles for select to anon, authenticated using (status = 'published' and consented_public);
+drop policy if exists team_admin on public.team_profiles;
 create policy team_admin on public.team_profiles for select to authenticated using (public.is_admin());
+drop policy if exists team_write on public.team_profiles;
 create policy team_write on public.team_profiles for all to authenticated using (public.is_super_admin() or public.has_role('content_admin')) with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop trigger if exists career_areas_audit on public.career_areas;
 create trigger career_areas_audit after insert or update or delete on public.career_areas for each row execute function public.audit_row();
+drop trigger if exists jobs_audit on public.jobs;
 create trigger jobs_audit after insert or update or delete on public.jobs for each row execute function public.audit_row();
+drop trigger if exists jobs_guard on public.jobs;
 create trigger jobs_guard before insert or update on public.jobs for each row execute function public.jobs_guard();
+drop trigger if exists jobs_publish on public.jobs;
 create trigger jobs_publish before insert or update on public.jobs for each row execute function public.gate_publish('job');
+drop trigger if exists applications_updated_at on public.applications;
 create trigger applications_updated_at before update on public.applications for each row execute function public.set_updated_at();
+drop trigger if exists applications_status_guard on public.applications;
 create trigger applications_status_guard before update on public.applications for each row execute function public.block_application_status_update();
+drop trigger if exists candidates_updated_at on public.candidates;
 create trigger candidates_updated_at before update on public.candidates for each row execute function public.set_updated_at();
+drop trigger if exists applications_audit on public.applications;
 create trigger applications_audit after insert or update or delete on public.applications for each row execute function public.audit_row();
+drop trigger if exists candidates_audit on public.candidates;
 create trigger candidates_audit after insert or update or delete on public.candidates for each row execute function public.audit_row();
+drop trigger if exists team_profiles_audit on public.team_profiles;
 create trigger team_profiles_audit after insert or update or delete on public.team_profiles for each row execute function public.audit_row();
+drop trigger if exists benefits_audit on public.career_benefits;
 create trigger benefits_audit after insert or update or delete on public.career_benefits for each row execute function public.audit_row();
+drop trigger if exists life_audit on public.life_items;
 create trigger life_audit after insert or update or delete on public.life_items for each row execute function public.audit_row();
 
 -- ---------------------------------------------------------------------------

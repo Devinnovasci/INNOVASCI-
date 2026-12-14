@@ -10,6 +10,7 @@ $$;
 grant execute on function public.contact_category_is_public(uuid) to anon, authenticated;
 
 drop policy contact_fields_public on public.contact_form_fields;
+drop policy if exists contact_fields_public on public.contact_form_fields;
 create policy contact_fields_public on public.contact_form_fields
   for select to anon, authenticated
   using (enabled and public.contact_category_is_public(category_id));

@@ -3,10 +3,11 @@
 -- owning page tables and are read through their public views/RPCs.
 
 alter table public.pages drop constraint if exists pages_route_check;
+alter table public.pages drop constraint if exists pages_route_check;
 alter table public.pages add constraint pages_route_check
   check (route = '/' or route ~ '^/[a-z0-9/-]*[a-z0-9]$');
 
-create table public.nav_items (
+create table if not exists public.nav_items (
   id uuid primary key default gen_random_uuid(),
   key text not null unique,
   label text not null,
@@ -20,9 +21,9 @@ create table public.nav_items (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create index nav_items_position_idx on public.nav_items(position);
+create index if not exists nav_items_position_idx on public.nav_items(position);
 
-create table public.footer_groups (
+create table if not exists public.footer_groups (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   position int not null,
@@ -33,7 +34,7 @@ create table public.footer_groups (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.footer_links (
+create table if not exists public.footer_links (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.footer_groups(id) on delete cascade,
   label text not null,
@@ -44,9 +45,9 @@ create table public.footer_links (
   is_visible boolean not null default true,
   check (route is not null or ref_id is not null)
 );
-create index footer_links_group_idx on public.footer_links(group_id, position);
+create index if not exists footer_links_group_idx on public.footer_links(group_id, position);
 
-create table public.home_teasers (
+create table if not exists public.home_teasers (
   id uuid primary key default gen_random_uuid(),
   section_type text not null unique,
   headline text,
@@ -61,7 +62,7 @@ create table public.home_teasers (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.home_featured_items (
+create table if not exists public.home_featured_items (
   id uuid primary key default gen_random_uuid(),
   teaser_id uuid not null references public.home_teasers(id) on delete cascade,
   content_type text not null
@@ -71,9 +72,9 @@ create table public.home_featured_items (
   position int not null,
   unique (teaser_id, content_type, content_id)
 );
-create index home_featured_items_teaser_idx on public.home_featured_items(teaser_id, position);
+create index if not exists home_featured_items_teaser_idx on public.home_featured_items(teaser_id, position);
 
-create table public.home_metric_sources (
+create table if not exists public.home_metric_sources (
   key text primary key,
   rpc_name text not null,
   is_enabled boolean not null default true
@@ -161,23 +162,29 @@ alter table public.home_teasers enable row level security;
 alter table public.home_featured_items enable row level security;
 alter table public.home_metric_sources enable row level security;
 
+drop policy if exists nav_public_read on public.nav_items;
 create policy nav_public_read on public.nav_items
   for select to anon, authenticated
   using (status = 'published' and is_visible);
+drop policy if exists nav_admin_read on public.nav_items;
 create policy nav_admin_read on public.nav_items
   for select to authenticated
   using (public.is_admin());
+drop policy if exists nav_super_write on public.nav_items;
 create policy nav_super_write on public.nav_items
   for update to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists footer_groups_public_read on public.footer_groups;
 create policy footer_groups_public_read on public.footer_groups
   for select to anon, authenticated
   using (status = 'published' and is_visible);
+drop policy if exists footer_groups_admin_read on public.footer_groups;
 create policy footer_groups_admin_read on public.footer_groups
   for select to authenticated
   using (public.is_admin());
+drop policy if exists footer_groups_content_write on public.footer_groups;
 create policy footer_groups_content_write on public.footer_groups
   for all to authenticated
   using (
@@ -189,6 +196,7 @@ create policy footer_groups_content_write on public.footer_groups
     or (public.has_role('content_admin') and status in ('draft','in_review'))
   );
 
+drop policy if exists footer_links_public_read on public.footer_links;
 create policy footer_links_public_read on public.footer_links
   for select to anon, authenticated
   using (
@@ -198,9 +206,11 @@ create policy footer_links_public_read on public.footer_links
       where g.id = group_id and g.status = 'published' and g.is_visible
     )
   );
+drop policy if exists footer_links_admin_read on public.footer_links;
 create policy footer_links_admin_read on public.footer_links
   for select to authenticated
   using (public.is_admin());
+drop policy if exists footer_links_content_write on public.footer_links;
 create policy footer_links_content_write on public.footer_links
   for all to authenticated
   using (
@@ -224,12 +234,15 @@ create policy footer_links_content_write on public.footer_links
     )
   );
 
+drop policy if exists teasers_public_read on public.home_teasers;
 create policy teasers_public_read on public.home_teasers
   for select to anon, authenticated
   using (status = 'published');
+drop policy if exists teasers_admin_read on public.home_teasers;
 create policy teasers_admin_read on public.home_teasers
   for select to authenticated
   using (public.is_admin());
+drop policy if exists teasers_content_write on public.home_teasers;
 create policy teasers_content_write on public.home_teasers
   for all to authenticated
   using (
@@ -241,6 +254,7 @@ create policy teasers_content_write on public.home_teasers
     or (public.has_role('content_admin') and status in ('draft','in_review'))
   );
 
+drop policy if exists home_featured_public_read on public.home_featured_items;
 create policy home_featured_public_read on public.home_featured_items
   for select to anon, authenticated
   using (
@@ -249,9 +263,11 @@ create policy home_featured_public_read on public.home_featured_items
       where t.id = teaser_id and t.status = 'published'
     )
   );
+drop policy if exists home_featured_admin_read on public.home_featured_items;
 create policy home_featured_admin_read on public.home_featured_items
   for select to authenticated
   using (public.is_admin());
+drop policy if exists home_featured_content_write on public.home_featured_items;
 create policy home_featured_content_write on public.home_featured_items
   for all to authenticated
   using (
@@ -275,14 +291,17 @@ create policy home_featured_content_write on public.home_featured_items
     )
   );
 
+drop policy if exists home_metric_sources_super_read on public.home_metric_sources;
 create policy home_metric_sources_super_read on public.home_metric_sources
   for select to authenticated
   using (public.is_super_admin());
+drop policy if exists home_metric_sources_super_write on public.home_metric_sources;
 create policy home_metric_sources_super_write on public.home_metric_sources
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists seo_meta_published_page_read on public.seo_meta;
 create policy seo_meta_published_page_read on public.seo_meta
   for select to anon, authenticated
   using (
@@ -294,42 +313,59 @@ create policy seo_meta_published_page_read on public.seo_meta
     )
   );
 
+drop trigger if exists nav_items_updated_at on public.nav_items;
 create trigger nav_items_updated_at before update on public.nav_items
   for each row execute function public.set_updated_at();
+drop trigger if exists nav_items_audit on public.nav_items;
 create trigger nav_items_audit after insert or update or delete on public.nav_items
   for each row execute function public.audit_row();
+drop trigger if exists nav_items_revision on public.nav_items;
 create trigger nav_items_revision after insert or update on public.nav_items
   for each row execute function public.snapshot_revision();
+drop trigger if exists nav_items_lock on public.nav_items;
 create trigger nav_items_lock before update or delete on public.nav_items
   for each row execute function public.nav_items_lock();
 
+drop trigger if exists footer_groups_updated_at on public.footer_groups;
 create trigger footer_groups_updated_at before update on public.footer_groups
   for each row execute function public.set_updated_at();
+drop trigger if exists footer_groups_audit on public.footer_groups;
 create trigger footer_groups_audit after insert or update or delete on public.footer_groups
   for each row execute function public.audit_row();
+drop trigger if exists footer_groups_revision on public.footer_groups;
 create trigger footer_groups_revision after insert or update on public.footer_groups
   for each row execute function public.snapshot_revision();
+drop trigger if exists footer_groups_publish_guard on public.footer_groups;
 create trigger footer_groups_publish_guard before insert or update on public.footer_groups
   for each row execute function public.guard_publish_transition();
 
+drop trigger if exists footer_links_audit on public.footer_links;
 create trigger footer_links_audit after insert or update or delete on public.footer_links
   for each row execute function public.audit_row();
+drop trigger if exists footer_links_revision on public.footer_links;
 create trigger footer_links_revision after insert or update on public.footer_links
   for each row execute function public.snapshot_revision();
 
+drop trigger if exists home_teasers_updated_at on public.home_teasers;
 create trigger home_teasers_updated_at before update on public.home_teasers
   for each row execute function public.set_updated_at();
+drop trigger if exists home_teasers_audit on public.home_teasers;
 create trigger home_teasers_audit after insert or update or delete on public.home_teasers
   for each row execute function public.audit_row();
+drop trigger if exists home_teasers_revision on public.home_teasers;
 create trigger home_teasers_revision after insert or update on public.home_teasers
   for each row execute function public.snapshot_revision();
+drop trigger if exists home_teasers_publish_guard on public.home_teasers;
 create trigger home_teasers_publish_guard before insert or update on public.home_teasers
   for each row execute function public.guard_publish_transition();
 
+drop trigger if exists home_featured_items_check on public.home_featured_items;
 create trigger home_featured_items_check before insert or update on public.home_featured_items
   for each row execute function public.home_featured_items_check();
+drop trigger if exists home_featured_items_audit on public.home_featured_items;
 create trigger home_featured_items_audit after insert or update or delete on public.home_featured_items
   for each row execute function public.audit_row();
+drop trigger if exists home_featured_items_revision on public.home_featured_items;
 create trigger home_featured_items_revision after insert or update on public.home_featured_items
   for each row execute function public.snapshot_revision();
 
@@ -361,6 +397,7 @@ begin
 end;
 $$;
 
+drop trigger if exists home_metric_sources_audit on public.home_metric_sources;
 create trigger home_metric_sources_audit after insert or update or delete on public.home_metric_sources
   for each row execute function public.home_metric_sources_audit();
 

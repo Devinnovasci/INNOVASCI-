@@ -2,27 +2,63 @@
 -- The Pipelines page references platforms by platform_id; platforms are only
 -- created and edited here (CPMS).
 
-create type public.platform_destination as enum ('internal_page', 'internal_route', 'external_url');
-create type public.platform_type as enum (
-  'scientific_discovery',
-  'compute_infrastructure',
-  'lab_automation',
-  'model_development',
-  'model_serving',
-  'simulation_virtual_lab',
-  'other'
-);
-create type public.relationship_kind as enum (
-  'provisions_compute',
-  'consumes_models',
-  'serves_models',
-  'feeds_data',
-  'executes_experiments',
-  'uses',
-  'produces_for'
-);
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'platform_destination'
+  ) then
+    create type public.platform_destination as enum ('internal_page', 'internal_route', 'external_url');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'platform_type'
+  ) then
+    create type public.platform_type as enum (
+      'scientific_discovery',
+      'compute_infrastructure',
+      'lab_automation',
+      'model_development',
+      'model_serving',
+      'simulation_virtual_lab',
+      'other'
+    );
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'relationship_kind'
+  ) then
+    create type public.relationship_kind as enum (
+      'provisions_compute',
+      'consumes_models',
+      'serves_models',
+      'feeds_data',
+      'executes_experiments',
+      'uses',
+      'produces_for'
+    );
+  end if;
+end;
+$$;
 
-create table public.platform_categories (
+create table if not exists public.platform_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -38,10 +74,10 @@ create table public.platform_categories (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create unique index platform_categories_order_uq
+create unique index if not exists platform_categories_order_uq
   on public.platform_categories(display_order) where archived_at is null;
 
-create table public.platforms (
+create table if not exists public.platforms (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -70,8 +106,8 @@ create table public.platforms (
   check (destination_type <> 'internal_route' or route is not null),
   check (destination_type <> 'external_url' or external_url is not null)
 );
-create index platforms_category_idx on public.platforms(category_id, display_order);
-create index platforms_search_idx on public.platforms using gin (
+create index if not exists platforms_category_idx on public.platforms(category_id, display_order);
+create index if not exists platforms_search_idx on public.platforms using gin (
   to_tsvector(
     'simple',
     coalesce(name, '') || ' ' || coalesce(acronym, '') || ' ' ||
@@ -79,7 +115,7 @@ create index platforms_search_idx on public.platforms using gin (
   )
 );
 
-create table public.platform_capabilities (
+create table if not exists public.platform_capabilities (
   id uuid primary key default gen_random_uuid(),
   platform_id uuid not null references public.platforms(id) on delete cascade,
   label text not null,
@@ -87,10 +123,10 @@ create table public.platform_capabilities (
   display_order int not null default 0,
   status public.content_status not null default 'draft'
 );
-create index platform_capabilities_idx on public.platform_capabilities(platform_id, display_order);
+create index if not exists platform_capabilities_idx on public.platform_capabilities(platform_id, display_order);
 
 -- LifeSynthara / AgriIntelliX domain sub-components. These are NOT platforms.
-create table public.platform_components (
+create table if not exists public.platform_components (
   id uuid primary key default gen_random_uuid(),
   parent_platform_id uuid not null references public.platforms(id) on delete cascade,
   name text not null,
@@ -99,7 +135,7 @@ create table public.platform_components (
   status public.content_status not null default 'draft'
 );
 
-create table public.platform_relationships (
+create table if not exists public.platform_relationships (
   id uuid primary key default gen_random_uuid(),
   from_platform_id uuid not null references public.platforms(id) on delete cascade,
   to_platform_id uuid not null references public.platforms(id) on delete cascade,
@@ -114,15 +150,15 @@ create table public.platform_relationships (
   unique (from_platform_id, to_platform_id, kind),
   check (from_platform_id <> to_platform_id)
 );
-create index platform_rel_to_idx on public.platform_relationships(to_platform_id);
+create index if not exists platform_rel_to_idx on public.platform_relationships(to_platform_id);
 
-create table public.platform_branch_links (
+create table if not exists public.platform_branch_links (
   platform_id uuid not null references public.platforms(id) on delete cascade,
   branch_id uuid not null references public.branches(id) on delete cascade,
   primary key (platform_id, branch_id)
 );
 
-create table public.platform_technology_links (
+create table if not exists public.platform_technology_links (
   id uuid primary key default gen_random_uuid(),
   platform_id uuid not null references public.platforms(id) on delete cascade,
   label text not null,
@@ -130,7 +166,7 @@ create table public.platform_technology_links (
   display_order int not null default 0
 );
 
-create table public.platform_views (
+create table if not exists public.platform_views (
   id bigint generated always as identity primary key,
   platform_id uuid references public.platforms(id) on delete cascade,
   day date not null default current_date,
@@ -138,7 +174,7 @@ create table public.platform_views (
   unique (platform_id, day)
 );
 
-create table public.platform_redirects (
+create table if not exists public.platform_redirects (
   id uuid primary key default gen_random_uuid(),
   platform_id uuid not null references public.platforms(id) on delete cascade,
   old_slug text not null unique,
@@ -324,41 +360,58 @@ begin
 end;
 $$;
 
+drop trigger if exists platform_categories_updated_at on public.platform_categories;
 create trigger platform_categories_updated_at before update on public.platform_categories
   for each row execute function public.set_updated_at();
+drop trigger if exists platforms_updated_at on public.platforms;
 create trigger platforms_updated_at before update on public.platforms
   for each row execute function public.set_updated_at();
+drop trigger if exists platform_relationships_updated_at on public.platform_relationships;
 create trigger platform_relationships_updated_at before update on public.platform_relationships
   for each row execute function public.set_updated_at();
 
+drop trigger if exists platforms_guard on public.platforms;
 create trigger platforms_guard before insert or update on public.platforms
   for each row execute function public.platform_guard();
+drop trigger if exists platforms_column_guard on public.platforms;
 create trigger platforms_column_guard before insert or update on public.platforms
   for each row execute function public.platform_column_guard();
+drop trigger if exists platforms_slug_immutable on public.platforms;
 create trigger platforms_slug_immutable before update on public.platforms
   for each row execute function public.platform_slug_immutable();
+drop trigger if exists platform_components_guard on public.platform_components;
 create trigger platform_components_guard before insert or update on public.platform_components
   for each row execute function public.platform_component_guard();
+drop trigger if exists platform_relationships_guard on public.platform_relationships;
 create trigger platform_relationships_guard before insert or update on public.platform_relationships
   for each row execute function public.platform_relationship_guard();
 
+drop trigger if exists platform_categories_audit on public.platform_categories;
 create trigger platform_categories_audit after insert or update or delete on public.platform_categories
   for each row execute function public.audit_row();
+drop trigger if exists platforms_audit on public.platforms;
 create trigger platforms_audit after insert or update or delete on public.platforms
   for each row execute function public.audit_row();
+drop trigger if exists platform_capabilities_audit on public.platform_capabilities;
 create trigger platform_capabilities_audit after insert or update or delete on public.platform_capabilities
   for each row execute function public.audit_row();
+drop trigger if exists platform_components_audit on public.platform_components;
 create trigger platform_components_audit after insert or update or delete on public.platform_components
   for each row execute function public.audit_row();
+drop trigger if exists platform_relationships_audit on public.platform_relationships;
 create trigger platform_relationships_audit after insert or update or delete on public.platform_relationships
   for each row execute function public.audit_row();
+drop trigger if exists platform_technology_links_audit on public.platform_technology_links;
 create trigger platform_technology_links_audit after insert or update or delete on public.platform_technology_links
   for each row execute function public.audit_row();
 
+drop trigger if exists platforms_revision on public.platforms;
 create trigger platforms_revision after insert or update on public.platforms
   for each row execute function public.snapshot_revision();
+drop trigger if exists platform_categories_revision on public.platform_categories;
 create trigger platform_categories_revision after insert or update on public.platform_categories
   for each row execute function public.snapshot_revision();
+drop trigger if exists platform_relationships_revision on public.platform_relationships;
 create trigger platform_relationships_revision after insert or update on public.platform_relationships
   for each row execute function public.snapshot_revision();
 
@@ -376,29 +429,37 @@ alter table public.platform_technology_links enable row level security;
 alter table public.platform_views enable row level security;
 alter table public.platform_redirects enable row level security;
 
+drop policy if exists cat_public on public.platform_categories;
 create policy cat_public on public.platform_categories
   for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null);
+drop policy if exists cat_admin_read on public.platform_categories;
 create policy cat_admin_read on public.platform_categories
   for select to authenticated using (public.is_admin());
+drop policy if exists cat_super_write on public.platform_categories;
 create policy cat_super_write on public.platform_categories
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists plat_public on public.platforms;
 create policy plat_public on public.platforms
   for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null and not is_demo);
+drop policy if exists plat_admin_read on public.platforms;
 create policy plat_admin_read on public.platforms
   for select to authenticated using (public.is_admin());
+drop policy if exists plat_insert on public.platforms;
 create policy plat_insert on public.platforms
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists plat_update on public.platforms;
 create policy plat_update on public.platforms
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft', 'in_review')));
 
+drop policy if exists cap_public on public.platform_capabilities;
 create policy cap_public on public.platform_capabilities
   for select to anon, authenticated
   using (
@@ -409,16 +470,20 @@ create policy cap_public on public.platform_capabilities
         and p.archived_at is null and not p.is_demo
     )
   );
+drop policy if exists cap_admin_read on public.platform_capabilities;
 create policy cap_admin_read on public.platform_capabilities
   for select to authenticated using (public.is_admin());
+drop policy if exists cap_write on public.platform_capabilities;
 create policy cap_write on public.platform_capabilities
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists cap_update on public.platform_capabilities;
 create policy cap_update on public.platform_capabilities
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft', 'in_review')));
 
+drop policy if exists comp_public on public.platform_components;
 create policy comp_public on public.platform_components
   for select to anon, authenticated
   using (
@@ -429,16 +494,20 @@ create policy comp_public on public.platform_components
         and p.archived_at is null and not p.is_demo
     )
   );
+drop policy if exists comp_admin_read on public.platform_components;
 create policy comp_admin_read on public.platform_components
   for select to authenticated using (public.is_admin());
+drop policy if exists comp_write on public.platform_components;
 create policy comp_write on public.platform_components
   for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft'));
+drop policy if exists comp_update on public.platform_components;
 create policy comp_update on public.platform_components
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft', 'in_review')));
 
+drop policy if exists rel_public on public.platform_relationships;
 create policy rel_public on public.platform_relationships
   for select to anon, authenticated
   using (
@@ -454,13 +523,16 @@ create policy rel_public on public.platform_relationships
         and p.archived_at is null and not p.is_demo
     )
   );
+drop policy if exists rel_admin_read on public.platform_relationships;
 create policy rel_admin_read on public.platform_relationships
   for select to authenticated using (public.is_admin());
+drop policy if exists rel_super_write on public.platform_relationships;
 create policy rel_super_write on public.platform_relationships
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists pbl_public on public.platform_branch_links;
 create policy pbl_public on public.platform_branch_links
   for select to anon, authenticated
   using (
@@ -474,13 +546,16 @@ create policy pbl_public on public.platform_branch_links
       where b.id = branch_id and b.status = 'published' and b.is_visible and b.archived_at is null
     )
   );
+drop policy if exists pbl_admin_read on public.platform_branch_links;
 create policy pbl_admin_read on public.platform_branch_links
   for select to authenticated using (public.is_admin());
+drop policy if exists pbl_super_write on public.platform_branch_links;
 create policy pbl_super_write on public.platform_branch_links
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists ptl_public on public.platform_technology_links;
 create policy ptl_public on public.platform_technology_links
   for select to anon, authenticated
   using (
@@ -490,24 +565,30 @@ create policy ptl_public on public.platform_technology_links
         and p.archived_at is null and not p.is_demo
     )
   );
+drop policy if exists ptl_admin_read on public.platform_technology_links;
 create policy ptl_admin_read on public.platform_technology_links
   for select to authenticated using (public.is_admin());
+drop policy if exists ptl_super_write on public.platform_technology_links;
 create policy ptl_super_write on public.platform_technology_links
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists pv_admin_read on public.platform_views;
 create policy pv_admin_read on public.platform_views
   for select to authenticated using (public.is_admin());
 
+drop policy if exists pred_admin_read on public.platform_redirects;
 create policy pred_admin_read on public.platform_redirects
   for select to authenticated using (public.is_admin());
+drop policy if exists pred_super_write on public.platform_redirects;
 create policy pred_super_write on public.platform_redirects
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
 -- SEO rows become public only when their owning content is published.
+drop policy if exists seo_meta_public_read on public.seo_meta;
 create policy seo_meta_public_read on public.seo_meta
   for select to anon, authenticated
   using (

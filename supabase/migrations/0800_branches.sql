@@ -55,6 +55,7 @@ create index if not exists branch_events_day_idx on public.branch_events(day des
 -- still requires an HTTPS URL. This keeps the structural seed URL-free.
 alter table public.branches drop constraint if exists branches_check2;
 alter table public.branches drop constraint if exists branches_external_destination_check;
+alter table public.branches drop constraint if exists branches_external_destination_check;
 alter table public.branches add constraint branches_external_destination_check check (
   destination_type <> 'EXTERNAL'
   or (internal_route is null and (external_url is null or external_url ~ '^https://'))

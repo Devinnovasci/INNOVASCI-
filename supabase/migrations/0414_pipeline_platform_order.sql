@@ -33,7 +33,7 @@ where p.status = 'published'
   and not pl.is_demo;
 
 drop function if exists public.public_pipeline_summary();
-create function public.public_pipeline_summary()
+create or replace function public.public_pipeline_summary()
 returns table (
   pipeline_id uuid,
   platform_id uuid,

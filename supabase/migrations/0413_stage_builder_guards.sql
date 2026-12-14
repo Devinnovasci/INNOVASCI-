@@ -32,6 +32,7 @@ begin
 end;
 $$;
 
+drop trigger if exists pipeline_stage_template_stages_guard on public.pipeline_stage_template_stages;
 create trigger pipeline_stage_template_stages_guard
   before update or delete on public.pipeline_stage_template_stages
   for each row execute function public.stage_template_stage_guard();

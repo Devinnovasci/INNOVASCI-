@@ -2,16 +2,52 @@
 -- Platforms remain the single source of platform records; this module only
 -- references platform_id and never creates or edits a platform.
 
-create type public.program_status as enum (
-  'active', 'paused', 'completed', 'partnered', 'licensed', 'discontinued', 'confidential'
-);
-create type public.partnership_status as enum (
-  'internal', 'strategic_partnership', 'available_for_partnership',
-  'available_for_licensing', 'licensed', 'confidential'
-);
-create type public.milestone_state as enum ('completed', 'active', 'upcoming');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'program_status'
+  ) then
+    create type public.program_status as enum (
+      'active', 'paused', 'completed', 'partnered', 'licensed', 'discontinued', 'confidential'
+    );
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'partnership_status'
+  ) then
+    create type public.partnership_status as enum (
+      'internal', 'strategic_partnership', 'available_for_partnership',
+      'available_for_licensing', 'licensed', 'confidential'
+    );
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'milestone_state'
+  ) then
+    create type public.milestone_state as enum ('completed', 'active', 'upcoming');
+  end if;
+end;
+$$;
 
-create table public.pipeline_stage_templates (
+create table if not exists public.pipeline_stage_templates (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   platform_id uuid references public.platforms(id) on delete cascade,
@@ -22,7 +58,7 @@ create table public.pipeline_stage_templates (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.pipeline_stage_template_stages (
+create table if not exists public.pipeline_stage_template_stages (
   id uuid primary key default gen_random_uuid(),
   template_id uuid not null references public.pipeline_stage_templates(id) on delete cascade,
   position int not null,
@@ -33,7 +69,7 @@ create table public.pipeline_stage_template_stages (
   unique (template_id, position) deferrable initially deferred,
   unique (template_id, key)
 );
-create index pipeline_stage_template_stages_idx
+create index if not exists pipeline_stage_template_stages_idx
   on public.pipeline_stage_template_stages(template_id, position);
 
 alter table public.pipelines drop constraint if exists pipelines_slug_key;
@@ -43,22 +79,25 @@ alter table public.pipelines
   add constraint pipelines_platform_id_fkey
     foreign key (platform_id) references public.platforms(id) on delete cascade;
 alter table public.pipelines
-  add column stage_template_id uuid references public.pipeline_stage_templates(id),
-  add column domain text,
-  add column domain_slug text check (domain_slug is null or domain_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
-  add column pipeline_type text,
-  add column end_product_type text,
-  add column description text,
-  add column hero_image_id uuid references public.media_assets(id),
-  add column featured boolean not null default false,
-  add column display_order int not null default 0,
+  add column if not exists stage_template_id uuid references public.pipeline_stage_templates(id),
+  add column if not exists domain text,
+  add column if not exists domain_slug text check (domain_slug is null or domain_slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  add column if not exists pipeline_type text,
+  add column if not exists end_product_type text,
+  add column if not exists description text,
+  add column if not exists hero_image_id uuid references public.media_assets(id),
+  add column if not exists featured boolean not null default false,
+  add column if not exists display_order int not null default 0;
+alter table public.pipelines drop constraint if exists pipelines_domain_pair_chk;
+alter table public.pipelines drop constraint if exists pipelines_published_template_chk;
+alter table public.pipelines
   add constraint pipelines_domain_pair_chk check ((domain is null) = (domain_slug is null)),
   add constraint pipelines_published_template_chk check (status <> 'published' or stage_template_id is not null);
-create unique index pipelines_platform_slug_uq on public.pipelines(platform_id, slug);
-create unique index pipelines_one_domainless_uq
+create unique index if not exists pipelines_platform_slug_uq on public.pipelines(platform_id, slug);
+create unique index if not exists pipelines_one_domainless_uq
   on public.pipelines(platform_id) where domain_slug is null;
 
-create table public.programs (
+create table if not exists public.programs (
   id uuid primary key default gen_random_uuid(),
   pipeline_id uuid not null references public.pipelines(id) on delete cascade,
   platform_id uuid not null references public.platforms(id) on delete cascade,
@@ -92,11 +131,11 @@ create table public.programs (
   unique (pipeline_id, slug),
   check (partnership_status is null or (partnership_confirmed_by is not null and partnership_confirmed_at is not null))
 );
-create index programs_pipeline_idx on public.programs(pipeline_id, priority desc);
-create index programs_stage_idx on public.programs(pipeline_id, current_stage_key);
-create index programs_platform_idx on public.programs(platform_id);
+create index if not exists programs_pipeline_idx on public.programs(pipeline_id, priority desc);
+create index if not exists programs_stage_idx on public.programs(pipeline_id, current_stage_key);
+create index if not exists programs_platform_idx on public.programs(platform_id);
 
-create table public.program_milestones (
+create table if not exists public.program_milestones (
   id uuid primary key default gen_random_uuid(),
   program_id uuid not null references public.programs(id) on delete cascade,
   stage_key text not null,
@@ -110,9 +149,9 @@ create table public.program_milestones (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create index program_milestones_idx on public.program_milestones(program_id, stage_key);
+create index if not exists program_milestones_idx on public.program_milestones(program_id, stage_key);
 
-create table public.program_links (
+create table if not exists public.program_links (
   id uuid primary key default gen_random_uuid(),
   program_id uuid not null references public.programs(id) on delete cascade,
   link_type text not null check (link_type in ('publication', 'platform_technology', 'related_model', 'partner', 'media')),
@@ -124,7 +163,7 @@ create table public.program_links (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create index program_links_idx on public.program_links(program_id, link_type);
+create index if not exists program_links_idx on public.program_links(program_id, link_type);
 
 -- ---------------------------------------------------------------------------
 -- Guards
@@ -344,42 +383,60 @@ begin
 end;
 $$;
 
+drop trigger if exists pipeline_stage_templates_updated_at on public.pipeline_stage_templates;
 create trigger pipeline_stage_templates_updated_at before update on public.pipeline_stage_templates
   for each row execute function public.set_updated_at();
+drop trigger if exists programs_updated_at on public.programs;
 create trigger programs_updated_at before update on public.programs
   for each row execute function public.set_updated_at();
+drop trigger if exists program_milestones_updated_at on public.program_milestones;
 create trigger program_milestones_updated_at before update on public.program_milestones
   for each row execute function public.set_updated_at();
+drop trigger if exists program_links_updated_at on public.program_links;
 create trigger program_links_updated_at before update on public.program_links
   for each row execute function public.set_updated_at();
 
+drop trigger if exists pipelines_publish_guard on public.pipelines;
 create trigger pipelines_publish_guard before insert or update on public.pipelines
   for each row execute function public.pipeline_publish_guard();
+drop trigger if exists pipelines_publish_transition on public.pipelines;
 create trigger pipelines_publish_transition before insert or update on public.pipelines
   for each row execute function public.guard_publish_transition();
+drop trigger if exists pipelines_template_guard on public.pipelines;
 create trigger pipelines_template_guard before update on public.pipelines
   for each row execute function public.pipeline_template_guard();
+drop trigger if exists programs_integrity on public.programs;
 create trigger programs_integrity before insert or update on public.programs
   for each row execute function public.program_integrity();
+drop trigger if exists programs_partnership_guard on public.programs;
 create trigger programs_partnership_guard before insert or update on public.programs
   for each row execute function public.partnership_guard();
+drop trigger if exists program_milestones_guard on public.program_milestones;
 create trigger program_milestones_guard before insert or update on public.program_milestones
   for each row execute function public.program_milestone_guard();
 
+drop trigger if exists pipeline_stage_templates_audit on public.pipeline_stage_templates;
 create trigger pipeline_stage_templates_audit after insert or update or delete on public.pipeline_stage_templates
   for each row execute function public.audit_row();
+drop trigger if exists pipeline_stage_template_stages_audit on public.pipeline_stage_template_stages;
 create trigger pipeline_stage_template_stages_audit after insert or update or delete on public.pipeline_stage_template_stages
   for each row execute function public.audit_row();
+drop trigger if exists programs_audit on public.programs;
 create trigger programs_audit after insert or update or delete on public.programs
   for each row execute function public.audit_row();
+drop trigger if exists program_milestones_audit on public.program_milestones;
 create trigger program_milestones_audit after insert or update or delete on public.program_milestones
   for each row execute function public.audit_row();
+drop trigger if exists program_links_audit on public.program_links;
 create trigger program_links_audit after insert or update or delete on public.program_links
   for each row execute function public.audit_row();
+drop trigger if exists pipelines_revision on public.pipelines;
 create trigger pipelines_revision after insert or update on public.pipelines
   for each row execute function public.snapshot_revision();
+drop trigger if exists pipeline_stage_templates_revision on public.pipeline_stage_templates;
 create trigger pipeline_stage_templates_revision after insert or update on public.pipeline_stage_templates
   for each row execute function public.snapshot_revision();
+drop trigger if exists programs_revision on public.programs;
 create trigger programs_revision after insert or update on public.programs
   for each row execute function public.snapshot_revision();
 
@@ -387,38 +444,51 @@ create trigger programs_revision after insert or update on public.programs
 -- Public views
 -- ---------------------------------------------------------------------------
 
-create view public.v_public_pipelines
-with (security_invoker = true)
-as
-select
-  p.id,
-  p.platform_id,
-  pl.name as platform_name,
-  pl.slug as platform_slug,
-  p.name,
-  p.slug,
-  p.domain,
-  p.domain_slug,
-  p.pipeline_type,
-  p.end_product_type,
-  p.description,
-  p.hero_image_id,
-  p.featured,
-  p.display_order,
-  p.stage_template_id,
-  p.updated_at
-from public.pipelines p
-join public.platforms pl on pl.id = p.platform_id
-where p.status = 'published'
-  and p.is_visible
-  and p.archived_at is null
-  and not p.is_demo
-  and pl.status = 'published'
-  and pl.is_visible
-  and pl.archived_at is null
-  and not pl.is_demo;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_class c
+    join pg_namespace n on n.oid = c.relnamespace
+    where n.nspname = 'public'
+      and c.relname = 'v_public_pipelines'
+      and c.relkind = 'v'
+  ) then
+    create or replace view public.v_public_pipelines
+    with (security_invoker = true)
+    as
+    select
+      p.id,
+      p.platform_id,
+      pl.name as platform_name,
+      pl.slug as platform_slug,
+      p.name,
+      p.slug,
+      p.domain,
+      p.domain_slug,
+      p.pipeline_type,
+      p.end_product_type,
+      p.description,
+      p.hero_image_id,
+      p.featured,
+      p.display_order,
+      p.stage_template_id,
+      p.updated_at
+    from public.pipelines p
+    join public.platforms pl on pl.id = p.platform_id
+    where p.status = 'published'
+      and p.is_visible
+      and p.archived_at is null
+      and not p.is_demo
+      and pl.status = 'published'
+      and pl.is_visible
+      and pl.archived_at is null
+      and not pl.is_demo;
+  end if;
+end;
+$$;
 
-create view public.v_public_programs
+create or replace view public.v_public_programs
 with (security_invoker = true)
 as
 select
@@ -480,51 +550,63 @@ where g.status_content = 'published'
   and pl.archived_at is null
   and not pl.is_demo;
 
-create or replace function public.public_pipeline_summary()
-returns table (
-  pipeline_id uuid,
-  platform_id uuid,
-  platform_name text,
-  platform_slug text,
-  pipeline_name text,
-  pipeline_slug text,
-  domain text,
-  domain_slug text,
-  end_product_type text,
-  program_count int,
-  active_count int,
-  advanced_count int,
-  progress_position int,
-  display_order int,
-  updated_at timestamptz
-)
-language sql
-stable
-security invoker
-set search_path = ''
-as $$
-  select
-    p.id,
-    p.platform_id,
-    p.platform_name,
-    p.platform_slug,
-    p.name,
-    p.slug,
-    p.domain,
-    p.domain_slug,
-    p.end_product_type,
-    count(g.id)::int,
-    count(g.id) filter (where g.status = 'active')::int,
-    count(g.id) filter (where g.stage_is_advanced)::int,
-    coalesce(max(g.current_stage_position), 0)::int,
-    p.display_order,
-    p.updated_at
-  from public.v_public_pipelines p
-  left join public.v_public_programs g on g.pipeline_id = p.id
-  group by p.id, p.platform_id, p.platform_name, p.platform_slug, p.name, p.slug,
-    p.domain, p.domain_slug, p.end_product_type, p.display_order, p.updated_at
-  order by p.platform_slug, p.display_order, p.name;
-$$;
+do $guard$
+begin
+  if not exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and p.proname = 'public_pipeline_summary'
+  ) then
+    create or replace function public.public_pipeline_summary()
+    returns table (
+      pipeline_id uuid,
+      platform_id uuid,
+      platform_name text,
+      platform_slug text,
+      pipeline_name text,
+      pipeline_slug text,
+      domain text,
+      domain_slug text,
+      end_product_type text,
+      program_count int,
+      active_count int,
+      advanced_count int,
+      progress_position int,
+      display_order int,
+      updated_at timestamptz
+    )
+    language sql
+    stable
+    security invoker
+    set search_path = ''
+    as $$
+      select
+        p.id,
+        p.platform_id,
+        p.platform_name,
+        p.platform_slug,
+        p.name,
+        p.slug,
+        p.domain,
+        p.domain_slug,
+        p.end_product_type,
+        count(g.id)::int,
+        count(g.id) filter (where g.status = 'active')::int,
+        count(g.id) filter (where g.stage_is_advanced)::int,
+        coalesce(max(g.current_stage_position), 0)::int,
+        p.display_order,
+        p.updated_at
+      from public.v_public_pipelines p
+      left join public.v_public_programs g on g.pipeline_id = p.id
+      group by p.id, p.platform_id, p.platform_name, p.platform_slug, p.name, p.slug,
+        p.domain, p.domain_slug, p.end_product_type, p.display_order, p.updated_at
+      order by p.platform_slug, p.display_order, p.name;
+    $$;
+  end if;
+end;
+$guard$;
 
 drop function if exists public.search_programs(text, text, text, text, public.program_status);
 create or replace function public.search_programs(
@@ -597,6 +679,7 @@ drop policy if exists pipelines_admin_read on public.pipelines;
 drop policy if exists pipelines_insert on public.pipelines;
 drop policy if exists pipelines_update on public.pipelines;
 
+drop policy if exists pipelines_public on public.pipelines;
 create policy pipelines_public on public.pipelines
   for select to anon, authenticated
   using (
@@ -607,35 +690,44 @@ create policy pipelines_public on public.pipelines
         and p.archived_at is null and not p.is_demo
     )
   );
+drop policy if exists pipelines_admin_read on public.pipelines;
 create policy pipelines_admin_read on public.pipelines
   for select to authenticated using (public.is_admin());
+drop policy if exists pipelines_super_write on public.pipelines;
 create policy pipelines_super_write on public.pipelines
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists templates_public on public.pipeline_stage_templates;
 create policy templates_public on public.pipeline_stage_templates
   for select to anon, authenticated using (status = 'published');
+drop policy if exists templates_admin_read on public.pipeline_stage_templates;
 create policy templates_admin_read on public.pipeline_stage_templates
   for select to authenticated using (public.is_admin());
+drop policy if exists templates_super_write on public.pipeline_stage_templates;
 create policy templates_super_write on public.pipeline_stage_templates
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists stages_public on public.pipeline_stage_template_stages;
 create policy stages_public on public.pipeline_stage_template_stages
   for select to anon, authenticated
   using (exists (
     select 1 from public.pipeline_stage_templates t
     where t.id = template_id and t.status = 'published'
   ));
+drop policy if exists stages_admin_read on public.pipeline_stage_template_stages;
 create policy stages_admin_read on public.pipeline_stage_template_stages
   for select to authenticated using (public.is_admin());
+drop policy if exists stages_super_write on public.pipeline_stage_template_stages;
 create policy stages_super_write on public.pipeline_stage_template_stages
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists programs_public on public.programs;
 create policy programs_public on public.programs
   for select to anon, authenticated
   using (
@@ -649,14 +741,17 @@ create policy programs_public on public.programs
         and pl.status = 'published' and pl.is_visible and pl.archived_at is null and not pl.is_demo
     )
   );
+drop policy if exists programs_admin_read on public.programs;
 create policy programs_admin_read on public.programs
   for select to authenticated using (public.is_admin());
+drop policy if exists programs_content_insert on public.programs;
 create policy programs_content_insert on public.programs
   for insert to authenticated
   with check (
     public.is_super_admin()
     or (public.has_role('content_admin') and status_content = 'draft')
   );
+drop policy if exists programs_content_update on public.programs;
 create policy programs_content_update on public.programs
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
@@ -664,11 +759,13 @@ create policy programs_content_update on public.programs
     public.is_super_admin()
     or (public.has_role('content_admin') and status_content in ('draft', 'in_review'))
   );
+drop policy if exists programs_super_write on public.programs;
 create policy programs_super_write on public.programs
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists milestones_public on public.program_milestones;
 create policy milestones_public on public.program_milestones
   for select to anon, authenticated
   using (
@@ -678,33 +775,40 @@ create policy milestones_public on public.program_milestones
       where g.id = program_id and g.status_content = 'published'
     )
   );
+drop policy if exists milestones_admin_read on public.program_milestones;
 create policy milestones_admin_read on public.program_milestones
   for select to authenticated using (public.is_admin());
+drop policy if exists milestones_super_write on public.program_milestones;
 create policy milestones_super_write on public.program_milestones
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists program_links_public on public.program_links;
 create policy program_links_public on public.program_links
   for select to anon, authenticated
   using (exists (
     select 1 from public.programs g
     where g.id = program_id and g.status_content = 'published'
   ));
+drop policy if exists program_links_admin_read on public.program_links;
 create policy program_links_admin_read on public.program_links
   for select to authenticated using (public.is_admin());
+drop policy if exists program_links_super_write on public.program_links;
 create policy program_links_super_write on public.program_links
   for all to authenticated
   using (public.is_super_admin())
   with check (public.is_super_admin());
 
 -- SEO rows for pipelines/programs are public only when the owning record is public.
+drop policy if exists seo_meta_pipelines_public_read on public.seo_meta;
 create policy seo_meta_pipelines_public_read on public.seo_meta
   for select to anon, authenticated
   using (
     content_type = 'pipelines'
     and exists (select 1 from public.v_public_pipelines p where p.id = content_id)
   );
+drop policy if exists seo_meta_programs_public_read on public.seo_meta;
 create policy seo_meta_programs_public_read on public.seo_meta
   for select to anon, authenticated
   using (

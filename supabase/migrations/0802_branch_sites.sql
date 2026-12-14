@@ -684,7 +684,9 @@ begin
     'iaist_technology_handoffs','iaist_products','iaist_topics'
   ] loop
     execute format('drop policy if exists %I on public.%I', t || '_admin_read', t);
+    execute format('drop policy if exists %I on public.%I', t || '_admin_read', t);
     execute format('create policy %I on public.%I for select to authenticated using (public.is_admin())', t || '_admin_read', t);
+    execute format('drop policy if exists %I on public.%I', t || '_super_write', t);
     execute format('drop policy if exists %I on public.%I', t || '_super_write', t);
     execute format('create policy %I on public.%I for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin())', t || '_super_write', t);
   end loop;

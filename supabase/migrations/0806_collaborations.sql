@@ -2,14 +2,110 @@
 -- projects, case studies, documents, applications, governance and public views.
 -- Seed is taxonomy and page shells only; no partner or relationship is invented.
 
-create type public.visibility_level as enum ('public','unlisted','internal_only','archived');
-create type public.partner_status as enum ('prospect','under_discussion','negotiation','active','completed','inactive');
-create type public.collaboration_status as enum ('proposed','active','on_hold','completed','cancelled','archived');
-create type public.project_status as enum ('upcoming','active','completed','archived');
-create type public.destination_type as enum ('internal','external');
-create type public.partner_doc_type as enum ('partnership_agreement','mou','collaboration_agreement','nda','project_document','publication','public_announcement');
-create type public.timeline_event_type as enum ('initial_engagement','collaboration_agreement','joint_research','technology_integration','scientific_or_commercial_outcome');
-create type public.application_workflow as enum ('submission','admin_review','qualification','internal_routing','team_review','discussion','approved','declined','on_hold');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'visibility_level'
+  ) then
+    create type public.visibility_level as enum ('public','unlisted','internal_only','archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'partner_status'
+  ) then
+    create type public.partner_status as enum ('prospect','under_discussion','negotiation','active','completed','inactive');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'collaboration_status'
+  ) then
+    create type public.collaboration_status as enum ('proposed','active','on_hold','completed','cancelled','archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'project_status'
+  ) then
+    create type public.project_status as enum ('upcoming','active','completed','archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'destination_type'
+  ) then
+    create type public.destination_type as enum ('internal','external');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'partner_doc_type'
+  ) then
+    create type public.partner_doc_type as enum ('partnership_agreement','mou','collaboration_agreement','nda','project_document','publication','public_announcement');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'timeline_event_type'
+  ) then
+    create type public.timeline_event_type as enum ('initial_engagement','collaboration_agreement','joint_research','technology_integration','scientific_or_commercial_outcome');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'application_workflow'
+  ) then
+    create type public.application_workflow as enum ('submission','admin_review','qualification','internal_routing','team_review','discussion','approved','declined','on_hold');
+  end if;
+end;
+$$;
 
 create or replace function public.touch_updated_at()
 returns trigger
@@ -22,7 +118,7 @@ begin
 end;
 $$;
 
-create table public.partner_types (
+create table if not exists public.partner_types (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -30,7 +126,7 @@ create table public.partner_types (
   status public.content_status not null default 'published'
 );
 
-create table public.collaboration_models (
+create table if not exists public.collaboration_models (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -39,7 +135,7 @@ create table public.collaboration_models (
   status public.content_status not null default 'published'
 );
 
-create table public.collaboration_areas (
+create table if not exists public.collaboration_areas (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -48,7 +144,7 @@ create table public.collaboration_areas (
   status public.content_status not null default 'published'
 );
 
-create table public.partners (
+create table if not exists public.partners (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -80,10 +176,10 @@ create table public.partners (
   archived_at timestamptz,
   check (status <> 'published' or (relationship_verified and disclosure_approved and description_accurate and visibility in ('public','unlisted')))
 );
-create index partners_status_idx on public.partners(status, visibility, display_order);
-create index partners_type_idx on public.partners(partner_type_id);
+create index if not exists partners_status_idx on public.partners(status, visibility, display_order);
+create index if not exists partners_type_idx on public.partners(partner_type_id);
 
-create table public.collaborations (
+create table if not exists public.collaborations (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -108,21 +204,21 @@ create table public.collaborations (
   archived_at timestamptz,
   check (end_date is null or start_date is null or end_date >= start_date)
 );
-create index collaborations_partner_idx on public.collaborations(partner_id, collaboration_status);
+create index if not exists collaborations_partner_idx on public.collaborations(partner_id, collaboration_status);
 
-create table public.collaboration_branches (
+create table if not exists public.collaboration_branches (
   collaboration_id uuid not null references public.collaborations(id) on delete cascade,
   branch_id uuid not null references public.branches(id) on delete restrict,
   primary key (collaboration_id, branch_id)
 );
 
-create table public.collaboration_platforms (
+create table if not exists public.collaboration_platforms (
   collaboration_id uuid not null references public.collaborations(id) on delete cascade,
   platform_id uuid not null references public.platforms(id) on delete restrict,
   primary key (collaboration_id, platform_id)
 );
 
-create table public.collaboration_projects (
+create table if not exists public.collaboration_projects (
   id uuid primary key default gen_random_uuid(),
   collaboration_id uuid not null references public.collaborations(id) on delete restrict,
   title text not null,
@@ -144,22 +240,22 @@ create table public.collaboration_projects (
   updated_at timestamptz not null default now(),
   archived_at timestamptz
 );
-create index projects_collaboration_idx on public.collaboration_projects(collaboration_id, project_status);
+create index if not exists projects_collaboration_idx on public.collaboration_projects(collaboration_id, project_status);
 
-create table public.project_partners (
+create table if not exists public.project_partners (
   project_id uuid not null references public.collaboration_projects(id) on delete cascade,
   partner_id uuid not null references public.partners(id) on delete restrict,
   primary key (project_id, partner_id)
 );
 
-create table public.project_publications (
+create table if not exists public.project_publications (
   project_id uuid not null references public.collaboration_projects(id) on delete cascade,
   publication_id uuid not null references public.publications(id) on delete restrict,
   primary key (project_id, publication_id)
 );
 
 -- Media & Insights owns content_items. This table only references it.
-create table public.collaboration_media_links (
+create table if not exists public.collaboration_media_links (
   id uuid primary key default gen_random_uuid(),
   media_item_id uuid not null references public.content_items(id) on delete cascade,
   partner_id uuid references public.partners(id) on delete cascade,
@@ -170,7 +266,7 @@ create table public.collaboration_media_links (
 
 -- Investor Relations owns investor_content. The FK is added only when that
 -- module exists, so this migration runs standalone or after Investors.
-create table public.collaboration_ir_links (
+create table if not exists public.collaboration_ir_links (
   collaboration_id uuid not null references public.collaborations(id) on delete cascade,
   investor_content_id uuid not null,
   primary key (collaboration_id, investor_content_id)
@@ -179,13 +275,15 @@ do $$
 begin
   if to_regclass('public.investor_content') is not null then
     alter table public.collaboration_ir_links
+      drop constraint if exists collaboration_ir_links_investor_fk;
+    alter table public.collaboration_ir_links
       add constraint collaboration_ir_links_investor_fk
       foreign key (investor_content_id) references public.investor_content(id) on delete restrict;
   end if;
 end;
 $$;
 
-create table public.partnership_timeline_events (
+create table if not exists public.partnership_timeline_events (
   id uuid primary key default gen_random_uuid(),
   partner_id uuid not null references public.partners(id) on delete cascade,
   collaboration_id uuid references public.collaborations(id) on delete cascade,
@@ -198,9 +296,9 @@ create table public.partnership_timeline_events (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index timeline_partner_idx on public.partnership_timeline_events(partner_id, event_date);
+create index if not exists timeline_partner_idx on public.partnership_timeline_events(partner_id, event_date);
 
-create table public.case_studies (
+create table if not exists public.case_studies (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -227,7 +325,7 @@ create table public.case_studies (
   check (status <> 'published' or confidentiality_reviewed_by is not null)
 );
 
-create table public.partnership_documents (
+create table if not exists public.partnership_documents (
   id uuid primary key default gen_random_uuid(),
   partner_id uuid references public.partners(id) on delete restrict,
   collaboration_id uuid references public.collaborations(id) on delete restrict,
@@ -245,9 +343,9 @@ create table public.partnership_documents (
   check (visibility = 'internal_only' or (scan_status = 'clean' and visibility_changed_by is not null))
 );
 
-create sequence public.partnership_application_ref_seq;
+create sequence if not exists public.partnership_application_ref_seq;
 
-create table public.partnership_applications (
+create table if not exists public.partnership_applications (
   id uuid primary key default gen_random_uuid(),
   reference text not null unique,
   organization text not null,
@@ -273,9 +371,9 @@ create table public.partnership_applications (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index applications_status_idx on public.partnership_applications(workflow_status, created_at desc);
+create index if not exists applications_status_idx on public.partnership_applications(workflow_status, created_at desc);
 
-create table public.partnership_application_files (
+create table if not exists public.partnership_application_files (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references public.partnership_applications(id) on delete cascade,
   storage_path text not null,
@@ -558,50 +656,72 @@ begin
 end;
 $$;
 
+drop trigger if exists partner_types_updated_at on public.partner_types;
 create trigger partner_types_updated_at before update on public.partner_types
   for each row execute function public.touch_updated_at();
+drop trigger if exists collaboration_models_updated_at on public.collaboration_models;
 create trigger collaboration_models_updated_at before update on public.collaboration_models
   for each row execute function public.touch_updated_at();
+drop trigger if exists collaboration_areas_updated_at on public.collaboration_areas;
 create trigger collaboration_areas_updated_at before update on public.collaboration_areas
   for each row execute function public.touch_updated_at();
+drop trigger if exists partners_updated_at on public.partners;
 create trigger partners_updated_at before update on public.partners
   for each row execute function public.touch_updated_at();
+drop trigger if exists collaborations_updated_at on public.collaborations;
 create trigger collaborations_updated_at before update on public.collaborations
   for each row execute function public.touch_updated_at();
+drop trigger if exists collaboration_projects_updated_at on public.collaboration_projects;
 create trigger collaboration_projects_updated_at before update on public.collaboration_projects
   for each row execute function public.touch_updated_at();
+drop trigger if exists case_studies_updated_at on public.case_studies;
 create trigger case_studies_updated_at before update on public.case_studies
   for each row execute function public.touch_updated_at();
+drop trigger if exists timeline_updated_at on public.partnership_timeline_events;
 create trigger timeline_updated_at before update on public.partnership_timeline_events
   for each row execute function public.touch_updated_at();
+drop trigger if exists applications_updated_at on public.partnership_applications;
 create trigger applications_updated_at before update on public.partnership_applications
   for each row execute function public.touch_updated_at();
 
+drop trigger if exists partners_guard on public.partners;
 create trigger partners_guard before insert or update on public.partners
   for each row execute function public.partner_guard();
+drop trigger if exists partners_publish_guard on public.partners;
 create trigger partners_publish_guard before insert or update on public.partners
   for each row execute function public.gate_publish('partner');
+drop trigger if exists collaborations_publish_guard on public.collaborations;
 create trigger collaborations_publish_guard before insert or update on public.collaborations
   for each row execute function public.gate_publish('collaboration');
+drop trigger if exists projects_publish_guard on public.collaboration_projects;
 create trigger projects_publish_guard before insert or update on public.collaboration_projects
   for each row execute function public.gate_publish('collaboration_project');
+drop trigger if exists case_studies_publish_guard on public.case_studies;
 create trigger case_studies_publish_guard before insert or update on public.case_studies
   for each row execute function public.gate_publish('case_study');
 
+drop trigger if exists partner_documents_guard on public.partnership_documents;
 create trigger partner_documents_guard before insert or update on public.partnership_documents
   for each row execute function public.partner_document_guard();
+drop trigger if exists collaborations_parent_guard on public.collaborations;
 create trigger collaborations_parent_guard before insert or update on public.collaborations
   for each row execute function public.partner_child_parent_guard();
+drop trigger if exists projects_parent_guard on public.collaboration_projects;
 create trigger projects_parent_guard before insert or update on public.collaboration_projects
   for each row execute function public.partner_child_parent_guard();
+drop trigger if exists case_studies_parent_guard on public.case_studies;
 create trigger case_studies_parent_guard before insert or update on public.case_studies
   for each row execute function public.partner_child_parent_guard();
+drop trigger if exists timeline_parent_guard on public.partnership_timeline_events;
 create trigger timeline_parent_guard before insert or update on public.partnership_timeline_events
   for each row execute function public.partner_child_parent_guard();
+drop trigger if exists collaboration_ir_links_guard on public.collaboration_ir_links;
 create trigger collaboration_ir_links_guard before insert or update on public.collaboration_ir_links
   for each row execute function public.collaboration_ir_guard();
+drop trigger if exists timeline_public_guard on public.partnership_timeline_events;
 create trigger timeline_public_guard before insert or update on public.partnership_timeline_events
   for each row execute function public.partnership_timeline_guard();
+drop trigger if exists applications_triage_guard on public.partnership_applications;
 create trigger applications_triage_guard before insert or update on public.partnership_applications
   for each row execute function public.partnership_application_guard();
 
@@ -609,7 +729,7 @@ create trigger applications_triage_guard before insert or update on public.partn
 -- Public views
 -- ---------------------------------------------------------------------------
 
-create view public.v_public_partners
+create or replace view public.v_public_partners
 with (security_invoker = true)
 as
 select
@@ -627,7 +747,7 @@ where p.status = 'published' and p.visibility = 'public' and p.archived_at is nu
       and p.relationship_verified and p.disclosure_approved and p.description_accurate
   and pt.status = 'published';
 
-create view public.v_public_collaborations
+create or replace view public.v_public_collaborations
 with (security_invoker = true)
 as
 select
@@ -652,7 +772,7 @@ where c.status = 'published' and c.visibility = 'public' and c.archived_at is nu
   and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate;
 
-create view public.v_public_projects
+create or replace view public.v_public_projects
 with (security_invoker = true)
 as
 select
@@ -678,7 +798,7 @@ where pr.status = 'published' and pr.visibility = 'public' and pr.archived_at is
   and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate;
 
-create view public.v_public_case_studies
+create or replace view public.v_public_case_studies
 with (security_invoker = true)
 as
 select
@@ -715,51 +835,71 @@ alter table public.partnership_documents enable row level security;
 alter table public.partnership_applications enable row level security;
 alter table public.partnership_application_files enable row level security;
 
+drop policy if exists partner_types_public on public.partner_types;
 create policy partner_types_public on public.partner_types for select to anon, authenticated
   using (status = 'published');
+drop policy if exists partner_types_admin on public.partner_types;
 create policy partner_types_admin on public.partner_types for select to authenticated using (public.is_admin());
+drop policy if exists partner_types_write on public.partner_types;
 create policy partner_types_write on public.partner_types for all to authenticated
   using (public.is_super_admin() or public.has_role('system_admin'))
   with check (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists collaboration_models_public on public.collaboration_models;
 create policy collaboration_models_public on public.collaboration_models for select to anon, authenticated
   using (status = 'published');
+drop policy if exists collaboration_models_admin on public.collaboration_models;
 create policy collaboration_models_admin on public.collaboration_models for select to authenticated using (public.is_admin());
+drop policy if exists collaboration_models_write on public.collaboration_models;
 create policy collaboration_models_write on public.collaboration_models for all to authenticated
   using (public.is_super_admin() or public.has_role('system_admin'))
   with check (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists collaboration_areas_public on public.collaboration_areas;
 create policy collaboration_areas_public on public.collaboration_areas for select to anon, authenticated
   using (status = 'published');
+drop policy if exists collaboration_areas_admin on public.collaboration_areas;
 create policy collaboration_areas_admin on public.collaboration_areas for select to authenticated using (public.is_admin());
+drop policy if exists collaboration_areas_write on public.collaboration_areas;
 create policy collaboration_areas_write on public.collaboration_areas for all to authenticated
   using (public.is_super_admin() or public.has_role('system_admin'))
   with check (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists partners_public on public.partners;
 create policy partners_public on public.partners for select to anon, authenticated
   using (status = 'published' and visibility = 'public' and archived_at is null and not is_demo
     and relationship_verified and disclosure_approved and description_accurate);
+drop policy if exists partners_admin on public.partners;
 create policy partners_admin on public.partners for select to authenticated using (public.is_admin());
+drop policy if exists partners_insert on public.partners;
 create policy partners_insert on public.partners for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft' and visibility = 'internal_only'));
+drop policy if exists partners_update on public.partners;
 create policy partners_update on public.partners for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review') and visibility = 'internal_only'));
+drop policy if exists partners_super_delete on public.partners;
 create policy partners_super_delete on public.partners for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists collaborations_public on public.collaborations;
 create policy collaborations_public on public.collaborations for select to anon, authenticated
   using (status = 'published' and visibility = 'public' and archived_at is null and not is_demo
     and exists (select 1 from public.partners p where p.id = partner_id
       and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate));
+drop policy if exists collaborations_admin on public.collaborations;
 create policy collaborations_admin on public.collaborations for select to authenticated using (public.is_admin());
+drop policy if exists collaborations_insert on public.collaborations;
 create policy collaborations_insert on public.collaborations for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft' and visibility = 'internal_only'));
+drop policy if exists collaborations_update on public.collaborations;
 create policy collaborations_update on public.collaborations for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review') and visibility = 'internal_only'));
+drop policy if exists collaborations_super_delete on public.collaborations;
 create policy collaborations_super_delete on public.collaborations for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists collaboration_branches_public on public.collaboration_branches;
 create policy collaboration_branches_public on public.collaboration_branches for select to anon, authenticated
   using (exists (
     select 1 from public.collaborations c join public.partners p on p.id = c.partner_id
@@ -768,9 +908,11 @@ create policy collaboration_branches_public on public.collaboration_branches for
       and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate
   ));
+drop policy if exists collaboration_branches_admin on public.collaboration_branches;
 create policy collaboration_branches_admin on public.collaboration_branches for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin() or public.is_admin());
 
+drop policy if exists collaboration_platforms_public on public.collaboration_platforms;
 create policy collaboration_platforms_public on public.collaboration_platforms for select to anon, authenticated
   using (exists (
     select 1 from public.collaborations c join public.partners p on p.id = c.partner_id
@@ -779,23 +921,30 @@ create policy collaboration_platforms_public on public.collaboration_platforms f
       and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate
   ));
+drop policy if exists collaboration_platforms_admin on public.collaboration_platforms;
 create policy collaboration_platforms_admin on public.collaboration_platforms for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin() or public.is_admin());
 
+drop policy if exists projects_public on public.collaboration_projects;
 create policy projects_public on public.collaboration_projects for select to anon, authenticated
   using (status = 'published' and visibility = 'public' and archived_at is null and not is_demo
     and exists (select 1 from public.collaborations c join public.partners p on p.id = c.partner_id
       where c.id = collaboration_id and c.status = 'published' and c.visibility = 'public'
         and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate));
+drop policy if exists projects_admin on public.collaboration_projects;
 create policy projects_admin on public.collaboration_projects for select to authenticated using (public.is_admin());
+drop policy if exists projects_insert on public.collaboration_projects;
 create policy projects_insert on public.collaboration_projects for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft' and visibility = 'internal_only'));
+drop policy if exists projects_update on public.collaboration_projects;
 create policy projects_update on public.collaboration_projects for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review') and visibility = 'internal_only'));
+drop policy if exists projects_super_delete on public.collaboration_projects;
 create policy projects_super_delete on public.collaboration_projects for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists project_partners_public on public.project_partners;
 create policy project_partners_public on public.project_partners for select to anon, authenticated
   using (exists (
     select 1 from public.collaboration_projects pr
@@ -808,9 +957,11 @@ create policy project_partners_public on public.project_partners for select to a
       and p.relationship_verified and p.disclosure_approved and p.description_accurate
   )
   and exists (select 1 from public.partners p where p.id = partner_id and p.status = 'published' and p.visibility = 'public'));
+drop policy if exists project_partners_admin on public.project_partners;
 create policy project_partners_admin on public.project_partners for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin() or public.is_admin());
 
+drop policy if exists project_publications_public on public.project_publications;
 create policy project_publications_public on public.project_publications for select to anon, authenticated
   using (exists (
     select 1 from public.collaboration_projects pr
@@ -824,9 +975,11 @@ create policy project_publications_public on public.project_publications for sel
   )
   and exists (select 1 from public.publications p where p.id = publication_id and p.status = 'published'));
 
+drop policy if exists project_publications_admin on public.project_publications;
 create policy project_publications_admin on public.project_publications for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin() or public.is_admin());
 
+drop policy if exists collaboration_media_public on public.collaboration_media_links;
 create policy collaboration_media_public on public.collaboration_media_links for select to anon, authenticated
   using (
     exists (select 1 from public.content_items ci where ci.id = media_item_id and ci.status = 'published')
@@ -851,46 +1004,64 @@ create policy collaboration_media_public on public.collaboration_media_links for
       ))
     )
   );
+drop policy if exists collaboration_media_admin on public.collaboration_media_links;
 create policy collaboration_media_admin on public.collaboration_media_links for all to authenticated
   using (public.is_super_admin() or public.is_admin()) with check (public.is_super_admin() or public.is_admin());
 
+drop policy if exists collaboration_ir_admin on public.collaboration_ir_links;
 create policy collaboration_ir_admin on public.collaboration_ir_links for select to authenticated using (public.is_admin());
+drop policy if exists collaboration_ir_write on public.collaboration_ir_links;
 create policy collaboration_ir_write on public.collaboration_ir_links for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists timeline_public on public.partnership_timeline_events;
 create policy timeline_public on public.partnership_timeline_events for select to anon, authenticated
   using (is_public and exists (select 1 from public.partners p where p.id = partner_id and p.status = 'published' and p.visibility = 'public'));
+drop policy if exists timeline_admin on public.partnership_timeline_events;
 create policy timeline_admin on public.partnership_timeline_events for select to authenticated using (public.is_admin());
+drop policy if exists timeline_insert on public.partnership_timeline_events;
 create policy timeline_insert on public.partnership_timeline_events for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and not is_public));
+drop policy if exists timeline_update on public.partnership_timeline_events;
 create policy timeline_update on public.partnership_timeline_events for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and not is_public));
+drop policy if exists timeline_super_delete on public.partnership_timeline_events;
 create policy timeline_super_delete on public.partnership_timeline_events for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists case_studies_public on public.case_studies;
 create policy case_studies_public on public.case_studies for select to anon, authenticated
   using (status = 'published' and visibility = 'public' and archived_at is null and not is_demo
     and exists (select 1 from public.partners p where p.id = partner_id
       and p.status = 'published' and p.visibility = 'public' and p.archived_at is null and not p.is_demo
       and p.relationship_verified and p.disclosure_approved and p.description_accurate));
+drop policy if exists case_studies_admin on public.case_studies;
 create policy case_studies_admin on public.case_studies for select to authenticated using (public.is_admin());
+drop policy if exists case_studies_insert on public.case_studies;
 create policy case_studies_insert on public.case_studies for insert to authenticated
   with check (public.is_super_admin() or (public.has_role('content_admin') and status = 'draft' and visibility = 'internal_only'));
+drop policy if exists case_studies_update on public.case_studies;
 create policy case_studies_update on public.case_studies for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or (public.has_role('content_admin') and status in ('draft','in_review') and visibility = 'internal_only'));
+drop policy if exists case_studies_super_delete on public.case_studies;
 create policy case_studies_super_delete on public.case_studies for delete to authenticated using (public.is_super_admin());
 
+drop policy if exists documents_super on public.partnership_documents;
 create policy documents_super on public.partnership_documents for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists applications_super on public.partnership_applications;
 create policy applications_super on public.partnership_applications for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists applications_content_triage on public.partnership_applications;
 create policy applications_content_triage on public.partnership_applications for select to authenticated
   using (public.has_role('content_admin'));
+drop policy if exists applications_content_update on public.partnership_applications;
 create policy applications_content_update on public.partnership_applications for update to authenticated
   using (public.has_role('content_admin')) with check (public.has_role('content_admin'));
 
+drop policy if exists application_files_super on public.partnership_application_files;
 create policy application_files_super on public.partnership_application_files for select to authenticated
   using (public.is_super_admin());
 
@@ -900,6 +1071,7 @@ do $$
 declare t text; tables text[] := array['partner_types', 'collaboration_models', 'collaboration_areas', 'partners', 'collaborations', 'collaboration_branches', 'collaboration_platforms', 'collaboration_projects', 'project_partners', 'project_publications', 'collaboration_media_links', 'collaboration_ir_links', 'partnership_timeline_events', 'case_studies', 'partnership_documents', 'partnership_applications', 'partnership_application_files'];
 begin
   foreach t in array tables loop
+    execute format('drop trigger if exists %I_audit on public.%I', t, t);
     execute format('drop trigger if exists %I_audit on public.%I', t, t);
     execute format('create trigger %I_audit after insert or update or delete on public.%I for each row execute function public.audit_row()', t, t);
   end loop;

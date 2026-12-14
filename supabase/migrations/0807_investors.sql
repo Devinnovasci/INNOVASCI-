@@ -1,22 +1,130 @@
 -- PAGE 09 — Investor Relations. Structural content only; no financial facts,
 -- announcements, funding rounds, documents, contacts or data-room files are seeded.
 
-create type public.ir_group as enum
-  ('overview','investment_thesis','company_investment','governance','esg_impact','funding_capital','resources','market_research');
-create type public.doc_status as enum ('draft','published','archived');
-create type public.ir_report_type as enum
-  ('investor_presentation','corporate_presentation','annual_report','financial_report','scientific_impact_report','technology_report','sustainability_report','webcast','conference_presentation');
-create type public.ir_corp_doc_type as enum
-  ('corporate_profile','investment_memorandum','shareholder_documents','funding_documents','corporate_policies','regulatory_documents');
-create type public.ir_announce_cat as enum
-  ('funding','investment','partnerships','strategic_transactions','technology_milestone','scientific_milestone','corporate_update','investor_notice');
-create type public.funding_status as enum ('planned','open','in_progress','closed','archived');
-create type public.dr_category as enum ('financial','legal','corporate','cap_table','ip','technology','business_plans','due_diligence');
-create type public.dr_request_status as enum ('requested','authenticated','approved','denied','revoked');
-create type public.ir_inquiry_type as enum
-  ('investor_inquiry','funding_inquiry','strategic_investment','partnership','investor_events','email_alerts');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'ir_group'
+  ) then
+    create type public.ir_group as enum
+      ('overview','investment_thesis','company_investment','governance','esg_impact','funding_capital','resources','market_research');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'doc_status'
+  ) then
+    create type public.doc_status as enum ('draft','published','archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'ir_report_type'
+  ) then
+    create type public.ir_report_type as enum
+      ('investor_presentation','corporate_presentation','annual_report','financial_report','scientific_impact_report','technology_report','sustainability_report','webcast','conference_presentation');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'ir_corp_doc_type'
+  ) then
+    create type public.ir_corp_doc_type as enum
+      ('corporate_profile','investment_memorandum','shareholder_documents','funding_documents','corporate_policies','regulatory_documents');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'ir_announce_cat'
+  ) then
+    create type public.ir_announce_cat as enum
+      ('funding','investment','partnerships','strategic_transactions','technology_milestone','scientific_milestone','corporate_update','investor_notice');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'funding_status'
+  ) then
+    create type public.funding_status as enum ('planned','open','in_progress','closed','archived');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'dr_category'
+  ) then
+    create type public.dr_category as enum ('financial','legal','corporate','cap_table','ip','technology','business_plans','due_diligence');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'dr_request_status'
+  ) then
+    create type public.dr_request_status as enum ('requested','authenticated','approved','denied','revoked');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'ir_inquiry_type'
+  ) then
+    create type public.ir_inquiry_type as enum
+      ('investor_inquiry','funding_inquiry','strategic_investment','partnership','investor_events','email_alerts');
+  end if;
+end;
+$$;
 
-create table public.investor_content (
+create table if not exists public.investor_content (
   id uuid primary key default gen_random_uuid(),
   group_key public.ir_group not null,
   section_key text not null unique,
@@ -32,16 +140,16 @@ create table public.investor_content (
   updated_at timestamptz not null default now(),
   archived_at timestamptz
 );
-create index investor_content_group_idx on public.investor_content(group_key, display_order) where status = 'published';
+create index if not exists investor_content_group_idx on public.investor_content(group_key, display_order) where status = 'published';
 
-create table public.investor_content_platform_links (
+create table if not exists public.investor_content_platform_links (
   content_id uuid references public.investor_content(id) on delete cascade,
   platform_id uuid references public.platforms(id) on delete restrict,
   position int not null default 0,
   primary key (content_id, platform_id)
 );
 
-create table public.future_gated_sections (
+create table if not exists public.future_gated_sections (
   id uuid primary key default gen_random_uuid(),
   section_key text not null unique check (section_key in ('listing_documents','analyst_coverage','stock_exchange_announcements')),
   enabled boolean not null default false,
@@ -52,7 +160,7 @@ create table public.future_gated_sections (
   check (enabled = false or (char_length(coalesce(justification,'')) >= 40 and enabled_by is not null and enabled_at is not null))
 );
 
-create table public.funding_rounds (
+create table if not exists public.funding_rounds (
   id uuid primary key default gen_random_uuid(),
   round_name text not null,
   round_type text,
@@ -72,7 +180,7 @@ create table public.funding_rounds (
   updated_at timestamptz not null default now()
 );
 
-create table public.report_presentations (
+create table if not exists public.report_presentations (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   slug text not null unique,
@@ -90,7 +198,7 @@ create table public.report_presentations (
   check (document_status <> 'published' or (scan_status = 'clean' and (storage_path is not null or external_url is not null)))
 );
 
-create table public.corporate_documents (
+create table if not exists public.corporate_documents (
   id uuid primary key default gen_random_uuid(),
   title text not null,
   slug text not null unique,
@@ -108,7 +216,7 @@ create table public.corporate_documents (
   check (document_status <> 'published' or (scan_status = 'clean' and (storage_path is not null or external_url is not null)))
 );
 
-create table public.announcements (
+create table if not exists public.announcements (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   title text not null,
@@ -128,21 +236,21 @@ create table public.announcements (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index announcements_date_idx on public.announcements(publication_date desc) where status = 'published';
+create index if not exists announcements_date_idx on public.announcements(publication_date desc) where status = 'published';
 
-create table public.announcement_attachments (
+create table if not exists public.announcement_attachments (
   announcement_id uuid references public.announcements(id) on delete cascade,
   document_id uuid references public.report_presentations(id) on delete restrict,
   primary key (announcement_id, document_id)
 );
 
-create table public.funding_round_documents (
+create table if not exists public.funding_round_documents (
   round_id uuid references public.funding_rounds(id) on delete cascade,
   document_id uuid references public.corporate_documents(id) on delete restrict,
   primary key (round_id, document_id)
 );
 
-create table public.data_room_documents (
+create table if not exists public.data_room_documents (
   id uuid primary key default gen_random_uuid(),
   category public.dr_category not null,
   title text not null,
@@ -155,9 +263,9 @@ create table public.data_room_documents (
   uploaded_by uuid references public.profiles(id),
   uploaded_at timestamptz not null default now()
 );
-create index data_room_documents_category_idx on public.data_room_documents(category, confidentiality_tier);
+create index if not exists data_room_documents_category_idx on public.data_room_documents(category, confidentiality_tier);
 
-create table public.data_room_access_requests (
+create table if not exists public.data_room_access_requests (
   id uuid primary key default gen_random_uuid(),
   requester_name text not null,
   requester_organization text not null,
@@ -179,10 +287,10 @@ create table public.data_room_access_requests (
   revoked_at timestamptz,
   check (status <> 'approved' or (approved_by is not null and approved_tier is not null and expires_at is not null))
 );
-create index dr_requests_email_idx on public.data_room_access_requests(requester_email);
-create index dr_requests_user_idx on public.data_room_access_requests(auth_user_id);
+create index if not exists dr_requests_email_idx on public.data_room_access_requests(requester_email);
+create index if not exists dr_requests_user_idx on public.data_room_access_requests(auth_user_id);
 
-create table public.data_room_access_log (
+create table if not exists public.data_room_access_log (
   id bigint generated always as identity primary key,
   request_id uuid references public.data_room_access_requests(id),
   actor_user_id uuid,
@@ -191,9 +299,9 @@ create table public.data_room_access_log (
   ip_hash text,
   at timestamptz not null default now()
 );
-create index dr_access_log_request_idx on public.data_room_access_log(request_id, at desc);
+create index if not exists dr_access_log_request_idx on public.data_room_access_log(request_id, at desc);
 
-create table public.investor_contacts (
+create table if not exists public.investor_contacts (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null,
@@ -205,7 +313,7 @@ create table public.investor_contacts (
   created_at timestamptz not null default now()
 );
 
-create table public.email_alert_subscriptions (
+create table if not exists public.email_alert_subscriptions (
   id uuid primary key default gen_random_uuid(),
   email text not null unique,
   categories public.ir_announce_cat[] not null default '{}',
@@ -289,54 +397,76 @@ returns smallint language sql stable security definer set search_path = '' as $$
   ), 0::smallint);
 $$;
 
+drop trigger if exists investor_content_updated_at on public.investor_content;
 create trigger investor_content_updated_at before update on public.investor_content
   for each row execute function public.set_updated_at();
+drop trigger if exists investor_content_audit on public.investor_content;
 create trigger investor_content_audit after insert or update or delete on public.investor_content
   for each row execute function public.audit_row();
+drop trigger if exists investor_content_publish on public.investor_content;
 create trigger investor_content_publish before insert or update on public.investor_content
   for each row execute function public.gate_publish('investor_content');
 
+drop trigger if exists funding_rounds_updated_at on public.funding_rounds;
 create trigger funding_rounds_updated_at before update on public.funding_rounds
   for each row execute function public.set_updated_at();
+drop trigger if exists funding_rounds_audit on public.funding_rounds;
 create trigger funding_rounds_audit after insert or update or delete on public.funding_rounds
   for each row execute function public.audit_row();
+drop trigger if exists funding_rounds_publish on public.funding_rounds;
 create trigger funding_rounds_publish before insert or update on public.funding_rounds
   for each row execute function public.gate_funding_round();
 
+drop trigger if exists report_presentations_updated_at on public.report_presentations;
 create trigger report_presentations_updated_at before update on public.report_presentations
   for each row execute function public.set_updated_at();
+drop trigger if exists report_presentations_audit on public.report_presentations;
 create trigger report_presentations_audit after insert or update or delete on public.report_presentations
   for each row execute function public.audit_row();
+drop trigger if exists report_presentations_consistency on public.report_presentations;
 create trigger report_presentations_consistency before insert or update on public.report_presentations
   for each row execute function public.ir_document_consistency();
+drop trigger if exists report_presentations_publish on public.report_presentations;
 create trigger report_presentations_publish before insert or update on public.report_presentations
   for each row execute function public.gate_publish('report');
 
+drop trigger if exists corporate_documents_updated_at on public.corporate_documents;
 create trigger corporate_documents_updated_at before update on public.corporate_documents
   for each row execute function public.set_updated_at();
+drop trigger if exists corporate_documents_audit on public.corporate_documents;
 create trigger corporate_documents_audit after insert or update or delete on public.corporate_documents
   for each row execute function public.audit_row();
+drop trigger if exists corporate_documents_consistency on public.corporate_documents;
 create trigger corporate_documents_consistency before insert or update on public.corporate_documents
   for each row execute function public.ir_document_consistency();
+drop trigger if exists corporate_documents_publish on public.corporate_documents;
 create trigger corporate_documents_publish before insert or update on public.corporate_documents
   for each row execute function public.gate_publish('corporate_document');
 
+drop trigger if exists announcements_updated_at on public.announcements;
 create trigger announcements_updated_at before update on public.announcements
   for each row execute function public.set_updated_at();
+drop trigger if exists announcements_audit on public.announcements;
 create trigger announcements_audit after insert or update or delete on public.announcements
   for each row execute function public.audit_row();
+drop trigger if exists announcements_publish on public.announcements;
 create trigger announcements_publish before insert or update on public.announcements
   for each row execute function public.gate_publish('announcement');
 
+drop trigger if exists future_gated_sections_guard on public.future_gated_sections;
 create trigger future_gated_sections_guard before insert or update on public.future_gated_sections
   for each row execute function public.guard_gated_sections();
+drop trigger if exists future_gated_sections_audit on public.future_gated_sections;
 create trigger future_gated_sections_audit after insert or update or delete on public.future_gated_sections
   for each row execute function public.audit_row();
 
+drop trigger if exists data_room_documents_audit on public.data_room_documents;
 create trigger data_room_documents_audit after insert or update or delete on public.data_room_documents
   for each row execute function public.audit_row();
+drop trigger if exists data_room_requests_audit on public.data_room_access_requests;
 create trigger data_room_requests_audit after insert or update or delete on public.data_room_access_requests
   for each row execute function public.audit_row();
+drop trigger if exists investor_contacts_audit on public.investor_contacts;
 create trigger investor_contacts_audit after insert or update or delete on public.investor_contacts
   for each row execute function public.audit_row();
 
@@ -344,19 +474,19 @@ create trigger investor_contacts_audit after insert or update or delete on publi
 -- Public views (explicit filters; views are the only anon surface)
 -- ---------------------------------------------------------------------------
 
-create view public.v_public_investor_content as
+create or replace view public.v_public_investor_content as
 select c.id, c.group_key, c.section_key, c.title, c.body, c.display_order, c.seo_title, c.seo_description, c.updated_at
 from public.investor_content c
 where c.status = 'published' and c.archived_at is null;
 
-create view public.v_public_investor_content_platform_links as
+create or replace view public.v_public_investor_content_platform_links as
 select l.content_id, l.platform_id, l.position, p.slug as platform_slug, p.name as platform_name
 from public.investor_content_platform_links l
 join public.investor_content c on c.id = l.content_id and c.status = 'published' and c.archived_at is null
 join public.platforms p on p.id = l.platform_id
 where p.status = 'published' and p.archived_at is null;
 
-create view public.v_public_announcements as
+create or replace view public.v_public_announcements as
 select a.id, a.slug, a.title, a.category, a.summary, a.full_content, a.publication_date,
        a.featured, a.related_branch_id, a.related_platform_id,
        b.name as branch_name, b.slug as branch_slug, b.destination_type as branch_destination_type, b.external_url as branch_external_url,
@@ -367,23 +497,23 @@ left join public.branches b on b.id = a.related_branch_id and b.status = 'publis
 left join public.platforms p on p.id = a.related_platform_id and p.status = 'published' and p.archived_at is null
 where a.status = 'published' and coalesce(a.publication_date, now()) <= now();
 
-create view public.v_public_report_presentations as
+create or replace view public.v_public_report_presentations as
 select id, title, slug, type, document_status, status, storage_path, external_url, published_at, updated_at
 from public.report_presentations
 where status = 'published' and document_status = 'published';
 
-create view public.v_public_corporate_documents as
+create or replace view public.v_public_corporate_documents as
 select id, title, slug, doc_type, document_status, status, storage_path, external_url, published_at, updated_at
 from public.corporate_documents
 where status = 'published' and document_status = 'published';
 
-create view public.v_public_funding_rounds as
+create or replace view public.v_public_funding_rounds as
 select id, round_name, round_type, target_amount, amount_raised, currency, round_date,
        lead_investor, participating_investors, status, use_of_funds, public_visibility, updated_at
 from public.funding_rounds
 where content_status = 'published' and public_visibility = true and status <> 'planned';
 
-create view public.enabled_gated_sections as
+create or replace view public.enabled_gated_sections as
 select section_key, justification, milestone_evidence, enabled_at
 from public.future_gated_sections
 where enabled = true;
@@ -407,69 +537,97 @@ alter table public.data_room_access_log enable row level security;
 alter table public.investor_contacts enable row level security;
 alter table public.email_alert_subscriptions enable row level security;
 
+drop policy if exists investor_content_admin_read on public.investor_content;
 create policy investor_content_admin_read on public.investor_content for select to authenticated using (public.is_admin());
+drop policy if exists investor_content_content_write on public.investor_content;
 create policy investor_content_content_write on public.investor_content for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists investor_content_content_update on public.investor_content;
 create policy investor_content_content_update on public.investor_content for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists ir_links_admin_read on public.investor_content_platform_links;
 create policy ir_links_admin_read on public.investor_content_platform_links for select to authenticated using (public.is_admin());
+drop policy if exists ir_links_write on public.investor_content_platform_links;
 create policy ir_links_write on public.investor_content_platform_links for all to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists gated_admin_read on public.future_gated_sections;
 create policy gated_admin_read on public.future_gated_sections for select to authenticated using (public.is_admin());
+drop policy if exists gated_super_write on public.future_gated_sections;
 create policy gated_super_write on public.future_gated_sections for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists funding_admin_read on public.funding_rounds;
 create policy funding_admin_read on public.funding_rounds for select to authenticated using (public.is_admin());
+drop policy if exists funding_super_write on public.funding_rounds;
 create policy funding_super_write on public.funding_rounds for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists reports_admin_read on public.report_presentations;
 create policy reports_admin_read on public.report_presentations for select to authenticated using (public.is_admin());
+drop policy if exists reports_content_write on public.report_presentations;
 create policy reports_content_write on public.report_presentations for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists reports_content_update on public.report_presentations;
 create policy reports_content_update on public.report_presentations for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists corp_docs_admin_read on public.corporate_documents;
 create policy corp_docs_admin_read on public.corporate_documents for select to authenticated using (public.is_admin());
+drop policy if exists corp_docs_content_write on public.corporate_documents;
 create policy corp_docs_content_write on public.corporate_documents for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists corp_docs_content_update on public.corporate_documents;
 create policy corp_docs_content_update on public.corporate_documents for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists announcements_admin_read on public.announcements;
 create policy announcements_admin_read on public.announcements for select to authenticated using (public.is_admin());
+drop policy if exists announcements_content_write on public.announcements;
 create policy announcements_content_write on public.announcements for insert to authenticated
   with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists announcements_content_update on public.announcements;
 create policy announcements_content_update on public.announcements for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists announcement_attachments_admin on public.announcement_attachments;
 create policy announcement_attachments_admin on public.announcement_attachments for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
+drop policy if exists funding_round_documents_admin on public.funding_round_documents;
 create policy funding_round_documents_admin on public.funding_round_documents for all to authenticated
   using (public.is_admin()) with check (public.is_admin());
 
+drop policy if exists data_room_docs_own on public.data_room_documents;
 create policy data_room_docs_own on public.data_room_documents for select to authenticated
   using (document_status = 'published' and confidentiality_tier <= public.dr_active_tier());
+drop policy if exists data_room_docs_admin on public.data_room_documents;
 create policy data_room_docs_admin on public.data_room_documents for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists data_room_requests_own on public.data_room_access_requests;
 create policy data_room_requests_own on public.data_room_access_requests for select to authenticated
   using (auth_user_id = auth.uid());
+drop policy if exists data_room_requests_super on public.data_room_access_requests;
 create policy data_room_requests_super on public.data_room_access_requests for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists data_room_log_admin on public.data_room_access_log;
 create policy data_room_log_admin on public.data_room_access_log for select to authenticated using (public.is_super_admin() or public.has_role('system_admin'));
 
+drop policy if exists investor_contacts_read on public.investor_contacts;
 create policy investor_contacts_read on public.investor_contacts for select to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists investor_contacts_super_write on public.investor_contacts;
 create policy investor_contacts_super_write on public.investor_contacts for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists email_alerts_super on public.email_alert_subscriptions;
 create policy email_alerts_super on public.email_alert_subscriptions for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 

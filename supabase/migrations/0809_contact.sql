@@ -1,21 +1,69 @@
 -- PAGE 12 — Contact. Routing engine, inquiry lifecycle and ConMS.
 -- No email address, phone number, office or routing destination is seeded.
 
-create type public.inquiry_status as enum ('new','assigned','in_progress','waiting_for_response','resolved','closed','spam');
-create type public.inquiry_priority as enum ('low','normal','high','urgent');
-create type public.form_variant as enum ('general','research','technology','business','media','redirect');
-create type public.inquiry_event_kind as enum ('status_change','assignment','response','note','attachment_access');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'inquiry_status'
+  ) then
+    create type public.inquiry_status as enum ('new','assigned','in_progress','waiting_for_response','resolved','closed','spam');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'inquiry_priority'
+  ) then
+    create type public.inquiry_priority as enum ('low','normal','high','urgent');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'form_variant'
+  ) then
+    create type public.form_variant as enum ('general','research','technology','business','media','redirect');
+  end if;
+end;
+$$;
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'inquiry_event_kind'
+  ) then
+    create type public.inquiry_event_kind as enum ('status_change','assignment','response','note','attachment_access');
+  end if;
+end;
+$$;
 
-create table public.contact_departments (
+create table if not exists public.contact_departments (
   id uuid primary key default gen_random_uuid(),
   name text not null unique,
   description text,
   status public.content_status not null default 'draft'
 );
 
-alter table public.contact_routes add column department_id uuid references public.contact_departments(id) on delete set null;
+alter table public.contact_routes add column if not exists department_id uuid references public.contact_departments(id) on delete set null;
 
-create table public.contact_categories (
+create table if not exists public.contact_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   name text not null,
@@ -34,7 +82,7 @@ create table public.contact_categories (
   check (form_variant <> 'redirect' or redirect_href is not null)
 );
 
-create table public.contact_route_overrides (
+create table if not exists public.contact_route_overrides (
   id uuid primary key default gen_random_uuid(),
   category_id uuid not null references public.contact_categories(id) on delete cascade,
   platform_id uuid references public.platforms(id) on delete cascade,
@@ -44,7 +92,7 @@ create table public.contact_route_overrides (
   unique (category_id, platform_id, branch_id)
 );
 
-create table public.auto_response_templates (
+create table if not exists public.auto_response_templates (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   subject text not null,
@@ -52,10 +100,11 @@ create table public.auto_response_templates (
   enabled boolean not null default true,
   status public.content_status not null default 'draft'
 );
+alter table public.contact_categories drop constraint if exists contact_categories_auto_response_fk;
 alter table public.contact_categories add constraint contact_categories_auto_response_fk
   foreign key (auto_response_template_id) references public.auto_response_templates(id) on delete set null;
 
-create table public.contact_form_fields (
+create table if not exists public.contact_form_fields (
   id uuid primary key default gen_random_uuid(),
   category_id uuid not null references public.contact_categories(id) on delete cascade,
   field_key text not null check (field_key in ('full_name','organization','email','phone','country','inquiry_type','subject','message','attachment','related_platform','related_branch','request_type','deadline','media_organization')),
@@ -66,7 +115,7 @@ create table public.contact_form_fields (
   unique (category_id, field_key)
 );
 
-create table public.office_locations (
+create table if not exists public.office_locations (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   address text,
@@ -78,7 +127,7 @@ create table public.office_locations (
   status public.content_status not null default 'draft'
 );
 
-create table public.contact_faqs (
+create table if not exists public.contact_faqs (
   id uuid primary key default gen_random_uuid(),
   question text not null,
   answer text not null,
@@ -87,8 +136,8 @@ create table public.contact_faqs (
   status public.content_status not null default 'draft'
 );
 
-create sequence public.inquiry_ref_seq;
-create table public.contact_inquiries (
+create sequence if not exists public.inquiry_ref_seq;
+create table if not exists public.contact_inquiries (
   id uuid primary key default gen_random_uuid(),
   reference text not null unique default ('INQ-'||extract(year from now())::int||'-'||lpad(nextval('public.inquiry_ref_seq')::text,6,'0')),
   category_id uuid not null references public.contact_categories(id),
@@ -116,9 +165,9 @@ create table public.contact_inquiries (
   updated_by uuid references public.profiles(id),
   anonymized_at timestamptz
 );
-create index contact_inquiries_q on public.contact_inquiries(status, category_id, created_at desc);
+create index if not exists contact_inquiries_q on public.contact_inquiries(status, category_id, created_at desc);
 
-create table public.contact_attachments (
+create table if not exists public.contact_attachments (
   id uuid primary key default gen_random_uuid(),
   inquiry_id uuid not null references public.contact_inquiries(id) on delete cascade,
   storage_path text not null,
@@ -128,7 +177,7 @@ create table public.contact_attachments (
   created_at timestamptz not null default now()
 );
 
-create table public.contact_inquiry_events (
+create table if not exists public.contact_inquiry_events (
   id bigint generated always as identity primary key,
   inquiry_id uuid not null references public.contact_inquiries(id) on delete cascade,
   kind public.inquiry_event_kind not null,
@@ -140,7 +189,7 @@ create table public.contact_inquiry_events (
   internal boolean not null default true
 );
 
-create table public.function_grants (
+create table if not exists public.function_grants (
   profile_id uuid not null references public.profiles(id) on delete cascade,
   function_key text not null,
   granted_by uuid references public.profiles(id),
@@ -240,20 +289,27 @@ begin
 end;
 $$;
 
+drop trigger if exists contact_categories_audit on public.contact_categories;
 create trigger contact_categories_audit after insert or update or delete on public.contact_categories for each row execute function public.audit_row();
+drop trigger if exists contact_routes_audit_ext on public.contact_routes;
 create trigger contact_routes_audit_ext after insert or update or delete on public.contact_routes for each row execute function public.audit_row();
+drop trigger if exists contact_routes_destination_guard on public.contact_routes;
 create trigger contact_routes_destination_guard before update on public.contact_routes for each row execute function public.guard_contact_route_destination();
+drop trigger if exists contact_inquiries_updated_at on public.contact_inquiries;
 create trigger contact_inquiries_updated_at before update on public.contact_inquiries for each row execute function public.set_updated_at();
+drop trigger if exists contact_inquiries_guard on public.contact_inquiries;
 create trigger contact_inquiries_guard before update on public.contact_inquiries for each row execute function public.contact_inquiry_guard();
+drop trigger if exists contact_inquiries_audit on public.contact_inquiries;
 create trigger contact_inquiries_audit after insert or update or delete on public.contact_inquiries for each row execute function public.audit_row();
+drop trigger if exists contact_events_response on public.contact_inquiry_events;
 create trigger contact_events_response after insert on public.contact_inquiry_events for each row execute function public.contact_response_timestamps();
 
-create view public.v_contact_categories as
+create or replace view public.v_contact_categories as
 select id, slug, name, description, form_variant, redirect_href, priority, show_as_card, active, display_order
 from public.contact_categories
 where status = 'published' and active;
 
-create view public.v_contact_route_labels as
+create or replace view public.v_contact_route_labels as
 select route_key, label from public.contact_routes where label_public and status = 'published' and is_active;
 
 -- ---------------------------------------------------------------------------
@@ -272,21 +328,33 @@ alter table public.contact_attachments enable row level security;
 alter table public.contact_inquiry_events enable row level security;
 alter table public.function_grants enable row level security;
 
+drop policy if exists contact_departments_admin on public.contact_departments;
 create policy contact_departments_admin on public.contact_departments for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists contact_categories_admin on public.contact_categories;
 create policy contact_categories_admin on public.contact_categories for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists contact_overrides_admin on public.contact_route_overrides;
 create policy contact_overrides_admin on public.contact_route_overrides for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists auto_responses_admin on public.auto_response_templates;
 create policy auto_responses_admin on public.auto_response_templates for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists contact_fields_public on public.contact_form_fields;
 create policy contact_fields_public on public.contact_form_fields for select to anon, authenticated using (enabled and exists (select 1 from public.contact_categories c where c.id = category_id and c.status = 'published' and c.active));
+drop policy if exists contact_fields_admin on public.contact_form_fields;
 create policy contact_fields_admin on public.contact_form_fields for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists offices_public on public.office_locations;
 create policy offices_public on public.office_locations for select to anon, authenticated using (status = 'published');
+drop policy if exists offices_admin on public.office_locations;
 create policy offices_admin on public.office_locations for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists faqs_public on public.contact_faqs;
 create policy faqs_public on public.contact_faqs for select to anon, authenticated using (status = 'published');
+drop policy if exists faqs_admin on public.contact_faqs;
 create policy faqs_admin on public.contact_faqs for all to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists inquiries_staff on public.contact_inquiries;
 create policy inquiries_staff on public.contact_inquiries for select to authenticated
   using ((public.is_super_admin() or public.has_role('content_admin')) and (
     (select c.required_function_key from public.contact_categories c where c.id = category_id) is null
     or public.has_fn((select c.required_function_key from public.contact_categories c where c.id = category_id))
   ));
+drop policy if exists inquiries_staff_update on public.contact_inquiries;
 create policy inquiries_staff_update on public.contact_inquiries for update to authenticated
   using ((public.is_super_admin() or public.has_role('content_admin')) and (
     (select c.required_function_key from public.contact_categories c where c.id = category_id) is null
@@ -296,9 +364,13 @@ create policy inquiries_staff_update on public.contact_inquiries for update to a
     (select c.required_function_key from public.contact_categories c where c.id = category_id) is null
     or public.has_fn((select c.required_function_key from public.contact_categories c where c.id = category_id))
   ));
+drop policy if exists attachments_staff on public.contact_attachments;
 create policy attachments_staff on public.contact_attachments for select to authenticated using (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists events_staff on public.contact_inquiry_events;
 create policy events_staff on public.contact_inquiry_events for select to authenticated using (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists events_staff_insert on public.contact_inquiry_events;
 create policy events_staff_insert on public.contact_inquiry_events for insert to authenticated with check (public.is_super_admin() or public.has_role('content_admin'));
+drop policy if exists function_grants_super on public.function_grants;
 create policy function_grants_super on public.function_grants for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
 
 -- ---------------------------------------------------------------------------

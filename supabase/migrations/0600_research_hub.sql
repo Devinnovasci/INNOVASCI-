@@ -7,7 +7,7 @@ alter table public.laboratories
   add column if not exists platform_id uuid references public.platforms(id) on delete set null;
 create index if not exists laboratories_platform_idx on public.laboratories(platform_id);
 
-create table public.laboratory_platforms (
+create table if not exists public.laboratory_platforms (
   id uuid primary key default gen_random_uuid(),
   laboratory_id uuid not null references public.laboratories(id) on delete cascade,
   platform_id uuid not null references public.platforms(id) on delete cascade,
@@ -17,12 +17,24 @@ create table public.laboratory_platforms (
   created_by uuid references public.profiles(id),
   unique (laboratory_id, platform_id)
 );
-create index lab_platforms_platform_idx on public.laboratory_platforms(platform_id);
+create index if not exists lab_platforms_platform_idx on public.laboratory_platforms(platform_id);
 
-create type public.research_hub_section as enum
-  ('hero', 'overview', 'institute', 'impact', 'cta', 'navigation');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'research_hub_section'
+  ) then
+    create type public.research_hub_section as enum
+      ('hero', 'overview', 'institute', 'impact', 'cta', 'navigation');
+  end if;
+end;
+$$;
 
-create table public.research_hub_content (
+create table if not exists public.research_hub_content (
   id uuid primary key default gen_random_uuid(),
   section_key public.research_hub_section not null,
   content jsonb not null default '{}'::jsonb
@@ -45,7 +57,7 @@ create table public.research_hub_content (
   updated_at timestamptz not null default now(),
   updated_by uuid references public.profiles(id)
 );
-create unique index research_hub_section_uq
+create unique index if not exists research_hub_section_uq
   on public.research_hub_content(section_key) where archived_at is null;
 
 create or replace function public.laboratory_platform_guard()
@@ -221,43 +233,57 @@ begin
 end;
 $$;
 
+drop trigger if exists laboratories_platform_guard on public.laboratories;
 create trigger laboratories_platform_guard
   before insert or update on public.laboratories
   for each row execute function public.laboratory_platform_guard();
+drop trigger if exists laboratories_platform_column_guard on public.laboratories;
 create trigger laboratories_platform_column_guard
   before update on public.laboratories
   for each row execute function public.laboratory_platform_column_guard();
+drop trigger if exists laboratory_platforms_guard on public.laboratory_platforms;
 create trigger laboratory_platforms_guard
   before insert or update on public.laboratory_platforms
   for each row execute function public.laboratory_platform_guard();
+drop trigger if exists research_hub_guard on public.research_hub_content;
 create trigger research_hub_guard
   before insert or update on public.research_hub_content
   for each row execute function public.research_hub_guard();
+drop trigger if exists research_hub_validate_featured on public.research_hub_content;
 create trigger research_hub_validate_featured
   before insert or update on public.research_hub_content
   for each row execute function public.research_hub_validate_featured();
+drop trigger if exists research_hub_updated_at on public.research_hub_content;
 create trigger research_hub_updated_at before update on public.research_hub_content
   for each row execute function public.set_updated_at();
+drop trigger if exists research_hub_audit on public.research_hub_content;
 create trigger research_hub_audit after insert or update or delete on public.research_hub_content
   for each row execute function public.audit_row();
+drop trigger if exists research_hub_revision on public.research_hub_content;
 create trigger research_hub_revision after insert or update on public.research_hub_content
   for each row execute function public.snapshot_revision();
 
+drop trigger if exists departments_featured_cleanup on public.departments;
 create trigger departments_featured_cleanup after update or delete on public.departments
   for each row execute function public.research_hub_cleanup_featured();
+drop trigger if exists laboratories_featured_cleanup on public.laboratories;
 create trigger laboratories_featured_cleanup after update or delete on public.laboratories
   for each row execute function public.research_hub_cleanup_featured();
+drop trigger if exists research_programs_featured_cleanup on public.research_programs;
 create trigger research_programs_featured_cleanup after update or delete on public.research_programs
   for each row execute function public.research_hub_cleanup_featured();
+drop trigger if exists research_projects_featured_cleanup on public.research_projects;
 create trigger research_projects_featured_cleanup after update or delete on public.research_projects
   for each row execute function public.research_hub_cleanup_featured();
+drop trigger if exists publications_featured_cleanup on public.publications;
 create trigger publications_featured_cleanup after update or delete on public.publications
   for each row execute function public.research_hub_cleanup_featured();
+drop trigger if exists researchers_featured_cleanup on public.researchers;
 create trigger researchers_featured_cleanup after update or delete on public.researchers
   for each row execute function public.research_hub_cleanup_featured();
 
 -- Read views --------------------------------------------------------------------
-create view public.v_research_departments
+create or replace view public.v_research_departments
 with (security_invoker = true)
 as
 select
@@ -291,7 +317,7 @@ select
 from public.departments d
 where d.status = 'published' and d.archived_at is null and not d.is_demo;
 
-create view public.v_research_laboratories
+create or replace view public.v_research_laboratories
 with (security_invoker = true)
 as
 select
@@ -321,7 +347,7 @@ join public.departments d on d.id = l.department_id
 where l.status = 'published' and l.archived_at is null and not l.is_demo
   and d.status = 'published' and d.archived_at is null and not d.is_demo;
 
-create view public.v_research_programs
+create or replace view public.v_research_programs
 with (security_invoker = true)
 as
 select
@@ -336,7 +362,7 @@ join public.departments d on d.id = p.department_id
 where p.status = 'published' and p.archived_at is null and not p.is_demo
   and d.status = 'published' and d.archived_at is null and not d.is_demo;
 
-create view public.v_research_projects
+create or replace view public.v_research_projects
 with (security_invoker = true)
 as
 select
@@ -352,7 +378,7 @@ left join public.laboratories l on l.id = p.laboratory_id
 where p.status = 'published' and p.archived_at is null and not p.is_demo
   and d.status = 'published' and d.archived_at is null and not d.is_demo;
 
-create view public.v_research_researchers
+create or replace view public.v_research_researchers
 with (security_invoker = true)
 as
 select
@@ -367,7 +393,7 @@ where r.status = 'published' and r.archived_at is null and not r.is_demo
   and r.consent_public
   and (r.department_id is null or (d.status = 'published' and d.archived_at is null and not d.is_demo));
 
-create view public.v_research_publications
+create or replace view public.v_research_publications
 with (security_invoker = true)
 as
 select
@@ -397,7 +423,7 @@ left join public.research_areas a on a.id = p.research_area_id
 where p.status = 'published' and p.archived_at is null and not p.is_demo
   and (p.department_id is null or (d.status = 'published' and d.archived_at is null and not d.is_demo));
 
-create view public.v_research_resources
+create or replace view public.v_research_resources
 with (security_invoker = true)
 as
 select
@@ -412,7 +438,7 @@ left join public.research_programs rp on rp.id = s.program_id
 left join public.research_projects rj on rj.id = s.project_id
 where s.status = 'published' and s.archived_at is null and not s.is_demo;
 
-create view public.v_research_technologies
+create or replace view public.v_research_technologies
 with (security_invoker = true)
 as
 select
@@ -426,7 +452,7 @@ where t.status = 'published' and t.archived_at is null and not t.is_demo
   and (t.platform_id is null or (p.status = 'published' and p.is_visible
     and p.archived_at is null and not p.is_demo));
 
-create view public.v_research_ip
+create or replace view public.v_research_ip
 with (security_invoker = true)
 as
 select
@@ -436,7 +462,7 @@ from public.patents_ip i
 left join public.departments d on d.id = i.department_id
 where i.status = 'published' and i.archived_at is null and not i.is_demo;
 
-create view public.v_research_partnerships
+create or replace view public.v_research_partnerships
 with (security_invoker = true)
 as
 select
@@ -447,7 +473,7 @@ left join public.departments d on d.id = p.department_id
 where p.status = 'published' and p.archived_at is null and not p.is_demo;
 
 -- Impact materialized view -------------------------------------------------------
-create materialized view public.mv_research_impact as
+create materialized view if not exists public.mv_research_impact as
 select 'research_projects'::text as metric, count(*)::bigint as value
 from public.research_projects where status = 'published' and archived_at is null and not is_demo
 union all
@@ -475,7 +501,7 @@ union all
 select 'programs', count(*)::bigint
 from public.research_programs where status = 'published' and archived_at is null and not is_demo;
 
-create unique index mv_research_impact_metric_uq on public.mv_research_impact(metric);
+create unique index if not exists mv_research_impact_metric_uq on public.mv_research_impact(metric);
 
 create or replace function public.refresh_research_impact()
 returns void
@@ -562,6 +588,7 @@ $$;
 alter table public.laboratory_platforms enable row level security;
 alter table public.research_hub_content enable row level security;
 
+drop policy if exists labplat_public on public.laboratory_platforms;
 create policy labplat_public on public.laboratory_platforms
   for select to anon, authenticated
   using (
@@ -577,23 +604,29 @@ create policy labplat_public on public.laboratory_platforms
         and p.is_visible and p.archived_at is null and not p.is_demo
     )
   );
+drop policy if exists labplat_admin_read on public.laboratory_platforms;
 create policy labplat_admin_read on public.laboratory_platforms
   for select to authenticated using (public.is_admin());
+drop policy if exists labplat_super_write on public.laboratory_platforms;
 create policy labplat_super_write on public.laboratory_platforms
   for all to authenticated using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists rh_public on public.research_hub_content;
 create policy rh_public on public.research_hub_content
   for select to anon, authenticated
   using (status = 'published' and is_visible and archived_at is null);
+drop policy if exists rh_admin_read on public.research_hub_content;
 create policy rh_admin_read on public.research_hub_content
   for select to authenticated using (public.is_admin());
+drop policy if exists rh_content_insert on public.research_hub_content;
 create policy rh_content_insert on public.research_hub_content
   for insert to authenticated
   with check (
     public.is_super_admin()
     or (public.has_role('content_admin') and status in ('draft', 'in_review'))
   );
+drop policy if exists rh_content_update on public.research_hub_content;
 create policy rh_content_update on public.research_hub_content
   for update to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
@@ -601,10 +634,12 @@ create policy rh_content_update on public.research_hub_content
     public.is_super_admin()
     or (public.has_role('content_admin') and status in ('draft', 'in_review'))
   );
+drop policy if exists rh_super_all on public.research_hub_content;
 create policy rh_super_all on public.research_hub_content
   for all to authenticated using (public.is_super_admin())
   with check (public.is_super_admin());
 
+drop policy if exists seo_meta_research_hub_public_read on public.seo_meta;
 create policy seo_meta_research_hub_public_read on public.seo_meta
   for select to anon, authenticated
   using (
