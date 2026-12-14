@@ -1,7 +1,7 @@
 -- IIR&D records and branch structured content.
 -- Structure only: no people, partners, products or claims are seeded.
 
-create table public.research_teams (
+create table if not exists public.research_teams (
   id uuid primary key default gen_random_uuid(),
   department_id uuid not null references public.departments(id) on delete cascade,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -18,20 +18,20 @@ create table public.research_teams (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.research_team_members (
+create table if not exists public.research_team_members (
   team_id uuid not null references public.research_teams(id) on delete cascade,
   researcher_id uuid not null references public.researchers(id) on delete cascade,
   role text,
   primary key (team_id, researcher_id)
 );
 
-create table public.project_areas (
+create table if not exists public.project_areas (
   project_id uuid not null references public.research_projects(id) on delete cascade,
   area_id uuid not null references public.research_areas(id) on delete cascade,
   primary key (project_id, area_id)
 );
 
-create table public.project_team_members (
+create table if not exists public.project_team_members (
   project_id uuid not null references public.research_projects(id) on delete cascade,
   researcher_id uuid not null references public.researchers(id) on delete cascade,
   team_id uuid references public.research_teams(id) on delete set null,
@@ -39,19 +39,19 @@ create table public.project_team_members (
   primary key (project_id, researcher_id)
 );
 
-create table public.program_teams (
+create table if not exists public.program_teams (
   program_id uuid not null references public.research_programs(id) on delete cascade,
   team_id uuid not null references public.research_teams(id) on delete cascade,
   primary key (program_id, team_id)
 );
 
-create table public.program_laboratories (
+create table if not exists public.program_laboratories (
   program_id uuid not null references public.research_programs(id) on delete cascade,
   laboratory_id uuid not null references public.laboratories(id) on delete cascade,
   primary key (program_id, laboratory_id)
 );
 
-create table public.shared_facilities (
+create table if not exists public.shared_facilities (
   id uuid primary key default gen_random_uuid(),
   department_id uuid references public.departments(id) on delete set null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -69,7 +69,7 @@ create table public.shared_facilities (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.iird_posts (
+create table if not exists public.iird_posts (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title text not null,
@@ -88,7 +88,7 @@ create table public.iird_posts (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.iird_positions (
+create table if not exists public.iird_positions (
   id uuid primary key default gen_random_uuid(),
   department_id uuid references public.departments(id) on delete set null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -109,13 +109,13 @@ create table public.iird_positions (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.transfer_route_targets (
+create table if not exists public.transfer_route_targets (
   route text primary key check (route in ('institute_led','licensing','spinout')),
   target_label text not null,
   is_active boolean not null default true
 );
 
-create table public.technology_transfers (
+create table if not exists public.technology_transfers (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title text not null,
@@ -139,7 +139,7 @@ create table public.technology_transfers (
   check (route <> 'spinout' or receiving_entity is not null)
 );
 
-create table public.lifecycle_nodes (
+create table if not exists public.lifecycle_nodes (
   id uuid primary key default gen_random_uuid(),
   key text not null unique check (key ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   label text not null,
@@ -152,7 +152,7 @@ create table public.lifecycle_nodes (
   archived_at timestamptz
 );
 
-create table public.lifecycle_edges (
+create table if not exists public.lifecycle_edges (
   id uuid primary key default gen_random_uuid(),
   from_node_id uuid not null references public.lifecycle_nodes(id) on delete cascade,
   to_node_id uuid not null references public.lifecycle_nodes(id) on delete cascade,
@@ -169,30 +169,40 @@ insert into public.transfer_route_targets (route, target_label, is_active) value
   ('spinout', 'Approved spin-out entity', true)
 on conflict (route) do nothing;
 
+drop trigger if exists research_teams_updated_at on public.research_teams;
 create trigger research_teams_updated_at before update on public.research_teams
   for each row execute function public.set_updated_at();
+drop trigger if exists shared_facilities_updated_at on public.shared_facilities;
 create trigger shared_facilities_updated_at before update on public.shared_facilities
   for each row execute function public.set_updated_at();
+drop trigger if exists iird_posts_updated_at on public.iird_posts;
 create trigger iird_posts_updated_at before update on public.iird_posts
   for each row execute function public.set_updated_at();
+drop trigger if exists iird_positions_updated_at on public.iird_positions;
 create trigger iird_positions_updated_at before update on public.iird_positions
   for each row execute function public.set_updated_at();
+drop trigger if exists technology_transfers_updated_at on public.technology_transfers;
 create trigger technology_transfers_updated_at before update on public.technology_transfers
   for each row execute function public.set_updated_at();
 
+drop trigger if exists research_teams_audit on public.research_teams;
 create trigger research_teams_audit after insert or update or delete on public.research_teams
   for each row execute function public.audit_row();
+drop trigger if exists shared_facilities_audit on public.shared_facilities;
 create trigger shared_facilities_audit after insert or update or delete on public.shared_facilities
   for each row execute function public.audit_row();
+drop trigger if exists iird_posts_audit on public.iird_posts;
 create trigger iird_posts_audit after insert or update or delete on public.iird_posts
   for each row execute function public.audit_row();
+drop trigger if exists iird_positions_audit on public.iird_positions;
 create trigger iird_positions_audit after insert or update or delete on public.iird_positions
   for each row execute function public.audit_row();
+drop trigger if exists technology_transfers_audit on public.technology_transfers;
 create trigger technology_transfers_audit after insert or update or delete on public.technology_transfers
   for each row execute function public.audit_row();
 
 -- Public views ------------------------------------------------------------------
-create view public.v_public_research_teams
+create or replace view public.v_public_research_teams
 with (security_invoker = true, security_barrier = true)
 as
 select t.id, t.slug, t.name, t.description, t.focus, t.display_order, t.updated_at,
@@ -206,7 +216,7 @@ join public.departments d on d.id = t.department_id
 where t.status = 'published' and t.archived_at is null and not t.is_demo
   and d.status = 'published' and d.archived_at is null and not d.is_demo;
 
-create view public.v_public_research_team_members
+create or replace view public.v_public_research_team_members
 with (security_invoker = true, security_barrier = true)
 as
 select m.team_id, m.researcher_id, m.role, r.slug as researcher_slug, r.name as researcher_name,
@@ -217,7 +227,7 @@ join public.researchers r on r.id = m.researcher_id
 where t.status = 'published' and t.archived_at is null and not t.is_demo
   and r.status = 'published' and r.archived_at is null and not r.is_demo and r.consent_public;
 
-create view public.v_public_shared_facilities
+create or replace view public.v_public_shared_facilities
 with (security_invoker = true, security_barrier = true)
 as
 select f.id, f.slug, f.name, f.description, f.location, f.capabilities, f.display_order,
@@ -227,14 +237,14 @@ left join public.departments d on d.id = f.department_id
 where f.status = 'published' and f.archived_at is null and not f.is_demo
   and (f.department_id is null or (d.status = 'published' and d.archived_at is null and not d.is_demo));
 
-create view public.v_public_iird_posts
+create or replace view public.v_public_iird_posts
 with (security_invoker = true, security_barrier = true)
 as
 select id, slug, title, post_type, summary, body, published_at, display_order, updated_at
 from public.iird_posts
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_iird_positions
+create or replace view public.v_public_iird_positions
 with (security_invoker = true, security_barrier = true)
 as
 select p.id, p.slug, p.title, p.position_type, p.summary, p.requirements, p.location,
@@ -245,7 +255,7 @@ where p.status = 'published' and p.archived_at is null and not p.is_demo
   and (p.closes_at is null or p.closes_at >= current_date)
   and (p.department_id is null or (d.status = 'published' and d.archived_at is null and not d.is_demo));
 
-create view public.v_public_technology_transfers
+create or replace view public.v_public_technology_transfers
 with (security_invoker = true, security_barrier = true)
 as
 select t.id, t.slug, t.title, t.route, t.output_summary, t.receiving_entity,
@@ -256,14 +266,14 @@ left join public.research_projects p on p.id = t.source_project_id
 where t.status = 'published' and t.archived_at is null and not t.is_demo
   and t.approved_by is not null and t.approved_at is not null;
 
-create view public.v_public_lifecycle_nodes
+create or replace view public.v_public_lifecycle_nodes
 with (security_invoker = true, security_barrier = true)
 as
 select id, key, label, description, position, lane, loops_to_rd
 from public.lifecycle_nodes
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_lifecycle_edges
+create or replace view public.v_public_lifecycle_edges
 with (security_invoker = true, security_barrier = true)
 as
 select e.id, e.from_node_id, e.to_node_id, e.label
@@ -274,21 +284,21 @@ where e.status = 'published' and e.archived_at is null and not e.is_demo
   and f.status = 'published' and f.archived_at is null and not f.is_demo
   and t.status = 'published' and t.archived_at is null and not t.is_demo;
 
-create view public.v_public_pharma_partnerships
+create or replace view public.v_public_pharma_partnerships
 with (security_invoker = true, security_barrier = true)
 as
 select id, partner_name, partnership_type, updated_at
 from public.pharma_partnerships
 where status = 'published' and archived_at is null and not is_demo and public_consent;
 
-create view public.v_public_pharma_milestones
+create or replace view public.v_public_pharma_milestones
 with (security_invoker = true, security_barrier = true)
 as
 select id, asset_id, milestone_type, authority, milestone_status, milestone_date, is_approval, updated_at
 from public.pharma_regulatory_milestones
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_pharma_handoffs
+create or replace view public.v_public_pharma_handoffs
 with (security_invoker = true, security_barrier = true)
 as
 select h.id, h.source_project_id, h.handoff_route, h.package_summary, h.approved_at,
@@ -298,7 +308,7 @@ join public.research_projects p on p.id = h.source_project_id
 where h.status = 'published' and h.archived_at is null and not h.is_demo
   and h.approved_by is not null;
 
-create view public.v_public_safs_handoffs
+create or replace view public.v_public_safs_handoffs
 with (security_invoker = true, security_barrier = true)
 as
 select h.id, h.source_project_id, h.handoff_route, h.receiving_entity, h.summary, h.approved_at,
@@ -308,7 +318,7 @@ join public.research_projects p on p.id = h.source_project_id
 where h.status = 'published' and h.archived_at is null and not h.is_demo
   and h.approved_by is not null;
 
-create view public.v_public_iaist_handoffs
+create or replace view public.v_public_iaist_handoffs
 with (security_invoker = true, security_barrier = true)
 as
 select h.id, h.slug, h.title, h.state, h.source_project_id, h.source_pipeline_id, h.summary,
@@ -332,88 +342,123 @@ alter table public.technology_transfers enable row level security;
 alter table public.lifecycle_nodes enable row level security;
 alter table public.lifecycle_edges enable row level security;
 
+drop policy if exists research_teams_public on public.research_teams;
 create policy research_teams_public on public.research_teams for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and exists (
     select 1 from public.departments d where d.id = department_id
       and d.status = 'published' and d.archived_at is null and not d.is_demo));
+drop policy if exists research_teams_admin_read on public.research_teams;
 create policy research_teams_admin_read on public.research_teams for select to authenticated using (public.is_admin());
+drop policy if exists research_teams_super_write on public.research_teams;
 create policy research_teams_super_write on public.research_teams for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists research_teams_content_write on public.research_teams;
 create policy research_teams_content_write on public.research_teams for all to authenticated
   using (public.has_role('content_admin')) with check (public.has_role('content_admin') and status in ('draft','in_review'));
 
+drop policy if exists shared_facilities_public on public.shared_facilities;
 create policy shared_facilities_public on public.shared_facilities for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists shared_facilities_admin_read on public.shared_facilities;
 create policy shared_facilities_admin_read on public.shared_facilities for select to authenticated using (public.is_admin());
+drop policy if exists shared_facilities_super_write on public.shared_facilities;
 create policy shared_facilities_super_write on public.shared_facilities for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists shared_facilities_content_write on public.shared_facilities;
 create policy shared_facilities_content_write on public.shared_facilities for all to authenticated
   using (public.has_role('content_admin')) with check (public.has_role('content_admin') and status in ('draft','in_review'));
 
+drop policy if exists iird_posts_public on public.iird_posts;
 create policy iird_posts_public on public.iird_posts for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists iird_posts_admin_read on public.iird_posts;
 create policy iird_posts_admin_read on public.iird_posts for select to authenticated using (public.is_admin());
+drop policy if exists iird_posts_super_write on public.iird_posts;
 create policy iird_posts_super_write on public.iird_posts for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists iird_posts_content_write on public.iird_posts;
 create policy iird_posts_content_write on public.iird_posts for all to authenticated
   using (public.has_role('content_admin')) with check (public.has_role('content_admin') and status in ('draft','in_review'));
 
+drop policy if exists iird_positions_public on public.iird_positions;
 create policy iird_positions_public on public.iird_positions for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo
     and (closes_at is null or closes_at >= current_date));
+drop policy if exists iird_positions_admin_read on public.iird_positions;
 create policy iird_positions_admin_read on public.iird_positions for select to authenticated using (public.is_admin());
+drop policy if exists iird_positions_super_write on public.iird_positions;
 create policy iird_positions_super_write on public.iird_positions for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists iird_positions_content_write on public.iird_positions;
 create policy iird_positions_content_write on public.iird_positions for all to authenticated
   using (public.has_role('content_admin')) with check (public.has_role('content_admin') and status in ('draft','in_review'));
 
+drop policy if exists transfer_targets_public on public.transfer_route_targets;
 create policy transfer_targets_public on public.transfer_route_targets for select to anon, authenticated
   using (is_active);
+drop policy if exists transfer_targets_admin on public.transfer_route_targets;
 create policy transfer_targets_admin on public.transfer_route_targets for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists technology_transfers_public on public.technology_transfers;
 create policy technology_transfers_public on public.technology_transfers for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo
     and approved_by is not null and approved_at is not null);
+drop policy if exists technology_transfers_admin_read on public.technology_transfers;
 create policy technology_transfers_admin_read on public.technology_transfers for select to authenticated using (public.is_admin());
+drop policy if exists technology_transfers_super_write on public.technology_transfers;
 create policy technology_transfers_super_write on public.technology_transfers for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists lifecycle_nodes_public on public.lifecycle_nodes;
 create policy lifecycle_nodes_public on public.lifecycle_nodes for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists lifecycle_nodes_admin on public.lifecycle_nodes;
 create policy lifecycle_nodes_admin on public.lifecycle_nodes for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists lifecycle_edges_public on public.lifecycle_edges;
 create policy lifecycle_edges_public on public.lifecycle_edges for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists lifecycle_edges_admin on public.lifecycle_edges;
 create policy lifecycle_edges_admin on public.lifecycle_edges for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
 -- Child link tables are public only when their parents are published.
+drop policy if exists research_team_members_public on public.research_team_members;
 create policy research_team_members_public on public.research_team_members for select to anon, authenticated
   using (exists (select 1 from public.research_teams t where t.id = team_id
     and t.status = 'published' and t.archived_at is null and not t.is_demo)
     and exists (select 1 from public.researchers r where r.id = researcher_id
       and r.status = 'published' and r.archived_at is null and not r.is_demo and r.consent_public));
+drop policy if exists research_team_members_admin on public.research_team_members;
 create policy research_team_members_admin on public.research_team_members for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists project_areas_public on public.project_areas;
 create policy project_areas_public on public.project_areas for select to anon, authenticated
   using (exists (select 1 from public.research_projects p where p.id = project_id
     and p.status = 'published' and p.archived_at is null and not p.is_demo));
+drop policy if exists project_areas_admin on public.project_areas;
 create policy project_areas_admin on public.project_areas for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists project_team_members_public on public.project_team_members;
 create policy project_team_members_public on public.project_team_members for select to anon, authenticated
   using (exists (select 1 from public.research_projects p where p.id = project_id
     and p.status = 'published' and p.archived_at is null and not p.is_demo));
+drop policy if exists project_team_members_admin on public.project_team_members;
 create policy project_team_members_admin on public.project_team_members for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists program_teams_public on public.program_teams;
 create policy program_teams_public on public.program_teams for select to anon, authenticated
   using (exists (select 1 from public.research_programs p where p.id = program_id
     and p.status = 'published' and p.archived_at is null and not p.is_demo));
+drop policy if exists program_teams_admin on public.program_teams;
 create policy program_teams_admin on public.program_teams for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists program_laboratories_public on public.program_laboratories;
 create policy program_laboratories_public on public.program_laboratories for select to anon, authenticated
   using (exists (select 1 from public.research_programs p where p.id = program_id
     and p.status = 'published' and p.archived_at is null and not p.is_demo));
+drop policy if exists program_laboratories_admin on public.program_laboratories;
 create policy program_laboratories_admin on public.program_laboratories for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
@@ -429,6 +474,7 @@ begin
     'iaist_org_units','iaist_product_lines','iaist_product_types','iaist_lifecycle_stages',
     'iaist_technology_handoffs','iaist_products','iaist_topics'
   ] loop
+    execute format('drop policy if exists %I on public.%I', t || '_content_write', t);
     execute format('create policy %I on public.%I for all to authenticated using (public.has_role(''content_admin'')) with check (public.has_role(''content_admin'') and status in (''draft'',''in_review''))', t || '_content_write', t);
   end loop;
 end;
@@ -442,6 +488,7 @@ begin
   foreach t in array array[
     'research_team_members','project_areas','project_team_members','program_teams','program_laboratories'
   ] loop
+    execute format('drop policy if exists %I on public.%I', t || '_content_write', t);
     execute format('create policy %I on public.%I for all to authenticated using (public.has_role(''content_admin'')) with check (public.has_role(''content_admin''))', t || '_content_write', t);
   end loop;
 end;
@@ -456,6 +503,7 @@ begin
     'departments','research_areas','laboratories','research_programs','research_projects',
     'researchers','publications','scientific_resources','research_technologies','patents_ip','partnerships'
   ] loop
+    execute format('drop policy if exists %I on public.%I', t || '_content_write', t);
     execute format('create policy %I on public.%I for all to authenticated using (public.has_role(''content_admin'')) with check (public.has_role(''content_admin'') and status in (''draft'',''in_review''))', t || '_content_write', t);
   end loop;
 end;
@@ -476,6 +524,7 @@ begin
 end;
 $$;
 
+drop trigger if exists technology_transfers_approval_guard on public.technology_transfers;
 create trigger technology_transfers_approval_guard
   before insert or update on public.technology_transfers
   for each row execute function public.transfer_approval_guard();
