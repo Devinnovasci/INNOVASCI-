@@ -2,7 +2,27 @@
 -- public read view and the canonical Branches seed is in supabase/seed.sql.
 -- The base branch_categories/branches tables are owned by 0100_branches_core.sql.
 
-create table public.routes_registry (
+-- 0802 owns the branch sub-site tables, but partially migrated environments
+-- can reach this file before it. Keep the department table available here;
+-- 0802 uses IF NOT EXISTS for the same definition.
+create table if not exists public.pharma_departments (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null,
+  description text,
+  is_independent_function boolean not null default false,
+  display_order int not null default 0,
+  status public.content_status not null default 'draft',
+  is_demo boolean not null default false,
+  archived_at timestamptz,
+  created_at timestamptz not null default now(),
+  created_by uuid references public.profiles(id),
+  updated_at timestamptz not null default now(),
+  updated_by uuid references public.profiles(id),
+  check (not is_independent_function or slug = 'quality')
+);
+
+create table if not exists public.routes_registry (
   route text primary key check (route ~ '^/[a-z0-9/-]*[a-z0-9]$'),
   label text not null,
   is_active boolean not null default true,
@@ -10,7 +30,7 @@ create table public.routes_registry (
   updated_at timestamptz not null default now()
 );
 
-create table public.branch_media (
+create table if not exists public.branch_media (
   id uuid primary key default gen_random_uuid(),
   branch_id uuid not null references public.branches(id) on delete cascade,
   media_id uuid not null references public.media_assets(id),
@@ -19,9 +39,9 @@ create table public.branch_media (
   created_at timestamptz not null default now(),
   created_by uuid references public.profiles(id)
 );
-create index branch_media_branch_idx on public.branch_media(branch_id, kind, display_order);
+create index if not exists branch_media_branch_idx on public.branch_media(branch_id, kind, display_order);
 
-create table public.branch_events (
+create table if not exists public.branch_events (
   id bigint generated always as identity primary key,
   branch_id uuid not null references public.branches(id) on delete cascade,
   day date not null default current_date,
@@ -29,11 +49,12 @@ create table public.branch_events (
   count int not null default 0,
   unique (branch_id, day, event)
 );
-create index branch_events_day_idx on public.branch_events(day desc, event);
+create index if not exists branch_events_day_idx on public.branch_events(day desc, event);
 
 -- Draft external entities have no URL until a Super Admin enters one; publishing
 -- still requires an HTTPS URL. This keeps the structural seed URL-free.
-alter table public.branches drop constraint branches_check2;
+alter table public.branches drop constraint if exists branches_check2;
+alter table public.branches drop constraint if exists branches_external_destination_check;
 alter table public.branches add constraint branches_external_destination_check check (
   destination_type <> 'EXTERNAL'
   or (internal_route is null and (external_url is null or external_url ~ '^https://'))
@@ -42,17 +63,21 @@ alter table public.branches add constraint branches_external_destination_check c
 -- An explicit override is required to publish an INTERNAL entity whose route is
 -- not deployed yet. The guard records that decision in audit_log.
 alter table public.branches
-  add column route_override boolean not null default false,
-  add column route_override_reason text,
-  add column external_url_confirmed boolean not null default false,
-  add column external_url_confirmed_reason text;
+  add column if not exists route_override boolean not null default false,
+  add column if not exists route_override_reason text,
+  add column if not exists external_url_confirmed boolean not null default false,
+  add column if not exists external_url_confirmed_reason text;
 
+drop trigger if exists routes_registry_updated_at on public.routes_registry;
 create trigger routes_registry_updated_at before update on public.routes_registry
   for each row execute function public.set_updated_at();
+drop trigger if exists branch_media_audit on public.branch_media;
 create trigger branch_media_audit after insert or update or delete on public.branch_media
   for each row execute function public.audit_row();
+drop trigger if exists branch_categories_revision on public.branch_categories;
 create trigger branch_categories_revision after insert or update on public.branch_categories
   for each row execute function public.snapshot_revision();
+drop trigger if exists branches_revision on public.branches;
 create trigger branches_revision after insert or update on public.branches
   for each row execute function public.snapshot_revision();
 
@@ -60,14 +85,18 @@ alter table public.routes_registry enable row level security;
 alter table public.branch_media enable row level security;
 alter table public.branch_events enable row level security;
 
+drop policy if exists routes_registry_public_read on public.routes_registry;
 create policy routes_registry_public_read on public.routes_registry
   for select to anon, authenticated using (is_active);
+drop policy if exists routes_registry_admin_read on public.routes_registry;
 create policy routes_registry_admin_read on public.routes_registry
   for select to authenticated using (public.is_admin());
+drop policy if exists routes_registry_super_write on public.routes_registry;
 create policy routes_registry_super_write on public.routes_registry
   for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists branch_media_public_read on public.branch_media;
 create policy branch_media_public_read on public.branch_media
   for select to anon, authenticated
   using (
@@ -79,17 +108,24 @@ create policy branch_media_public_read on public.branch_media
         and c.status = 'published' and c.is_visible and c.archived_at is null
     )
   );
+drop policy if exists branch_media_admin_read on public.branch_media;
 create policy branch_media_admin_read on public.branch_media
   for select to authenticated using (public.is_admin());
+drop policy if exists branch_media_write on public.branch_media;
 create policy branch_media_write on public.branch_media
   for all to authenticated
   using (public.is_super_admin() or public.has_role('content_admin'))
   with check (public.is_super_admin() or public.has_role('content_admin'));
 
+drop policy if exists branch_events_admin_read on public.branch_events;
 create policy branch_events_admin_read on public.branch_events
   for select to authenticated using (public.is_admin());
 
 -- The public surface is a single read. security_invoker keeps RLS in force.
+do $$
+begin
+  if to_regclass('public.v_public_branches') is null then
+    execute $view$
 create view public.v_public_branches
 with (security_invoker = true, security_barrier = true)
 as
@@ -136,6 +172,10 @@ where b.status = 'published'
   and c.status = 'published'
   and c.is_visible
   and c.archived_at is null;
+    $view$;
+  end if;
+end;
+$$;
 
 create or replace function public.branch_guard()
 returns trigger
@@ -267,8 +307,10 @@ begin
 end;
 $$;
 
+drop trigger if exists branches_guard on public.branches;
 create trigger branches_guard before insert or update on public.branches
   for each row execute function public.branch_guard();
+drop trigger if exists branches_columns_guard on public.branches;
 create trigger branches_columns_guard before insert or update on public.branches
   for each row execute function public.branch_columns_guard();
 
