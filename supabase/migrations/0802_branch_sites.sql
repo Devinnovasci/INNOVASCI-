@@ -2,7 +2,7 @@
 -- Pages and copy live in the shared pages/page_sections CMS. Structured records
 -- live in the branch-owned tables below. Seed rows are structure-only and draft.
 
-create table public.branch_nav_items (
+create table if not exists public.branch_nav_items (
   id uuid primary key default gen_random_uuid(),
   branch_id uuid not null references public.branches(id) on delete cascade,
   route text not null check (route ~ '^/[a-z0-9/-]*[a-z0-9]$'),
@@ -17,10 +17,10 @@ create table public.branch_nav_items (
   updated_by uuid references public.profiles(id),
   unique (branch_id, route)
 );
-create index branch_nav_items_order_idx on public.branch_nav_items(branch_id, display_order);
+create index if not exists branch_nav_items_order_idx on public.branch_nav_items(branch_id, display_order);
 
 -- Pharmaceuticals ---------------------------------------------------------------
-create table public.pharma_departments (
+create table if not exists public.pharma_departments (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -37,7 +37,7 @@ create table public.pharma_departments (
   check (not is_independent_function or slug = 'quality')
 );
 
-create table public.pharma_topics (
+create table if not exists public.pharma_topics (
   id uuid primary key default gen_random_uuid(),
   section_key text not null,
   label text not null,
@@ -53,7 +53,7 @@ create table public.pharma_topics (
   check (label !~* '(dry lab|wet lab|laborator|^labs?$)')
 );
 
-create table public.pharma_overview_stages (
+create table if not exists public.pharma_overview_stages (
   id uuid primary key default gen_random_uuid(),
   position int not null unique check (position between 1 and 20),
   label text not null,
@@ -63,7 +63,7 @@ create table public.pharma_overview_stages (
   archived_at timestamptz
 );
 
-create table public.pharma_lifecycle_stages (
+create table if not exists public.pharma_lifecycle_stages (
   id uuid primary key default gen_random_uuid(),
   key text not null unique,
   label text not null,
@@ -78,7 +78,7 @@ create table public.pharma_lifecycle_stages (
   archived_at timestamptz
 );
 
-create table public.pharma_development_handoffs (
+create table if not exists public.pharma_development_handoffs (
   id uuid primary key default gen_random_uuid(),
   source_project_id uuid not null references public.research_projects(id),
   handoff_route text not null check (handoff_route in ('internal','license','co_develop')),
@@ -95,7 +95,7 @@ create table public.pharma_development_handoffs (
   check (status not in ('approved','published') or (approved_by is not null and approved_at is not null))
 );
 
-create table public.pharma_assets (
+create table if not exists public.pharma_assets (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -122,7 +122,7 @@ create table public.pharma_assets (
   check (status <> 'published' or (confirmed_stage is not null and stage_confirmed_at is not null))
 );
 
-create table public.pharma_products (
+create table if not exists public.pharma_products (
   id uuid primary key default gen_random_uuid(),
   asset_id uuid not null unique references public.pharma_assets(id) on delete cascade,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -140,7 +140,7 @@ create table public.pharma_products (
   check (status <> 'published' or commercial_confirmed_at is not null)
 );
 
-create table public.pharma_partnerships (
+create table if not exists public.pharma_partnerships (
   id uuid primary key default gen_random_uuid(),
   partner_name text not null,
   partnership_type text not null check (partnership_type in ('license_in','license_out','co_development','acquisition','strategic','academic')),
@@ -154,7 +154,7 @@ create table public.pharma_partnerships (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.pharma_regulatory_milestones (
+create table if not exists public.pharma_regulatory_milestones (
   id uuid primary key default gen_random_uuid(),
   asset_id uuid not null references public.pharma_assets(id) on delete cascade,
   milestone_type text not null,
@@ -172,7 +172,7 @@ create table public.pharma_regulatory_milestones (
 );
 
 -- Smart Agriculture & Food Safety ------------------------------------------------
-create table public.safs_portfolio_categories (
+create table if not exists public.safs_portfolio_categories (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -187,7 +187,7 @@ create table public.safs_portfolio_categories (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.safs_lifecycle_stages (
+create table if not exists public.safs_lifecycle_stages (
   id uuid primary key default gen_random_uuid(),
   key text not null unique,
   label text not null,
@@ -200,7 +200,7 @@ create table public.safs_lifecycle_stages (
   archived_at timestamptz
 );
 
-create table public.safs_development_handoffs (
+create table if not exists public.safs_development_handoffs (
   id uuid primary key default gen_random_uuid(),
   source_project_id uuid not null references public.research_projects(id),
   handoff_route text not null check (handoff_route in ('internal','co_development','licensing','technology_transfer')),
@@ -219,7 +219,7 @@ create table public.safs_development_handoffs (
   check (status not in ('approved','published') or (approved_by is not null and approved_at is not null))
 );
 
-create table public.safs_products (
+create table if not exists public.safs_products (
   id uuid primary key default gen_random_uuid(),
   category_id uuid references public.safs_portfolio_categories(id) on delete set null,
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
@@ -238,7 +238,7 @@ create table public.safs_products (
   check (status <> 'published' or (confirmed_stage is not null and stage_confirmed_at is not null))
 );
 
-create table public.safs_topics (
+create table if not exists public.safs_topics (
   id uuid primary key default gen_random_uuid(),
   section_key text not null,
   label text not null,
@@ -255,7 +255,7 @@ create table public.safs_topics (
 );
 
 -- AI & Scientific Technologies ---------------------------------------------------
-create table public.iaist_org_units (
+create table if not exists public.iaist_org_units (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -270,7 +270,7 @@ create table public.iaist_org_units (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.iaist_product_lines (
+create table if not exists public.iaist_product_lines (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   name text not null,
@@ -287,7 +287,7 @@ create table public.iaist_product_lines (
   updated_by uuid references public.profiles(id)
 );
 
-create table public.iaist_product_types (
+create table if not exists public.iaist_product_types (
   id uuid primary key default gen_random_uuid(),
   line_id uuid not null references public.iaist_product_lines(id) on delete cascade,
   slug text not null,
@@ -299,7 +299,7 @@ create table public.iaist_product_types (
   unique (line_id, slug)
 );
 
-create table public.iaist_lifecycle_stages (
+create table if not exists public.iaist_lifecycle_stages (
   id uuid primary key default gen_random_uuid(),
   line_id uuid references public.iaist_product_lines(id) on delete cascade,
   key text not null,
@@ -312,7 +312,7 @@ create table public.iaist_lifecycle_stages (
   unique (line_id, key)
 );
 
-create table public.iaist_technology_handoffs (
+create table if not exists public.iaist_technology_handoffs (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
   title text not null,
@@ -330,7 +330,7 @@ create table public.iaist_technology_handoffs (
   check (state <> 'accepted' or source_project_id is not null or source_pipeline_id is not null)
 );
 
-create table public.iaist_products (
+create table if not exists public.iaist_products (
   id uuid primary key default gen_random_uuid(),
   line_id uuid not null references public.iaist_product_lines(id) on delete cascade,
   origin_handoff_id uuid references public.iaist_technology_handoffs(id) on delete set null,
@@ -351,13 +351,13 @@ create table public.iaist_products (
   check (status <> 'published' or (origin_handoff_id is not null and confirmed_stage is not null and stage_confirmed_at is not null))
 );
 
-create table public.iaist_retired_paths (
+create table if not exists public.iaist_retired_paths (
   path text primary key check (path ~ '^/technology/ai-scientific-technologies(/[a-z0-9-]+)+$'),
   http_status int not null default 404 check (http_status in (404,410)),
   note text
 );
 
-create table public.iaist_topics (
+create table if not exists public.iaist_topics (
   id uuid primary key default gen_random_uuid(),
   section_key text not null,
   label text not null,
@@ -373,7 +373,7 @@ create table public.iaist_topics (
 );
 
 -- Public read views --------------------------------------------------------------
-create view public.v_public_branch_nav
+create or replace view public.v_public_branch_nav
 with (security_invoker = true, security_barrier = true)
 as
 select n.id, n.branch_id, b.slug as branch_slug, n.route, n.label, n.group_label,
@@ -385,21 +385,21 @@ where n.status = 'published' and n.is_visible
   and b.status = 'published' and b.is_visible and b.archived_at is null and not b.is_demo
   and c.status = 'published' and c.is_visible and c.archived_at is null;
 
-create view public.v_public_pharma_departments
+create or replace view public.v_public_pharma_departments
 with (security_invoker = true, security_barrier = true)
 as
 select id, slug, name, description, is_independent_function, display_order
 from public.pharma_departments
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_pharma_topics
+create or replace view public.v_public_pharma_topics
 with (security_invoker = true, security_barrier = true)
 as
 select id, section_key, label, description, display_order
 from public.pharma_topics
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_pharma_assets
+create or replace view public.v_public_pharma_assets
 with (security_invoker = true, security_barrier = true)
 as
 select a.id, a.slug, a.name, a.program_name, a.therapeutic_area, a.modality, a.target,
@@ -408,7 +408,7 @@ from public.pharma_assets a
 where a.status = 'published' and a.archived_at is null and not a.is_demo
   and a.confirmed_stage is not null and a.stage_confirmed_at is not null;
 
-create view public.v_public_pharma_products
+create or replace view public.v_public_pharma_products
 with (security_invoker = true, security_barrier = true)
 as
 select p.id, p.slug, p.name, p.indication, p.development_history, p.commercial_confirmed_at,
@@ -419,7 +419,7 @@ where p.status = 'published' and p.archived_at is null and not p.is_demo
   and p.commercial_confirmed_at is not null
   and a.status = 'published' and a.archived_at is null and not a.is_demo;
 
-create view public.v_public_pharma_lifecycle
+create or replace view public.v_public_pharma_lifecycle
 with (security_invoker = true, security_barrier = true)
 as
 select s.id, s.key, s.label, s.description, s.position, s.lane, s.loops_to_rd,
@@ -430,21 +430,21 @@ select s.id, s.key, s.label, s.description, s.position, s.lane, s.loops_to_rd,
 from public.pharma_lifecycle_stages s
 where s.status = 'published' and s.archived_at is null and not s.is_demo;
 
-create view public.v_public_safs_topics
+create or replace view public.v_public_safs_topics
 with (security_invoker = true, security_barrier = true)
 as
 select id, section_key, label, description, display_order
 from public.safs_topics
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_safs_categories
+create or replace view public.v_public_safs_categories
 with (security_invoker = true, security_barrier = true)
 as
 select id, slug, name, description, display_order
 from public.safs_portfolio_categories
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_safs_products
+create or replace view public.v_public_safs_products
 with (security_invoker = true, security_barrier = true)
 as
 select p.id, p.slug, p.name, p.description, p.confirmed_stage, p.commercial_confirmed_at,
@@ -455,35 +455,35 @@ where p.status = 'published' and p.archived_at is null and not p.is_demo
   and p.confirmed_stage is not null and p.stage_confirmed_at is not null
   and (p.category_id is null or (c.status = 'published' and c.archived_at is null and not c.is_demo));
 
-create view public.v_public_safs_lifecycle
+create or replace view public.v_public_safs_lifecycle
 with (security_invoker = true, security_barrier = true)
 as
 select id, key, label, description, position, lane, loops_to_rd
 from public.safs_lifecycle_stages
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_iaist_org_units
+create or replace view public.v_public_iaist_org_units
 with (security_invoker = true, security_barrier = true)
 as
 select id, slug, name, description, display_order
 from public.iaist_org_units
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_iaist_topics
+create or replace view public.v_public_iaist_topics
 with (security_invoker = true, security_barrier = true)
 as
 select id, section_key, label, description, display_order
 from public.iaist_topics
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_iaist_lines
+create or replace view public.v_public_iaist_lines
 with (security_invoker = true, security_barrier = true)
 as
 select id, slug, name, description, origin_label, is_baseline, display_order
 from public.iaist_product_lines
 where status = 'published' and archived_at is null and not is_demo;
 
-create view public.v_public_iaist_products
+create or replace view public.v_public_iaist_products
 with (security_invoker = true, security_barrier = true)
 as
 select p.id, p.slug, p.name, p.summary, p.confirmed_stage, p.availability, p.updated_at,
@@ -495,7 +495,7 @@ where p.status = 'published' and p.archived_at is null and not p.is_demo
   and p.confirmed_stage is not null and p.stage_confirmed_at is not null
   and l.status = 'published' and l.archived_at is null and not l.is_demo;
 
-create view public.v_public_iaist_lifecycle
+create or replace view public.v_public_iaist_lifecycle
 with (security_invoker = true, security_barrier = true)
 as
 select s.id, s.line_id, l.slug as line_slug, s.key, s.label, s.position, s.loops_to_rd
@@ -544,6 +544,7 @@ begin
 end;
 $$;
 
+drop trigger if exists pages_branch_guard on public.pages;
 create trigger pages_branch_guard before insert or update on public.pages
   for each row execute function public.branch_page_guard();
 
@@ -572,6 +573,7 @@ alter table public.iaist_products enable row level security;
 alter table public.iaist_retired_paths enable row level security;
 alter table public.iaist_topics enable row level security;
 
+drop policy if exists branch_nav_public on public.branch_nav_items;
 create policy branch_nav_public on public.branch_nav_items
   for select to anon, authenticated
   using (status = 'published' and is_visible and exists (
@@ -581,62 +583,89 @@ create policy branch_nav_public on public.branch_nav_items
       and b.archived_at is null and not b.is_demo
       and c.status = 'published' and c.is_visible and c.archived_at is null
   ));
+drop policy if exists branch_nav_admin_read on public.branch_nav_items;
 create policy branch_nav_admin_read on public.branch_nav_items
   for select to authenticated using (public.is_admin());
+drop policy if exists branch_nav_super_write on public.branch_nav_items;
 create policy branch_nav_super_write on public.branch_nav_items
   for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists pharma_departments_public on public.pharma_departments;
 create policy pharma_departments_public on public.pharma_departments for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
 
+drop policy if exists pharma_topics_public on public.pharma_topics;
 create policy pharma_topics_public on public.pharma_topics for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists pharma_topics_admin on public.pharma_topics;
 create policy pharma_topics_admin on public.pharma_topics for select to authenticated using (public.is_admin());
+drop policy if exists pharma_topics_write on public.pharma_topics;
 create policy pharma_topics_write on public.pharma_topics for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
 
+drop policy if exists pharma_stages_public on public.pharma_overview_stages;
 create policy pharma_stages_public on public.pharma_overview_stages for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists pharma_lifecycle_public on public.pharma_lifecycle_stages;
 create policy pharma_lifecycle_public on public.pharma_lifecycle_stages for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists pharma_handoffs_public on public.pharma_development_handoffs;
 create policy pharma_handoffs_public on public.pharma_development_handoffs for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and approved_by is not null);
+drop policy if exists pharma_assets_public on public.pharma_assets;
 create policy pharma_assets_public on public.pharma_assets for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and confirmed_stage is not null and stage_confirmed_at is not null);
+drop policy if exists pharma_products_public on public.pharma_products;
 create policy pharma_products_public on public.pharma_products for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and commercial_confirmed_at is not null);
+drop policy if exists pharma_partnerships_public on public.pharma_partnerships;
 create policy pharma_partnerships_public on public.pharma_partnerships for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and public_consent);
+drop policy if exists pharma_milestones_public on public.pharma_regulatory_milestones;
 create policy pharma_milestones_public on public.pharma_regulatory_milestones for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
 
+drop policy if exists safs_categories_public on public.safs_portfolio_categories;
 create policy safs_categories_public on public.safs_portfolio_categories for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists safs_lifecycle_public on public.safs_lifecycle_stages;
 create policy safs_lifecycle_public on public.safs_lifecycle_stages for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists safs_handoffs_public on public.safs_development_handoffs;
 create policy safs_handoffs_public on public.safs_development_handoffs for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and approved_by is not null);
+drop policy if exists safs_products_public on public.safs_products;
 create policy safs_products_public on public.safs_products for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and confirmed_stage is not null and stage_confirmed_at is not null);
+drop policy if exists safs_topics_public on public.safs_topics;
 create policy safs_topics_public on public.safs_topics for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
 
+drop policy if exists iaist_org_units_public on public.iaist_org_units;
 create policy iaist_org_units_public on public.iaist_org_units for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
 
+drop policy if exists iaist_lines_public on public.iaist_product_lines;
 create policy iaist_lines_public on public.iaist_product_lines for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists iaist_types_public on public.iaist_product_types;
 create policy iaist_types_public on public.iaist_product_types for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists iaist_lifecycle_public on public.iaist_lifecycle_stages;
 create policy iaist_lifecycle_public on public.iaist_lifecycle_stages for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
+drop policy if exists iaist_handoffs_public on public.iaist_technology_handoffs;
 create policy iaist_handoffs_public on public.iaist_technology_handoffs for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and state = 'accepted');
+drop policy if exists iaist_products_public on public.iaist_products;
 create policy iaist_products_public on public.iaist_products for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo and confirmed_stage is not null and stage_confirmed_at is not null and origin_handoff_id is not null);
+drop policy if exists iaist_retired_admin on public.iaist_retired_paths;
 create policy iaist_retired_admin on public.iaist_retired_paths for select to authenticated using (public.is_admin());
+drop policy if exists iaist_retired_write on public.iaist_retired_paths;
 create policy iaist_retired_write on public.iaist_retired_paths for all to authenticated
   using (public.is_super_admin()) with check (public.is_super_admin());
+drop policy if exists iaist_topics_public on public.iaist_topics;
 create policy iaist_topics_public on public.iaist_topics for select to anon, authenticated
   using (status = 'published' and archived_at is null and not is_demo);
 
@@ -654,7 +683,9 @@ begin
     'iaist_org_units','iaist_product_lines','iaist_product_types','iaist_lifecycle_stages',
     'iaist_technology_handoffs','iaist_products','iaist_topics'
   ] loop
+    execute format('drop policy if exists %I on public.%I', t || '_admin_read', t);
     execute format('create policy %I on public.%I for select to authenticated using (public.is_admin())', t || '_admin_read', t);
+    execute format('drop policy if exists %I on public.%I', t || '_super_write', t);
     execute format('create policy %I on public.%I for all to authenticated using (public.is_super_admin()) with check (public.is_super_admin())', t || '_super_write', t);
   end loop;
 end;
