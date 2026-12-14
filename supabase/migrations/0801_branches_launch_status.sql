@@ -1,17 +1,30 @@
 -- BRANCH_05/06: independent platforms can launch in an honest
 -- "launching_soon" state before the owner supplies a verified HTTPS URL.
 
-create type public.branch_launch_status as enum ('launching_soon', 'live');
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_type t
+    join pg_namespace n on n.oid = t.typnamespace
+    where n.nspname = 'public'
+      and t.typname = 'branch_launch_status'
+  ) then
+    create type public.branch_launch_status as enum ('launching_soon', 'live');
+  end if;
+end;
+$$;
 
 alter table public.branches
-  add column launch_status public.branch_launch_status not null default 'launching_soon',
-  add column launch_date date;
+  add column if not exists launch_status public.branch_launch_status not null default 'launching_soon',
+  add column if not exists launch_date date;
 
 update public.branches
 set launch_status = 'live'
 where destination_type = 'INTERNAL';
 
-alter table public.branches drop constraint branches_external_destination_check;
+alter table public.branches drop constraint if exists branches_external_destination_check;
+alter table public.branches drop constraint if exists branches_live_external_url_check;
 alter table public.branches
   add constraint branches_external_destination_check check (
     destination_type <> 'EXTERNAL' or internal_route is null
