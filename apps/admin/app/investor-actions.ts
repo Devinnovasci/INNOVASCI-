@@ -5,6 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any; storage: any };
 const PATH = "/investors";
@@ -16,7 +17,11 @@ function checked(form: FormData, key: string): boolean { return form.get(key) ==
 function json(form: FormData, key: string): unknown { const raw = text(form, key); if (!raw) return null; try { return JSON.parse(raw); } catch { fail(`${key} must be valid JSON`); } }
 function fail(message: string): never { redirect(`${PATH}?error=${encodeURIComponent(message)}`); }
 function done(message: string): never { redirect(`${PATH}?ok=${encodeURIComponent(message)}`); }
-async function refresh() { for (const path of ["/investors", "/investors/announcements", "/investors/reports-presentations", "/investors/contact", "/investors/data-room"]) revalidatePath(path); }
+async function refresh() {
+  const paths = ["/investors", "/investors/announcements", "/investors/reports-presentations", "/investors/contact", "/investors/data-room"];
+  for (const path of paths) revalidatePath(path);
+  await revalidateWeb(["investors", "nav", "home"], [...paths, "/"]);
+}
 
 async function approval(client: LooseClient, contentType: string, contentId: string, userId: string) {
   const result = await client.from("publish_approvals").upsert({ content_type: contentType, content_id: contentId, required_signoff_role: "super_admin", status: "approved", approved_by: userId, approved_at: new Date().toISOString(), notes: "Approved in IRMS" }, { onConflict: "content_type,content_id,required_signoff_role" });

@@ -2,10 +2,11 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@innovasci/db/service";
 import { requireAdmin } from "@/lib/auth";
+import { ADMIN_BASE_PATH } from "@/lib/base-path";
 
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
-  const { profile } = await requireAdmin();
+  const { profile } = await requireAdmin({ prefix: ADMIN_BASE_PATH });
   const supabase = createServiceClient() as any;
   const document = await supabase.from("candidate_documents").select("id,candidate_id,application_id,storage_path,scan_status").eq("id", id).maybeSingle();
   if (!document.data || document.data.scan_status !== "clean") return NextResponse.json({ error: "Not found" }, { status: 404 });

@@ -108,12 +108,14 @@ Create `apps/web/.env.local` and copy it to `apps/admin/.env.local`:
 eval "$(supabase status -o env)"
 cat > apps/web/.env.local <<ENV
 NEXT_PUBLIC_SUPABASE_URL=$API_URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
-SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+SUPABASE_SECRET_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}
 REVALIDATE_SECRET=local-revalidate-secret
 TRACK_VIEW_SALT=local-view-salt
+RATE_LIMIT_SALT=local-rate-limit-salt
 ENV
+cp apps/web/.env.local apps/admin/.env.local
 npm run dev
 ```
 
@@ -124,15 +126,27 @@ Open http://localhost:3000/platforms.
 | Variable | Scope | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | public | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | public | RLS-bound anon key |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | public | RLS-bound publishable key (`sb_publishable_...`); legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` is still read as a fallback |
 | `NEXT_PUBLIC_SITE_URL` | public | Canonical site origin |
-| `SUPABASE_SERVICE_ROLE_KEY` | server only | analytics + revalidation + operations |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | public | Cloudflare Turnstile site key |
+| `SUPABASE_SECRET_KEY` | server only | Secret key (`sb_secret_...`) for analytics, revalidation and privileged operations; legacy `SUPABASE_SERVICE_ROLE_KEY` is still read as a fallback |
+| `WEB_URL` | server only | Injected by the Vercel `web` service binding on `admin`; do not set it manually |
 | `REVALIDATE_SECRET` | server only | shared secret for `/api/revalidate` |
 | `TRACK_VIEW_SALT` | server only | salt for hashed analytics buckets |
+| `TURNSTILE_SECRET` | server only | Cloudflare Turnstile secret |
+| `SCAN_UPLOAD_URL` | server only | Supabase `scan-upload` function URL used by public submission routes |
+| `SCAN_UPLOAD_TOKEN` | server only | bearer token for `scan-upload`; must equal `SUPABASE_SECRET_KEY` |
+| `SUBMISSION_SALT` | server only | salt for public submission rate limits |
+| `RATE_LIMIT_SALT` | server only | salt for public and CPMS rate-limit buckets |
+| `RESEND_API_KEY` | server only | Resend API key for transactional email |
+| `RESEND_FROM` | server only | verified Resend sender address |
 
-Never prefix the service-role key or `REVALIDATE_SECRET` with `NEXT_PUBLIC_`.
-`scripts/check-no-service-role.mjs` fails CI if either the key value or the
-variable name reaches `.next/static`.
+`SUPABASE_SECRET_KEY` must hold the same secret key value that Supabase exposes
+to Edge Functions as `SUPABASE_SECRET_KEYS.default`; the apps and functions share
+it for privileged calls. Never prefix `SUPABASE_SECRET_KEY`, `WEB_URL` or
+`REVALIDATE_SECRET` with `NEXT_PUBLIC_`. `scripts/check-no-service-role.mjs` fails
+CI if either secret key value, the secret variable names, `REVALIDATE_SECRET`, or
+`WEB_URL` reach `.next/static`.
 
 ## Database and content
 
@@ -155,8 +169,10 @@ footer.
 
 ## CPMS access
 
-Start the admin app with `npm run dev:admin` (port 3001). Create the first user
-in Supabase Auth, then assign `profiles.role` in the SQL editor:
+Start the admin app with `npm run dev:admin` and open
+http://localhost:3001/admin (port 3001; the app uses `/admin` as its base path).
+Create the first user in Supabase Auth, then assign `profiles.role` in the SQL
+editor:
 
 ```sql
 update public.profiles set role = 'super_admin' where id = '<auth-user-id>';
@@ -164,7 +180,11 @@ update public.profiles set role = 'super_admin' where id = '<auth-user-id>';
 
 A null role has no admin access. On first sign-in the app creates a TOTP factor
 and shows a QR code; every later sign-in requires the 6-digit code. The app is
-private and sends `noindex` headers.
+auth-gated and sends `noindex` headers; in the Vercel project it is served under
+`/admin`. Sign-in and TOTP verification are rate-limited through the
+service-role-only `consume_rate_limit` RPC (per IP, per email, per IP+email and
+per user) and by Supabase Auth's own limits. Keep `RATE_LIMIT_SALT` set on the
+admin service.
 
 ## Tests
 
@@ -180,7 +200,7 @@ npm run build:admin
 
 The e2e suite needs the fixture applied and these environment variables loaded
 (the same values as `apps/web/.env.local`): `NEXT_PUBLIC_SUPABASE_URL`,
-`SUPABASE_SERVICE_ROLE_KEY`, `REVALIDATE_SECRET`.
+`SUPABASE_SECRET_KEY`, `REVALIDATE_SECRET`.
 
 Current results:
 
@@ -215,19 +235,52 @@ site updates without waiting for a webhook.
 
 ## Deployment
 
-- Vercel project root: `apps/web`. Set the public variables plus the server-only
-  variables above.
+The root `vercel.json` deploys both apps as services in one Vercel project:
+
+| Service | Root | Public path |
+| --- | --- | --- |
+| `web` | `apps/web` | `/` (catch-all) |
+| `admin` | `apps/admin` | `/admin` and `/admin/*` |
+
+`admin` is mounted under `/admin` with Next.js `basePath`, and it declares a
+service binding to `web` that injects `WEB_URL`. Server actions use that bound
+URL for `/api/revalidate`; they never use a hard-coded hostname. The binding is
+only available at runtime in functions, not during builds or in middleware.
+
+Both services use the root npm lockfile and their own workspace build script:
+`installCommand` is `cd ../.. && npm ci --include=dev`, and `buildCommand` is
+`cd ../.. && npm run build -w @innovasci/web` or
+`cd ../.. && npm run build -w @innovasci/admin`.
+
+- Set the Vercel Project Root Directory to the repository root. Vercel only
+  reads the root `vercel.json`, and service `root` paths are relative to it.
+- Set the public and server-only variables above on the Vercel project. Set
+  `NEXT_PUBLIC_SITE_URL` to the public production origin so canonical URLs and
+  CPMS "view public page" links are correct. Do not set `WEB_URL`; the `admin`
+  binding injects it at runtime.
+- Set Supabase Edge Function secrets with `supabase secrets set`. Revalidation
+  uses `SITE_URL` (public web origin) and `REVALIDATE_SECRET`; publish hooks use
+  `PUBLIC_APP_URL` (the same public web origin). Other functions read
+  `RATE_LIMIT_SALT`, `TRACK_VIEW_SALT`, `RESEND_API_KEY`
+  plus `RESEND_FROM`/`NEWSLETTER_FROM`, `SCAN_ENGINE_URL`/`SCAN_ENGINE_TOKEN`,
+  `TURNSTILE_SECRET` (or `TURNSTILE_SECRET_KEY`), `ISCF_API_URL`,
+  `ISCF_SIGNING_SECRET`, `ISCF_CALLBACK_SECRET`, `ADMIN_ACTION_TOKEN` and
+  `CRON_SECRET` as applicable. Supabase injects `SUPABASE_URL`,
+  `SUPABASE_PUBLISHABLE_KEYS` and `SUPABASE_SECRET_KEYS` automatically; the
+  functions fall back to `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`
+  when the new names are absent.
 - Apply `supabase/migrations` to the production project and run the seed only if
   the production catalogue should start empty.
 - Create the `public-media`, `private-documents`, `cv-uploads` and `submissions`
   buckets (migration `0400_storage.sql` does this when the storage schema is
   present).
-- Deploy `apps/admin` as a separate Vercel project on a private hostname. It sends
-  `X-Robots-Tag: noindex, nofollow` and `Cache-Control: no-store`.
+- The admin service sends `X-Robots-Tag: noindex, nofollow` and
+  `Cache-Control: no-store`, and the public `robots.txt` disallows `/admin`.
 - Create admin users in Supabase Auth, then set `profiles.role` to `super_admin`,
   `system_admin` or `content_admin`. A null role has no admin access.
 - Keep `auth.mfa.totp` enabled in Supabase. The app refuses CPMS pages and actions
   until the session reaches AAL2.
+- Use `vercel dev` locally to run both services together and inject `WEB_URL`.
 
 ## Security notes
 
@@ -235,8 +288,11 @@ site updates without waiting for a webhook.
   non-demo, non-archived rows.
 - CPMS requires a TOTP challenge for every role; password-only sessions cannot
   read or mutate admin data.
-- Service role is imported only from `@innovasci/db/service` (marked
-  `server-only`) and is never used in public render paths.
+- Admin sign-in and MFA verification fail closed when the `consume_rate_limit`
+  check cannot be performed, so a database error cannot bypass throttling.
+- The Supabase secret key is imported only from `@innovasci/db/service` (marked
+  `server-only`) and is never used in public render paths. The publishable key is
+  the only key that may reach the browser.
 - External platform URLs must be HTTPS (database check).
 - Analytics stores an aggregate `(platform_id, day, views)` row only.
 - Admin roles and approval rules are enforced by database triggers, not only by

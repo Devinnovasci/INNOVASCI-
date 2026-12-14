@@ -12,10 +12,37 @@ export function methodNotAllowed(): Response {
   return json({ error: "Method not allowed" }, 405);
 }
 
+function jsonDefault(name: string): string | undefined {
+  const raw = Deno.env.get(name);
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as { default?: unknown };
+    return typeof parsed.default === "string" ? parsed.default : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const KEY_ALIASES: Record<string, string> = {
+  SUPABASE_ANON_KEY: "SUPABASE_PUBLISHABLE_KEYS",
+  SUPABASE_SERVICE_ROLE_KEY: "SUPABASE_SECRET_KEYS",
+};
+
 export function requiredEnv(name: string): string {
-  const value = Deno.env.get(name);
+  const alias = KEY_ALIASES[name];
+  const value = (alias ? jsonDefault(alias) : undefined) ?? Deno.env.get(name);
   if (!value) throw new Error(`${name} is not configured`);
   return value;
+}
+
+/** Publishable key, falling back to the legacy anon key. */
+export function publishableKey(): string | undefined {
+  return jsonDefault("SUPABASE_PUBLISHABLE_KEYS") ?? Deno.env.get("SUPABASE_ANON_KEY");
+}
+
+/** Secret key, falling back to the legacy service role key. */
+export function secretKey(): string | undefined {
+  return jsonDefault("SUPABASE_SECRET_KEYS") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 }
 
 export function clientIp(request: Request): string {

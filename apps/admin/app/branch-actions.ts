@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
+import { revalidateWeb } from "@/lib/web-service";
 
 function text(form: FormData, key: string): string {
   const value = form.get(key);
@@ -41,22 +42,22 @@ function done(path: string, message: string): never {
   redirect(`${path}?ok=${encodeURIComponent(message)}`);
 }
 
+const BRANCH_PUBLIC_PATHS = [
+  "/branches",
+  "/research/iird",
+  "/pharmaceuticals",
+  "/technology/smart-agriculture-food-safety",
+  "/technology/ai-scientific-technologies",
+];
+
 async function refresh() {
   revalidatePath("/branches");
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  const secret = process.env.REVALIDATE_SECRET;
-  if (!secret) return;
-  try {
-    await fetch(`${base}/api/revalidate`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-revalidate-secret": secret },
-      body: JSON.stringify({ tags: ["branches", "nav"], paths: ["/branches"] }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(5000),
-    });
-  } catch {
-    // The local revalidatePath above still clears the admin cache.
-  }
+  await revalidateWeb(["branches", "nav", "home", "platforms"], [...BRANCH_PUBLIC_PATHS, "/", "/platforms"]);
+}
+
+async function refreshBranchPages() {
+  revalidatePath("/", "layout");
+  await revalidateWeb(["branches", "nav", "home", "platforms"], [...BRANCH_PUBLIC_PATHS, "/", "/platforms"]);
 }
 
 export async function createBranchCategory(form: FormData) {
@@ -272,7 +273,7 @@ export async function validateBranchExternalUrl(form: FormData) {
     data: { session },
   } = await supabase.auth.getSession();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   if (!session || !url || !key) fail(`/branches/${id}`, "A signed-in session is required");
 
   try {
@@ -321,7 +322,7 @@ export async function createBranchPage(form: FormData) {
   };
   const { error } = await supabase.from("pages").insert(insert);
   if (error) fail(`/branches/${branchId}/content`, error.message);
-  revalidatePath("/", "layout");
+  await refreshBranchPages();
   done(`/branches/${branchId}/content`, "Branch page created as a draft");
 }
 
@@ -343,7 +344,7 @@ export async function updateBranchPage(form: FormData) {
   if (!patch.title) fail(`/branches/${branchId}/content`, "Page title is required");
   const { error } = await supabase.from("pages").update(patch).eq("id", id);
   if (error) fail(`/branches/${branchId}/content`, error.message);
-  revalidatePath("/", "layout");
+  await refreshBranchPages();
   done(`/branches/${branchId}/content`, "Branch page saved");
 }
 
@@ -368,7 +369,7 @@ export async function createBranchNavItem(form: FormData) {
   };
   const { error } = await supabase.from("branch_nav_items").insert(insert);
   if (error) fail(`/branches/${branchId}/content`, error.message);
-  revalidatePath("/", "layout");
+  await refreshBranchPages();
   done(`/branches/${branchId}/content`, "Navigation item created as a draft");
 }
 
@@ -389,7 +390,7 @@ export async function updateBranchNavItem(form: FormData) {
   if (!patch.label) fail(`/branches/${branchId}/content`, "Navigation label is required");
   const { error } = await supabase.from("branch_nav_items").update(patch).eq("id", id);
   if (error) fail(`/branches/${branchId}/content`, error.message);
-  revalidatePath("/", "layout");
+  await refreshBranchPages();
   done(`/branches/${branchId}/content`, "Navigation item saved");
 }
 
@@ -400,6 +401,6 @@ export async function deleteBranchNavItem(form: FormData) {
   const id = text(form, "id");
   const { error } = await supabase.from("branch_nav_items").delete().eq("id", id);
   if (error) fail(`/branches/${branchId}/content`, error.message);
-  revalidatePath("/", "layout");
+  await refreshBranchPages();
   done(`/branches/${branchId}/content`, "Navigation item removed");
 }

@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { publishableKey, secretKey } from "../_shared/http.ts";
 
 const corsHeaders = {
   "access-control-allow-origin": "*",
@@ -34,8 +35,8 @@ Deno.serve(async (request) => {
   }
 
   const url = Deno.env.get("SUPABASE_URL");
-  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = publishableKey();
+  const serviceKey = secretKey();
   const authorization = request.headers.get("authorization");
   if (!url || !anonKey || !serviceKey || !authorization) {
     return new Response(JSON.stringify({ error: "Authentication is required" }), {

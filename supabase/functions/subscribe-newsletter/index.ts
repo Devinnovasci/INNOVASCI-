@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { secretKey } from "../_shared/http.ts";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const CONSENT_TEXT_VERSION = "media-insights-newsletter-v1";
@@ -60,7 +61,7 @@ Deno.serve(async (request) => {
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL") ?? "",
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    secretKey() ?? "",
     { auth: { persistSession: false } },
   );
   const bucket = await sha256(`${ip ?? "unknown"}|${Deno.env.get("TRACK_VIEW_SALT") ?? "newsletter"}`);

@@ -32,7 +32,8 @@ jobs:
       - run: npm run build:admin
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+      - run: node scripts/check-no-service-role.mjs apps/admin/.next/static
 
   database-and-e2e:
     name: Database, e2e and Lighthouse
@@ -66,8 +67,8 @@ jobs:
           eval "$(supabase status -o env | grep -E '^[A-Z0-9_]+=')"
           {
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
-            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=${PUBLISHABLE_KEY:-$ANON_KEY}"
+            echo "SUPABASE_SECRET_KEY=${SECRET_KEY:-$SERVICE_ROLE_KEY}"
             echo "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
             echo "REVALIDATE_SECRET=ci-revalidate-secret"
             echo "TRACK_VIEW_SALT=ci-view-salt"

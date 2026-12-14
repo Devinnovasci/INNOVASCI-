@@ -368,7 +368,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.scan-upload]
-verify_jwt = true
+verify_jwt = false
 
 [functions.revalidate-home]
 verify_jwt = false

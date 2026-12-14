@@ -104,7 +104,9 @@ test("marketplace route is 404 until CPMS points a row at it", async ({ page }) 
   expect(response?.status()).toBe(404);
 });
 
-test("CPMS is not exposed on the public domain", async ({ page }) => {
+test("the public web service does not serve CPMS routes", async ({ page }) => {
+  // On Vercel the top-level /admin rewrite sends this path to the admin service.
+  // The local Playwright server runs only the web service, so it returns 404.
   const response = await page.goto("/admin");
   expect(response?.status()).toBe(404);
 });

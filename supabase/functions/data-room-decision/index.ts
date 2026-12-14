@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { secretKey } from "../_shared/http.ts";
 
 function equal(left: string, right: string): boolean {
   if (left.length !== right.length) return false;
@@ -14,7 +15,7 @@ Deno.serve(async (request) => {
   let payload: { id?: string; decision?: string; tier?: number; days?: number; nda_required?: boolean; nda_signed?: boolean; note?: string };
   try { payload = await request.json(); } catch { return Response.json({ error: "Invalid request" }, { status: 400 }); }
   if (!payload.id || !["approved", "denied", "revoked"].includes(payload.decision ?? "")) return Response.json({ error: "Invalid request" }, { status: 400 });
-  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false } });
+  const supabase = createClient(Deno.env.get("SUPABASE_URL") ?? "", secretKey() ?? "", { auth: { persistSession: false } });
   const update: Record<string, unknown> = { status: payload.decision, decision_note: payload.note ?? null };
   if (payload.decision === "approved") Object.assign(update, { approved_tier: Math.min(3, Math.max(1, payload.tier ?? 1)), expires_at: new Date(Date.now() + Math.max(1, payload.days ?? 30) * 86400000).toISOString(), nda_required: payload.nda_required ?? true, nda_signed: payload.nda_signed ?? false, revoked_at: null, revoked_by: null });
   if (payload.decision === "revoked") update.revoked_at = new Date().toISOString();

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin } from "@/lib/auth";
+import { revalidateWeb } from "@/lib/web-service";
 
 function text(form: FormData, key: string): string {
   const value = form.get(key);
@@ -64,8 +65,8 @@ async function missingContentApprovals(
   return null;
 }
 
-function refresh() {
-  for (const path of [
+async function refresh() {
+  const paths = [
     "/",
     "/media-insights",
     "/media-insights/news",
@@ -76,9 +77,9 @@ function refresh() {
     "/media-insights/events",
     "/media-insights/press",
     "/media-insights/design-kit",
-  ]) {
-    revalidatePath(path);
-  }
+  ];
+  for (const path of paths) revalidatePath(path);
+  await revalidateWeb(["media", "nav", "research", "home", "platforms", "pipelines"], paths);
 }
 
 function jsonArray(form: FormData, key: string): unknown[] | null {
@@ -131,7 +132,7 @@ export async function createMediaContent(form: FormData) {
 
   const { error } = await supabase.from("content_items").insert(insert);
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Media content draft created");
 }
 
@@ -171,7 +172,7 @@ export async function updateMediaContent(form: FormData) {
 
   const { error } = await supabase.from("content_items").update(patch).eq("id", id);
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Media content saved");
 }
 
@@ -205,7 +206,7 @@ export async function requestMediaApprovals(form: FormData) {
     })),
   );
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Approvals requested");
 }
 
@@ -240,7 +241,7 @@ export async function decideMediaApproval(form: FormData) {
     })
     .eq("id", id);
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done(`Approval ${decision}`);
 }
 
@@ -257,7 +258,7 @@ export async function publishMediaContent(form: FormData) {
     .update({ status: "published", published_at: new Date().toISOString(), updated_by: user.id })
     .eq("id", id);
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Media content published");
 }
 
@@ -274,7 +275,7 @@ export async function createMediaRelation(form: FormData) {
     target_id: targetId,
   });
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Relationship added");
 }
 
@@ -282,7 +283,7 @@ export async function deleteMediaRelation(form: FormData) {
   const { supabase } = await requireAdmin();
   const { error } = await supabase.from("content_relations").delete().eq("id", text(form, "id"));
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Relationship removed");
 }
 
@@ -310,7 +311,7 @@ export async function upsertEventDetails(form: FormData) {
     { onConflict: "content_item_id" },
   );
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Event details saved");
 }
 
@@ -333,7 +334,7 @@ export async function upsertCoverageDetails(form: FormData) {
     { onConflict: "content_item_id" },
   );
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Coverage details saved");
 }
 
@@ -353,7 +354,7 @@ export async function createMediaAuthor(form: FormData) {
     updated_by: user.id,
   });
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Author created");
 }
 
@@ -365,7 +366,7 @@ export async function updateMediaAuthorStatus(form: FormData) {
     .update({ status: text(form, "status") as TableUpdate<"authors">["status"], updated_by: user.id })
     .eq("id", text(form, "id"));
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Author status saved");
 }
 
@@ -386,7 +387,7 @@ export async function createMediaCategory(form: FormData) {
     status: (text(form, "status") || "draft") as TableInsert<"content_categories">["status"],
   });
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Media category created");
 }
 
@@ -398,7 +399,7 @@ export async function updateMediaCategoryStatus(form: FormData) {
     .update({ status: text(form, "status") as TableUpdate<"content_categories">["status"] })
     .eq("id", text(form, "id"));
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Media category status saved");
 }
 
@@ -414,7 +415,7 @@ export async function grantApprovalScope(form: FormData) {
     { onConflict: "user_id,scope" },
   );
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Approval scope granted");
 }
 
@@ -441,7 +442,7 @@ export async function savePublicationPresentation(form: FormData) {
     ? await supabase.from("publication_media_presentation").update(payload).eq("id", existing.id)
     : await supabase.from("publication_media_presentation").insert({ ...payload, created_by: user.id });
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Publication media presentation saved");
 }
 
@@ -463,7 +464,7 @@ export async function requestPublicationVerification(form: FormData) {
     requested_by: user.id,
   });
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Metadata verification requested");
 }
 
@@ -485,7 +486,7 @@ export async function publishPublicationPresentation(form: FormData) {
     .update({ status: "published", updated_by: user.id })
     .eq("id", id);
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Publication media presentation published");
 }
 
@@ -506,6 +507,6 @@ export async function attachPressFile(form: FormData) {
     { onConflict: "content_item_id" },
   );
   if (error) fail(error.message);
-  refresh();
+  await refresh();
   done("Press or design file attached");
 }

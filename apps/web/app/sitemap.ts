@@ -12,18 +12,26 @@ import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 300;
 
+async function safeRows<T>(promise: Promise<T[]>): Promise<T[]> {
+  try {
+    return await promise;
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [entries, pipelineRows, researchRows, mediaRows, branchRows, aboutRows, benchmarkRows, collaborationRows, investorRows, careerRows] = await Promise.all([
-    getSitemapEntries(),
-    getPipelineSitemapRows(),
-    getResearchSitemapRows(),
-    getMediaSitemapRows(),
-    getBranchSitemapRows(),
-    getAboutSitemapRows(),
-    getBenchmarkSitemapRows(),
-    getCollaborationSitemapRows(),
-    getInvestorSitemapRows(),
-    getCareerSitemapRows(),
+    safeRows(getSitemapEntries()),
+    safeRows(getPipelineSitemapRows()),
+    safeRows(getResearchSitemapRows()),
+    safeRows(getMediaSitemapRows()),
+    safeRows(getBranchSitemapRows()),
+    safeRows(getAboutSitemapRows()),
+    safeRows(getBenchmarkSitemapRows()),
+    safeRows(getCollaborationSitemapRows()),
+    safeRows(getInvestorSitemapRows()),
+    safeRows(getCareerSitemapRows()),
   ]);
   const mediaStatic = [
     "/media-insights",

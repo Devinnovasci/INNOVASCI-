@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
+import { publicSiteBase } from "@/lib/public-site";
 import {
   BRANCH_DESTINATIONS,
   BRANCH_DESTINATION_LABELS,
@@ -28,7 +29,7 @@ export default async function BranchesAdminPage({
   ]);
   const categoryNames = new Map((categories.data ?? []).map((category) => [category.id, category.name]));
   const isSuper = profile.role === "super_admin";
-  const publicBase = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const publicBase = publicSiteBase();
 
   return (
     <div className="space-y-6">
