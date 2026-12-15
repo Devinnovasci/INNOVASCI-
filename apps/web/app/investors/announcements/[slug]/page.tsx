@@ -22,7 +22,7 @@ export default async function InvestorAnnouncementPage({ params }: { params: Par
   if (!item) notFound();
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-12 sm:px-6 lg:px-8">
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "NewsArticle", headline: item.title, datePublished: item.publicationDate, description: item.summary || undefined, publisher: { "@type": "Organization", name: "InnovaSci AI Labs" } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "NewsArticle", headline: item.title, datePublished: item.publicationDate, description: item.summary || undefined, publisher: { "@type": "Organization", name: "INNOVASCI" } }} />
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Investor Relations", href: "/investors" }, { label: "Announcements", href: "/investors/announcements" }, { label: item.title }]} />
       <article>
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{item.category.replaceAll("_", " ")}{item.publicationDate ? ` · ${item.publicationDate.slice(0, 10)}` : ""}</p>

@@ -29,7 +29,7 @@ You are the principal engineer building **Contact**: InnovaSci's central communi
 
 | # | Section | Data source |
 |---|---|---|
-| 01 | HERO ("Contact InnovaSci / Connect with InnovaSci AI Labs", CTAs Send an Inquiry → `#form`, Explore Partnerships → `/collaborations`) | `pages`/`page_sections` (`hero`) |
+| 01 | HERO ("Contact InnovaSci / Connect with INNOVASCI", CTAs Send an Inquiry → `#form`, Explore Partnerships → `/collaborations`) | `pages`/`page_sections` (`hero`) |
 | 02 | CONTACT OPTIONS (cards: General, Research & Scientific Collaboration, Technology & Platforms, Business & Commercialization, Partnerships, Media & Press, Careers) | `contact_categories` where `active` and `show_as_card`, ordered |
 | 03 | GENERAL INQUIRY form | `contact_categories` (form_variant `general`) + `contact_form_fields` |
 | 04 | RESEARCH & SCIENTIFIC COLLABORATION (scientific collaboration, joint research, academic collaboration, data and laboratory collaboration; CTA "Discuss Research Collaboration") | `page_sections` + category `research_collaboration` form |

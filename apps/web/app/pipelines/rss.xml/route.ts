@@ -41,7 +41,7 @@ export async function GET() {
 <channel>
   <title>${escapeXml(`Pipelines — ${SITE_NAME}`)}</title>
   <link>${escapeXml(absoluteUrl("/pipelines"))}</link>
-  <description>${escapeXml("Published research pipelines and programs from InnovaSci AI Labs.")}</description>
+  <description>${escapeXml("Published research pipelines and programs from INNOVASCI.")}</description>
   <language>en</language>
 ${items}
 </channel>

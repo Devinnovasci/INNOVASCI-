@@ -11,7 +11,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const params = await searchParams;
   const category = typeof params.category === "string" ? params.category : "";
-  return { title: category ? `${category.replaceAll("-", " ")} — Contact` : "Contact", description: "Contact InnovaSci AI Labs. Route research, technology, business, media, partnership and career inquiries.", alternates: { canonical: "/contact" }, robots: category ? { index: false, follow: true } : undefined };
+  return { title: category ? `${category.replaceAll("-", " ")} — Contact` : "Contact", description: "Contact INNOVASCI. Route research, technology, business, media, partnership and career inquiries.", alternates: { canonical: "/contact" }, robots: category ? { index: false, follow: true } : undefined };
 }
 
 function section(sections: ContactSection[], type: string) { return sections.find((item) => item.type === type); }
@@ -26,8 +26,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Sear
   return (
     <>
       <JsonLd data={{ "@context": "https://schema.org", "@graph": [
-        { "@type": "ContactPage", name: "Contact InnovaSci AI Labs", url: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai").replace(/\/$/, "")}/contact` },
-        { "@type": "Organization", name: "InnovaSci AI Labs", url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai", contactPoint: data.offices.filter((office) => office.email || office.phone).map((office) => ({ "@type": "ContactPoint", contactType: "customer service", email: office.email || undefined, telephone: office.phone || undefined, areaServed: office.address || undefined })) },
+        { "@type": "ContactPage", name: "Contact INNOVASCI", url: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai").replace(/\/$/, "")}/contact` },
+        { "@type": "Organization", name: "INNOVASCI", url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai", contactPoint: data.offices.filter((office) => office.email || office.phone).map((office) => ({ "@type": "ContactPoint", contactType: "customer service", email: office.email || undefined, telephone: office.phone || undefined, areaServed: office.address || undefined })) },
         { "@type": "FAQPage", mainEntity: data.faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) },
         { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Home", item: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai").replace(/\/$/, "")}/` }, { "@type": "ListItem", position: 2, name: "Contact", item: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai").replace(/\/$/, "")}/contact` }] },
       ] }} />

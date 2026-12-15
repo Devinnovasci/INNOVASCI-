@@ -706,7 +706,7 @@ where p.slug = 'investors'
 
 insert into public.seo_meta (content_type, content_id, title, description, canonical_path)
 select 'pages', p.id, 'Investor Relations',
-  'InnovaSci AI Labs investor relations: investment thesis, governance, announcements, reports, funding and secure data room.',
+  'INNOVASCI investor relations: investment thesis, governance, announcements, reports, funding and secure data room.',
   '/investors'
 from public.pages p where p.slug = 'investors'
 on conflict (content_type, content_id) do nothing;

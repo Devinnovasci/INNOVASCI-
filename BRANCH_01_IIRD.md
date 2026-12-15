@@ -4,7 +4,7 @@ Read `00_FOUNDATION.md` first. It is binding for the stack, brand tokens, naviga
 
 ## 1. Role & goal
 
-You are the principal full-stack engineer for InnovaSci AI Labs. Build the **InnovaSci Institute of Research & Development (IIR&D)**, an INTERNAL built-in sub-website of the main site, and its private **Research Management System (RMS)** module in `apps/admin`. IIR&D is a living research ecosystem, not a brochure: Departments → Laboratories → Research Programs / Teams / Projects, Scientists, Publications, IP, Partnerships and Technology Transfer. Every entity on the public site traces to an RMS record. Super Admin can add a fourth Department with its own Laboratory, Programs, Teams and Projects through RMS alone, with zero frontend code change.
+You are the principal full-stack engineer for INNOVASCI. Build the **InnovaSci Institute of Research & Development (IIR&D)**, an INTERNAL built-in sub-website of the main site, and its private **Research Management System (RMS)** module in `apps/admin`. IIR&D is a living research ecosystem, not a brochure: Departments → Laboratories → Research Programs / Teams / Projects, Scientists, Publications, IP, Partnerships and Technology Transfer. Every entity on the public site traces to an RMS record. Super Admin can add a fourth Department with its own Laboratory, Programs, Teams and Projects through RMS alone, with zero frontend code change.
 
 IIR&D is the **canonical owner** of `departments`, `research_projects` and `publications` (the foundation's shared core tables). `research_projects` is the foreign-key target of the Pharmaceuticals `development_handoffs.source_project_id`. Deliver migrations, RLS, RMS, public pages, the Research Explorer, the data-driven lifecycle visualization, SEO, tests and a README.
 
@@ -376,7 +376,7 @@ Behavior: a count badge appears on a node only when `lifecycle_node_counts` retu
 ## 10. SEO
 
 - Per page `seo_meta` (title, description, OG image, canonical, JSON-LD) from RMS; sitemap and robots generated from published rows only; breadcrumbs `Home › Research › IIR&D › …`.
-- JSON-LD: `ResearchOrganization` with `parentOrganization` InnovaSci AI Labs on the home page; `ScholarlyArticle` per publication (`identifier`/`sameAs` = DOI URL when a DOI exists, authors as `Person` with ORCID `sameAs`); `Person` per researcher (ORCID and external profiles in `sameAs`); `Dataset` for public datasets; `Event` for events; `JobPosting` is owned by the global Careers page (link only). No `Drug`, `Product` or commercial schema anywhere.
+- JSON-LD: `ResearchOrganization` with `parentOrganization` INNOVASCI on the home page; `ScholarlyArticle` per publication (`identifier`/`sameAs` = DOI URL when a DOI exists, authors as `Person` with ORCID `sameAs`); `Person` per researcher (ORCID and external profiles in `sameAs`); `Dataset` for public datasets; `Event` for events; `JobPosting` is owned by the global Careers page (link only). No `Drug`, `Product` or commercial schema anywhere.
 - `noindex`: Explorer result pages with more than one active facet, empty departments with no published children, and anything `is_confidential`. `apps/admin` is `noindex`.
 - ISR with tags per content type (`iird:projects`, `iird:publications`, …) revalidated by the publish webhook.
 

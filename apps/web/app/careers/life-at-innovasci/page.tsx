@@ -4,7 +4,7 @@ import { LifeGallery } from "@/components/careers";
 import { getCareersLanding } from "@/lib/careers";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Life at InnovaSci", description: "Research, AI, technology and laboratory life at InnovaSci AI Labs.", alternates: { canonical: "/careers/life-at-innovasci" } };
+export const metadata: Metadata = { title: "Life at InnovaSci", description: "Research, AI, technology and laboratory life at INNOVASCI.", alternates: { canonical: "/careers/life-at-innovasci" } };
 
 export default async function LifePage() {
   const { life } = await getCareersLanding();

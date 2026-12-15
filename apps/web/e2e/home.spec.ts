@@ -22,7 +22,7 @@ test("home renders the locked thirteen sections in order", async ({ page }) => {
     .locator("[data-home-section]")
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-home-section")));
   expect(sections).toEqual(LOCKED_SECTIONS);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("InnovaSci AI Labs");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("INNOVASCI");
 });
 
 test("navigation labels come from the locked database seed", async ({ page }) => {

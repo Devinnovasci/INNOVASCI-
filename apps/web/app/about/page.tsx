@@ -16,12 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const data = await getAboutData();
   const seo = data.seo;
   const intro = sectionForType(data, "company_intro");
-  const title = seo?.title?.trim() || "About InnovaSci AI Labs";
+  const title = seo?.title?.trim() || "About INNOVASCI";
   const description =
     seo?.description?.trim()
     || contentText(intro?.content, "body")
     || contentText(sectionForType(data, "hero")?.content, "statement")
-    || "Who InnovaSci AI Labs is, why it exists and how it is organized.";
+    || "Who INNOVASCI is, why it exists and how it is organized.";
   return {
     title,
     description,
@@ -33,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const data = await getAboutData();
   const seo = data.seo;
-  const title = seo?.title?.trim() || "About InnovaSci AI Labs";
+  const title = seo?.title?.trim() || "About INNOVASCI";
   const description =
     seo?.description?.trim()
     || contentText(sectionForType(data, "company_intro")?.content, "body")

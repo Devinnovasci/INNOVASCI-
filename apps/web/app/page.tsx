@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = home.seo?.title ?? SITE_NAME;
   const description =
     home.seo?.description ??
-    "InnovaSci AI Labs: published scientific platforms, pipelines and research programs.";
+    "INNOVASCI: published scientific platforms, pipelines and research programs.";
   return {
     title,
     description,

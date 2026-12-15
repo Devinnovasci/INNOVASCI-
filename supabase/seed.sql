@@ -322,7 +322,7 @@ select p.id, 'hero', 1,
   jsonb_build_object(
     'eyebrow', 'BRANCHES',
     'heading', 'Our Branches',
-    'body', 'Explore the education, research, technology, and commercialization ecosystem of InnovaSci AI Labs.'
+    'body', 'Explore the education, research, technology, and commercialization ecosystem of INNOVASCI.'
   ), 'published'
 from public.pages p
 where p.slug = 'branches'
@@ -351,7 +351,7 @@ where p.slug = 'branches'
 
 insert into public.seo_meta (content_type, content_id, title, description, canonical_path)
 select 'pages', p.id, 'Branches',
-  'Explore the education, research, technology, and commercialization ecosystem of InnovaSci AI Labs.',
+  'Explore the education, research, technology, and commercialization ecosystem of INNOVASCI.',
   '/branches'
 from public.pages p
 where p.slug = 'branches'

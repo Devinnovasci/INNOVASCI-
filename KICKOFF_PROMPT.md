@@ -1,6 +1,6 @@
 # KICKOFF PROMPT — paste this into the coding agent first
 
-You are a senior full-stack engineer. Build the InnovaSci AI Labs website.
+You are a senior full-stack engineer. Build the INNOVASCI website.
 
 **Stack (fixed):** Next.js (App Router, TypeScript) on Vercel, Supabase as the only backend (Postgres, Auth, RLS, Storage, Edge Functions). No other backend.
 

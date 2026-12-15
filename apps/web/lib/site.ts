@@ -1,4 +1,4 @@
-export const SITE_NAME = "InnovaSci AI Labs";
+export const SITE_NAME = "INNOVASCI";
 
 function resolveSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;

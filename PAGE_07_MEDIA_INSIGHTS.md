@@ -4,7 +4,7 @@ Read `00_FOUNDATION.md` first. It is binding for the stack, brand tokens, naviga
 
 ## 1. Role & goal
 
-You are the principal full-stack engineer for InnovaSci AI Labs. Build **Media & Insights**: InnovaSci's public knowledge, scientific communication, corporate communication, research-output, event and media-resource layer, governed by the private **Media & Insights Management System (MMS)** in `apps/admin`. It is never merely "news" (the label is locked: "Media & Insights", never "Media & News"). One Master Content Model underlies News, Insights, Blog, Media Coverage, Events and Press/Brand resources; Publications are a read-through view over the RMS Publication table. Every type has its own approval gate. Deliver migrations, RLS, MMS, public pages, search, SEO, tests and a README.
+You are the principal full-stack engineer for INNOVASCI. Build **Media & Insights**: InnovaSci's public knowledge, scientific communication, corporate communication, research-output, event and media-resource layer, governed by the private **Media & Insights Management System (MMS)** in `apps/admin`. It is never merely "news" (the label is locked: "Media & Insights", never "Media & News"). One Master Content Model underlies News, Insights, Blog, Media Coverage, Events and Press/Brand resources; Publications are a read-through view over the RMS Publication table. Every type has its own approval gate. Deliver migrations, RLS, MMS, public pages, search, SEO, tests and a README.
 
 ## 2. Route(s) & nav
 

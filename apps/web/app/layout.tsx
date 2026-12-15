@@ -20,7 +20,7 @@ export const metadata: Metadata = {
     template: `%s — ${SITE_NAME}`,
   },
   description:
-    "InnovaSci AI Labs: published scientific platforms, pipelines and research programs.",
+    "INNOVASCI: published scientific platforms, pipelines and research programs.",
   applicationName: SITE_NAME,
   icons: { icon: "/brand/innovasci-favicon.svg" },
   openGraph: {
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description:
-      "InnovaSci AI Labs: published scientific platforms, pipelines and research programs.",
+      "INNOVASCI: published scientific platforms, pipelines and research programs.",
     images: ["/brand/innovasci-icon.svg"],
   },
   robots: { index: true, follow: true },

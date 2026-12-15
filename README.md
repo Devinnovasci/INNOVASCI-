@@ -1,6 +1,6 @@
-# InnovaSci AI Labs — Platforms, Pipelines and Branch Sub-sites
+# INNOVASCI — Platforms, Pipelines and Branch Sub-sites
 
-This repository contains the first implementation phases of the InnovaSci AI Labs
+This repository contains the first implementation phases of the INNOVASCI
 website: the public **Platforms**, **Pipelines** and **Branch sub-site** modules,
 the private **CPMS**, **PMS** and branch content admin app in `apps/admin`, its
 Supabase schema/RLS/seed, and the automated checks around it. `00_FOUNDATION.pdf` is the binding specification.
@@ -140,6 +140,11 @@ Open http://localhost:3000/platforms.
 | `RATE_LIMIT_SALT` | server only | salt for public and CPMS rate-limit buckets |
 | `RESEND_API_KEY` | server only | Resend API key for transactional email |
 | `RESEND_FROM` | server only | verified Resend sender address |
+
+`DATABASE_URL` is intentionally not part of the app environment. The Next.js
+apps use Supabase's HTTP API with the URL and keys above. Migrations, fixtures
+and the CI database job connect directly through the Supabase CLI or `psql`
+using their own local or CI connection settings.
 
 `SUPABASE_SECRET_KEY` must hold the same secret key value that Supabase exposes
 to Edge Functions as `SUPABASE_SECRET_KEYS.default`; the apps and functions share

@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (!current) return { title: "About" };
   return {
     title: `${current.config.title} | About`,
-    description: `${current.config.title} — InnovaSci AI Labs. Published only from approved company records.`,
+    description: `${current.config.title} — INNOVASCI. Published only from approved company records.`,
     alternates: { canonical: `/about/${current.slug}` },
   };
 }

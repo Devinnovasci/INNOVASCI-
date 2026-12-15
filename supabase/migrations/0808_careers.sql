@@ -673,7 +673,7 @@ where p.slug = 'careers'
   and not exists (select 1 from public.page_sections s where s.page_id = p.id and s.type = v.type and s.archived_at is null);
 
 insert into public.seo_meta (content_type, content_id, title, description, canonical_path)
-select 'pages', p.id, 'Careers', 'Build the future of science with InnovaSci AI Labs.', '/careers'
+select 'pages', p.id, 'Careers', 'Build the future of science with INNOVASCI.', '/careers'
 from public.pages p where p.slug = 'careers'
 on conflict (content_type, content_id) do nothing;
 

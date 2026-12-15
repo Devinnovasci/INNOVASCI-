@@ -405,7 +405,7 @@ insert into public.page_sections (page_id, type, position, data, status)
 select p.id, v.type, v.position, v.data, 'published'
 from public.pages p
 cross join (values
-  ('hero', 1, jsonb_build_object('heading', 'Contact InnovaSci', 'body', 'Connect with InnovaSci AI Labs.', 'primary_cta_label', 'Send an Inquiry', 'primary_cta_href', '#form', 'secondary_cta_label', 'Explore Partnerships', 'secondary_cta_href', '/collaborations')),
+  ('hero', 1, jsonb_build_object('heading', 'Contact InnovaSci', 'body', 'Connect with INNOVASCI.', 'primary_cta_label', 'Send an Inquiry', 'primary_cta_href', '#form', 'secondary_cta_label', 'Explore Partnerships', 'secondary_cta_href', '/collaborations')),
   ('contact_options', 2, jsonb_build_object('heading', 'CONTACT OPTIONS')),
   ('general_inquiry', 3, jsonb_build_object('heading', 'GENERAL INQUIRY')),
   ('research_collaboration', 4, jsonb_build_object('heading', 'RESEARCH & SCIENTIFIC COLLABORATION', 'body', 'Scientific collaboration, joint research, academic collaboration, data and laboratory collaboration.', 'cta_label', 'Discuss Research Collaboration')),
@@ -422,7 +422,7 @@ where p.slug = 'contact'
   and not exists (select 1 from public.page_sections s where s.page_id = p.id and s.type = v.type and s.archived_at is null);
 
 insert into public.seo_meta (content_type, content_id, title, description, canonical_path)
-select 'pages', p.id, 'Contact', 'Contact InnovaSci AI Labs.', '/contact'
+select 'pages', p.id, 'Contact', 'Contact INNOVASCI.', '/contact'
 from public.pages p where p.slug = 'contact'
 on conflict (content_type, content_id) do nothing;
 

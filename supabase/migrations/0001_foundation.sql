@@ -1,4 +1,4 @@
--- InnovaSci AI Labs — shared foundation data layer.
+-- INNOVASCI — shared foundation data layer.
 -- Owner of: roles, profiles, pages/page_sections, revisions, approvals, media,
 -- audit log, SEO, contact routing, form submissions and the role helpers.
 -- Page prompts extend this file; they do not redefine these objects.

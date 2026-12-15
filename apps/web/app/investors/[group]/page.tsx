@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { group } = await params;
   if (!(group in INVESTOR_GROUP_ROUTES)) return { title: "Not found", robots: { index: false, follow: false } };
   const title = TITLES[group as InvestorGroupSlug];
-  return { title: `${title} — Investor Relations`, description: `${title} for InnovaSci AI Labs investor relations.`, alternates: { canonical: `/investors/${group}` } };
+  return { title: `${title} — Investor Relations`, description: `${title} for INNOVASCI investor relations.`, alternates: { canonical: `/investors/${group}` } };
 }
 
 export default async function InvestorGroupPage({ params }: { params: Params }) {

@@ -4,7 +4,7 @@ Read `00_FOUNDATION.md` first. It is binding for the stack, brand tokens, naviga
 
 ## 1. Role & goal
 
-You are the principal full-stack engineer for InnovaSci AI Labs. Build **Benchmarks**: InnovaSci's scientific AI evaluation and benchmarking infrastructure, where AI models, scientific models, agents, workflows and scientific systems are measured, compared, validated and tracked. It is managed through the private **Benchmark Management System (BMS)**, a submodule of the Custom Platform Management System (CPMS) in `apps/admin`. The label is locked as "BENCHMARKS", never "AI BENCHMARKS" (future types include simulation, workflow, agent, experimental and computational benchmarks). Benchmarks is scientific evaluation infrastructure, not merely "model performance". Deliver migrations, RLS, BMS, public pages, metrics/leaderboard/comparison, the submission and evaluation pipeline integration, SEO, tests and a README.
+You are the principal full-stack engineer for INNOVASCI. Build **Benchmarks**: InnovaSci's scientific AI evaluation and benchmarking infrastructure, where AI models, scientific models, agents, workflows and scientific systems are measured, compared, validated and tracked. It is managed through the private **Benchmark Management System (BMS)**, a submodule of the Custom Platform Management System (CPMS) in `apps/admin`. The label is locked as "BENCHMARKS", never "AI BENCHMARKS" (future types include simulation, workflow, agent, experimental and computational benchmarks). Benchmarks is scientific evaluation infrastructure, not merely "model performance". Deliver migrations, RLS, BMS, public pages, metrics/leaderboard/comparison, the submission and evaluation pipeline integration, SEO, tests and a README.
 
 ## 2. Route(s) & nav
 

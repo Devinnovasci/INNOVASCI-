@@ -7,7 +7,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Partner With InnovaSci",
-  description: "Start a scientific, technology or commercial collaboration with InnovaSci AI Labs.",
+  description: "Start a scientific, technology or commercial collaboration with INNOVASCI.",
   alternates: { canonical: "/collaborations/partner-with-us" },
 };
 

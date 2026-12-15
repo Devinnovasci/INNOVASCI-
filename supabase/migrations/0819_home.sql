@@ -459,7 +459,7 @@ insert into public.page_sections (page_id, type, position, data, status)
 select id, v.type, v.position, v.data, 'published'
 from public.pages p
 cross join (values
-  ('hero', 1, '{"heading":"InnovaSci AI Labs","body":"Scientific platforms, pipelines and research programs, published only after approval.","primary_cta_label":"Explore Platforms","primary_cta_href":"/platforms","secondary_cta_label":"Explore Pipelines","secondary_cta_href":"/pipelines"}'::jsonb),
+  ('hero', 1, '{"heading":"INNOVASCI","body":"Scientific platforms, pipelines and research programs, published only after approval.","primary_cta_label":"Explore Platforms","primary_cta_href":"/platforms","secondary_cta_label":"Explore Pipelines","secondary_cta_href":"/pipelines"}'::jsonb),
   ('about_teaser', 2, '{"heading":"ABOUT INNOVASCI","body":"The company, its science and the people building it."}'::jsonb),
   ('ecosystem', 3, '{"heading":"SCIENTIFIC ECOSYSTEM","body":"Education, research and development, technology and commercialization."}'::jsonb),
   ('platforms_teaser', 4, '{"heading":"PLATFORMS","body":"Published scientific, compute, laboratory and AI model platforms."}'::jsonb),
@@ -477,6 +477,6 @@ where p.slug = 'home'
 on conflict (page_id, position) where archived_at is null do nothing;
 
 insert into public.seo_meta (content_type, content_id, title, description, canonical_path)
-select 'pages', id, 'InnovaSci AI Labs', 'Scientific platforms, pipelines and research programs.', '/'
+select 'pages', id, 'INNOVASCI', 'Scientific platforms, pipelines and research programs.', '/'
 from public.pages where slug = 'home'
 on conflict (content_type, content_id) do nothing;

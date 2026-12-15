@@ -113,7 +113,7 @@ on conflict (content_item_id) do update set
 insert into public.event_items
   (content_item_id, event_type, organizer, starts_at, ends_at, timezone, location, speakers,
    registration_url, recording_url, slides_resources_url, event_status)
-select ci.id, v.event_type, 'InnovaSci AI Labs', now() + (v.start_days || ' days')::interval,
+select ci.id, v.event_type, 'INNOVASCI', now() + (v.start_days || ' days')::interval,
   now() + (v.end_days || ' days')::interval, 'UTC', v.location,
   v.speakers::jsonb, v.registration_url, v.recording_url, v.slides_resources_url,
   v.event_status::public.event_status

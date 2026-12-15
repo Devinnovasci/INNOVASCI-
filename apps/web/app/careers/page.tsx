@@ -9,9 +9,9 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Careers",
-  description: "Build the future of science with InnovaSci AI Labs. Explore jobs, research opportunities, internships and fellowships.",
+  description: "Build the future of science with INNOVASCI. Explore jobs, research opportunities, internships and fellowships.",
   alternates: { canonical: "/careers" },
-  openGraph: { title: "Careers at InnovaSci AI Labs", description: "Build the future of science with InnovaSci.", url: "/careers", type: "website" },
+  openGraph: { title: "Careers at INNOVASCI", description: "Build the future of science with InnovaSci.", url: "/careers", type: "website" },
 };
 
 function section(sections: CareerSection[], type: string) { return sections.find((item) => item.type === type); }
@@ -29,7 +29,7 @@ export default async function CareersPage() {
 
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: "InnovaSci AI Labs", url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai" }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "Organization", name: "INNOVASCI", url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai" }} />
       <section className="bg-brand-navy text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Careers" }]} />

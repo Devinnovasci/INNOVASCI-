@@ -4,7 +4,7 @@ Read `00_FOUNDATION.md` first. It is binding for the stack, brand tokens, naviga
 
 ## 1. Role & goal
 
-You are the principal full-stack engineer for InnovaSci AI Labs. Build **Branches**: a dynamic organizational and platform discovery layer, governed by the private **Branches & Platforms Management System (BPMS)** in `apps/admin`. It is never a static directory. The page shows three locked categories and the entities inside them, and it must correctly distinguish InnovaSci's independent, externally launched platforms (ISOU, ISOA) from its built-in internal sub-websites (IIR&D, IAI&ST, Pharmaceuticals, ISA&FS). Super Admin manages categories, entities, routing, launch behavior, media, visibility, content and analytics without a developer. Deliver migrations, RLS, BPMS, the public landing page, mega-menu data, SEO, tests and a README.
+You are the principal full-stack engineer for INNOVASCI. Build **Branches**: a dynamic organizational and platform discovery layer, governed by the private **Branches & Platforms Management System (BPMS)** in `apps/admin`. It is never a static directory. The page shows three locked categories and the entities inside them, and it must correctly distinguish InnovaSci's independent, externally launched platforms (ISOU, ISOA) from its built-in internal sub-websites (IIR&D, IAI&ST, Pharmaceuticals, ISA&FS). Super Admin manages categories, entities, routing, launch behavior, media, visibility, content and analytics without a developer. Deliver migrations, RLS, BPMS, the public landing page, mega-menu data, SEO, tests and a README.
 
 ## 2. Route(s) & nav
 
@@ -49,7 +49,7 @@ Hard rules:
 
 | # | Section | Data source |
 |---|---|---|
-| 01 | HERO: "Our Branches" / "Explore the education, research, technology, and commercialization ecosystem of InnovaSci AI Labs." (sample text; stored as CMS copy, not hard-coded) | `pages` / `page_sections` (type `hero`) |
+| 01 | HERO: "Our Branches" / "Explore the education, research, technology, and commercialization ecosystem of INNOVASCI." (sample text; stored as CMS copy, not hard-coded) | `pages` / `page_sections` (type `hero`) |
 | 02 | EDUCATION (category intro + entity cards) | `branch_categories`, `branches` |
 | 03 | RESEARCH & DEVELOPMENT | same |
 | 04 | TECHNOLOGY & COMMERCIALIZATION | same |

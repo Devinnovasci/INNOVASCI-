@@ -10,7 +10,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Investor Relations",
-  description: "InnovaSci AI Labs investor relations: investment thesis, governance, announcements, reports, funding and secure data room.",
+  description: "INNOVASCI investor relations: investment thesis, governance, announcements, reports, funding and secure data room.",
   alternates: { canonical: "/investors" },
   openGraph: { title: "Investor Relations", description: "Building the infrastructure for AI-powered scientific discovery, technology development, and intelligent commercialization.", url: "/investors", type: "website" },
 };
@@ -46,7 +46,7 @@ export default async function InvestorsPage() {
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "Organization",
-        name: "InnovaSci AI Labs",
+        name: "INNOVASCI",
         url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai",
         logo: `${(process.env.NEXT_PUBLIC_SITE_URL ?? "https://innovasci.ai").replace(/\/$/, "")}/brand/innovasci-logo.svg`,
       }} />

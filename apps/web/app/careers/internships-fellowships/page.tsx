@@ -5,7 +5,7 @@ import { JobList } from "@/components/careers";
 import { searchJobs } from "@/lib/careers";
 
 export const revalidate = 300;
-export const metadata: Metadata = { title: "Internships & Fellowships", description: "Internship and fellowship opportunities at InnovaSci AI Labs.", alternates: { canonical: "/careers/internships-fellowships" } };
+export const metadata: Metadata = { title: "Internships & Fellowships", description: "Internship and fellowship opportunities at INNOVASCI.", alternates: { canonical: "/careers/internships-fellowships" } };
 
 export default async function EarlyCareersPage() {
   const result = await searchJobs({ page: 1 });
