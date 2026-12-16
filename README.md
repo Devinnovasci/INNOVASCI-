@@ -32,6 +32,10 @@ Supabase schema/RLS/seed, and the automated checks around it. `00_FOUNDATION.pdf
   headers, platform registry and editor, capabilities, sub-components,
   logo/thumbnail selection, media library upload, categories, relationships,
   approval queue, revisions, audit and aggregate analytics.
+- Super Admin-only `/team` page for creating or inviting System Admins and
+  Content Admins, assigning roles, and revoking administrator access. All three
+  roles use the same CPMS login; the role changes the navigation and the
+  server-side guards.
 - `/pipelines` landing with database-driven platform sections, stage progress,
   active and featured programs, ecosystem and partnership CTAs.
 - Pipeline hub, domain and program routes with per-platform stage templates,

@@ -23,11 +23,13 @@ const links = [
   { href: "/revisions", label: "Revisions" },
   { href: "/analytics", label: "Analytics" },
   { href: "/audit", label: "Audit" },
+  { href: "/team", label: "Team & Access" },
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { profile, user } = await requireAdmin();
   const visible = links.filter((link) => {
+    if (link.href === "/team") return profile.role === "super_admin";
     if (link.href === "/audit") return profile.role !== "content_admin";
     if (link.href === "/relationships") return profile.role !== "content_admin";
     return true;

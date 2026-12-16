@@ -62,6 +62,14 @@ MFA, `X-Robots-Tag: noindex`, and database-enforced role rules. Create an Auth u
 `profiles.role`. The media library uploads to the `public-media` bucket and the
 profile editor selects logo/thumbnail assets from it.
 
+Super Admin also has `/team` (Team & Access) to create an Auth user with a
+temporary password or invite one by email, assign `system_admin` or
+`content_admin`, change roles and revoke access. All three roles use the same
+CPMS `/login`; there are no separate role subdomains. The overview page shows
+the signed-in role's workspace links, and the team page includes the capability
+matrix. Super Admin already has full override and does not need another account
+to perform System Admin or Content Admin work.
+
 ## Pipelines
 
 PAGE_04 is implemented. Public routes live under `apps/web/app/pipelines`, with
