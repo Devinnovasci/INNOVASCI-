@@ -17,6 +17,34 @@ export default async function OverviewPage() {
 
   const rows = platforms.data ?? [];
   const count = (status: string) => rows.filter((row) => row.status === status).length;
+  const roleName = profile.role.replaceAll("_", " ");
+  const roleSummary =
+    profile.role === "super_admin"
+      ? "You have full CPMS access. You can publish, approve, manage access and do every System Admin and Content Admin task before those accounts exist."
+      : profile.role === "system_admin"
+        ? "Your workspace is operational: analytics, audit and read-only content review. Content editing and publishing stay with Super Admin and Content Admin."
+        : "Your workspace is content operations: create drafts, upload media and submit for review. Publishing, approvals, relationships and audit stay with Super Admin.";
+  const quickLinks =
+    profile.role === "super_admin"
+      ? [
+          { href: "/team", label: "Create or invite administrators" },
+          { href: "/approvals", label: "Open approvals" },
+          { href: "/revisions", label: "Review revisions" },
+          { href: "/audit", label: "Open audit log" },
+        ]
+      : profile.role === "system_admin"
+        ? [
+            { href: "/analytics", label: "Open analytics" },
+            { href: "/audit", label: "Open audit log" },
+            { href: "/research", label: "Research health" },
+            { href: "/benchmarks", label: "Benchmark operations" },
+          ]
+        : [
+            { href: "/home", label: "Edit Home drafts" },
+            { href: "/about", label: "Edit About drafts" },
+            { href: "/platforms", label: "Edit platform drafts" },
+            { href: "/media", label: "Open media library" },
+          ];
 
   return (
     <div className="space-y-8">
@@ -26,6 +54,28 @@ export default async function OverviewPage() {
           Public visibility is driven by record status. Drafts never leave the admin domain.
         </p>
       </div>
+
+      <section className="rounded-lg border border-line bg-white p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Your workspace</p>
+            <h2 className="mt-1 text-lg font-semibold capitalize text-ink">{roleName}</h2>
+          </div>
+          <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink">
+            {roleName}
+          </span>
+        </div>
+        <p className="mt-2 max-w-4xl text-sm text-ink-muted">{roleSummary}</p>
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {quickLinks.map((link) => (
+            <li key={link.href}>
+              <Link className="inline-flex rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold text-brand-deep hover:border-brand-deep" href={link.href}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
