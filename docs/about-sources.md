@@ -82,3 +82,27 @@ Platform and branch text in public About content is rewritten in our own words
 from the rows above. No numbers, clients, results, capabilities or integrations are
 added. Where the repo gives no description (ModelGateway tagline, ISOA), the name
 only is used.
+
+## Content written in Phase 4
+
+All Phase 4 prose is new, written from the owner FACTS and the repo records above.
+No sentence is copied from the repo, and no claim is added.
+
+| Content | Source of every fact in it |
+| --- | --- |
+| Hero eyebrow "AI-Powered Research and Development" | Owner FACTS: AI-powered research and development |
+| Hero heading (tagline) | Owner FACTS: tagline, verbatim |
+| Hero statement | Owner FACTS: AI methods, three domains, own platforms |
+| Hero visual steps Education, Research, Technology, Commercialisation, Impact | `supabase/seed.sql` story stages (Expansion lists Education, Research, Technology Commercialization); Education branch in `branches` |
+| Company introduction body and long body | Owner FACTS: enterprise, three domains, method list, own platforms and pipelines, commercialisation of products and platforms |
+| What We Build, Biotechnology card | Owner FACTS: AI-Powered Drug Discovery; LifeSynthara from `supabase/seed.sql:16` |
+| What We Build, Agritechnology card | Owner FACTS: seed development, cross-breeding, biological crop protection and nutrition; AgriIntelliX from `supabase/seed.sql:22` |
+| What We Build, Clean Technology and Advanced Materials card | Owner FACTS: photovoltaic materials R&D, energy storage R&D. No platform is named because no platform record covers it |
+| What We Build, Commercialisation card | Owner FACTS: commercialisation of products and platforms; `/branches` route exists |
+| Closing call to action | Routes `/contact` and `/collaborations`, both verified 200 |
+| Statistics pack (not inserted) | Owner FACTS: 3 domains, 7 programmes. Platform count left out because the repo has 7 rows and the owner names 6 |
+| Organisation subtitle | Owner-approved Governing Principle, verbatim |
+
+Routes checked for every link in this content: `/platforms`, `/research`,
+`/collaborations`, `/contact`, `/media-insights`, `/branches`. All return 200 in the
+local production build.

@@ -234,11 +234,13 @@ function PeopleCards({ people }: { people: AboutPerson[] }) {
   );
 }
 
-function BranchLanes({ data }: { data: AboutData }) {
+function BranchLanes({ data, view = "organization" }: { data: AboutData; view?: "organization" | "ecosystem" }) {
   if (data.branches.length === 0) {
     return (
       <SectionNote>
-        The organization view is generated from published Branches records. No branch is published yet.
+        {view === "ecosystem"
+          ? "The ecosystem view is generated from published platform and branch records. No branch is published yet."
+          : "The organization view is generated from published Branches records. No branch is published yet."}
       </SectionNote>
     );
   }
@@ -550,7 +552,7 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
     }));
     return (
       <div id="technology-ecosystem" className="scroll-mt-24 space-y-6">
-        <BranchLanes data={data} />
+        <BranchLanes data={data} view="ecosystem" />
         {nodes.length > 0 ? (
           <RelationshipGraph nodes={nodes} edges={edges} categories={categories} />
         ) : (

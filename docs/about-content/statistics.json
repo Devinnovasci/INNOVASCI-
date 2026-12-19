@@ -1,0 +1,16 @@
+{
+  "title": "INNOVASCI at a glance",
+  "subtitle": null,
+  "content": {
+    "items": [
+      {
+        "value": "3",
+        "label": "Research domains"
+      },
+      {
+        "value": "7",
+        "label": "AI-powered R&D programmes"
+      }
+    ]
+  }
+}

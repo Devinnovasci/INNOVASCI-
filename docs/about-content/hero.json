@@ -1,0 +1,24 @@
+{
+  "title": "About INNOVASCI",
+  "subtitle": null,
+  "content": {
+    "eyebrow": "AI-Powered Research and Development",
+    "heading": "Intelligence for Life, Innovation for Tomorrow",
+    "statement": "INNOVASCI develops artificial-intelligence methods and scientific platforms for research and development in biotechnology, agritechnology, and clean technology and advanced materials.",
+    "visual_steps": [
+      "Education",
+      "Research",
+      "Technology",
+      "Commercialisation",
+      "Impact"
+    ],
+    "primary_cta": {
+      "label": "Explore Our Platforms",
+      "href": "/platforms"
+    },
+    "secondary_cta": {
+      "label": "Explore Our Research",
+      "href": "/research"
+    }
+  }
+}

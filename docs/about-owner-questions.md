@@ -9,7 +9,9 @@ Your FACTS name six platforms: LifeSynthara, AgriIntelliX, ISCF, LabSynape,
 ModelForge, ModelGateway. The repo seeds a seventh, InnovaSci Virtual Labs™
 (`supabase/seed.sql:50`, listed in `PAGE_03_PLATFORMS.pdf`).
 Blocked: the "number of platforms" statistic.
-Meanwhile: statistics will show 3 domains and 7 AI-powered R&D programmes only.
+Verified locally: `platforms` holds 7 rows, the six you name plus InnovaSci
+Virtual Labs™. Meanwhile: statistics will show 3 domains and 7 AI-powered R&D
+programmes only, and no platform count.
 Say which count is correct and I will add the platform statistic.
 
 ## Q2. "Factories" in the Governing Principle
@@ -109,5 +111,40 @@ These sections will render nothing publicly until you supply confirmed records:
 
 The five story stages are confirmed but undated. They can be published as
 undated stages; the timeline will show the stage label without a year.
+Verified: the publish guard requires `event_date` only for `kind = 'milestone'`
+(`0804_about.sql:254`). A `kind = 'story'` row with a `stage_label` and no date
+publishes without error.
 Question: is an undated timeline acceptable publicly, or should the story section
 stay hidden until dates exist?
+
+## Q13. Statistics cannot sit after the call to action
+
+`statistics` content (3 domains, 7 programmes) is ready in
+`docs/about-content/statistics.json`. The 18 locked positions end with the call to
+action at position 18, and you asked that the call to action stay last.
+To show statistics, a new section must go before the CTA, which means changing
+locked order or adding an unnumbered slot.
+Meanwhile: no statistics section exists in the database.
+Needed from you: approve a position (for example between Impact and Milestones),
+or drop the statistics section.
+
+## Q14. Stock images are not included
+
+No licensed stock image was obtained: no stock API key, and Pexels and Pixabay
+block automated access. I did not scrape.
+Meanwhile: gradient fallbacks are live and no image field is set.
+Needed from you: either an API key, or the files per
+`docs/about-image-credits.md`.
+
+## Q15. Section title spelling
+
+I wrote the Organisation section title in British spelling. Your Governing
+Principle, shown as that section's subtitle, uses "organization" (American).
+Question: keep "Organisation", or switch the title to "Organization" to match the
+principle and the existing repo labels?
+
+## Q16. Company introduction heading
+
+The section title is "Who we are" and the introduction body follows it. I removed
+the separate content heading because it repeated the title word for word.
+Say if you want a different heading inside the section.

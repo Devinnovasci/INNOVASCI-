@@ -37,7 +37,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       title,
       description,
       url: `/about/${current.slug}`,
-      images: [{ url: "/images/about/og-about.webp", alt: `${current.config.title} — INNOVASCI` }],
     },
     twitter: { card: "summary_large_image", title, description },
   };

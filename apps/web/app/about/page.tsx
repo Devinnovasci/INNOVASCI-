@@ -8,8 +8,6 @@ import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 export const revalidate = 300;
 
-const OG_FALLBACK = "/images/about/og-about.webp";
-
 function contentText(value: unknown, key: string): string | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const item = (value as Record<string, unknown>)[key];
@@ -31,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     || contentText(sectionForType(data, "hero")?.content, "statement")
     || "Who INNOVASCI is, why it exists and how it is organized.";
   const canonical = typeof seo?.canonical_path === "string" && seo.canonical_path ? seo.canonical_path : "/about";
-  const image = data.ogImageUrl ?? OG_FALLBACK;
+  const image = data.ogImageUrl;
   return {
     title,
     description,
@@ -42,9 +40,14 @@ export async function generateMetadata(): Promise<Metadata> {
       title,
       description,
       url: canonical,
-      images: [{ url: image, alt: `${title} — ${SITE_NAME}` }],
+      ...(image ? { images: [{ url: image, alt: `${title} — ${SITE_NAME}` }] } : {}),
     },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(image ? { images: [image] } : {}),
+    },
     robots: seo?.noindex ? { index: false, follow: false } : undefined,
   };
 }
