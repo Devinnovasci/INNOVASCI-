@@ -25,10 +25,21 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { section } = await params;
   const current = subpage(section);
   if (!current) return { title: "About" };
+  const title = `${current.config.title} | About`;
+  const description = `${current.config.title} — INNOVASCI. Published only from approved company records.`;
   return {
-    title: `${current.config.title} | About`,
-    description: `${current.config.title} — INNOVASCI. Published only from approved company records.`,
+    title,
+    description,
     alternates: { canonical: `/about/${current.slug}` },
+    openGraph: {
+      type: "website",
+      siteName: "INNOVASCI",
+      title,
+      description,
+      url: `/about/${current.slug}`,
+      images: [{ url: "/images/about/og-about.webp", alt: `${current.config.title} — INNOVASCI` }],
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 

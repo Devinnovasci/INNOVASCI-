@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -15,10 +16,19 @@ import {
 import type { GraphCategory, GraphEdgeInput, GraphNodeInput } from "@/lib/graph";
 import { SITE_NAME } from "@/lib/site";
 import { Breadcrumbs, type Crumb } from "./breadcrumbs";
-import { EmptyState } from "./empty-state";
 import { RelationshipGraph } from "./relationship-graph";
 
-const TEASER_PREFIXES = ["/platforms", "/research", "/collaborations", "/media-insights", "/branches"];
+const TEASER_PREFIXES = [
+  "/platforms",
+  "/research",
+  "/collaborations",
+  "/media-insights",
+  "/branches",
+  "/pipelines",
+  "/contact",
+];
+
+const HTTPS_HREF = /^https:\/\/[^\s]+$/i;
 
 function content(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
@@ -46,7 +56,81 @@ function cta(source: Record<string, unknown>, key: string): { label: string; hre
   const value = content(source[key]);
   const label = text(value, "label");
   const href = text(value, "href");
-  return label && href.startsWith("/") && !href.startsWith("//") ? { label, href } : null;
+  if (!label || !href) return null;
+  const internal = href.startsWith("/") && !href.startsWith("//");
+  return internal || HTTPS_HREF.test(href) ? { label, href } : null;
+}
+
+function isExternalHref(href: string): boolean {
+  return HTTPS_HREF.test(href);
+}
+
+function SmartLink({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  if (isExternalHref(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+type AboutImageData = { src: string; alt: string };
+
+function imageData(value: unknown): AboutImageData | null {
+  const record = content(value);
+  const src = text(record, "src");
+  const alt = text(record, "alt");
+  return src && alt ? { src, alt } : null;
+}
+
+function imagesData(source: Record<string, unknown>): AboutImageData[] {
+  const list = source.images;
+  if (Array.isArray(list)) {
+    return list.flatMap((item) => {
+      const parsed = imageData(item);
+      return parsed ? [parsed] : [];
+    });
+  }
+  const single = imageData(source.image);
+  return single ? [single] : [];
+}
+
+function AboutImage({
+  image,
+  sizes,
+  priority = false,
+  className = "object-cover",
+}: {
+  image: AboutImageData;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  return (
+    <Image
+      src={image.src}
+      alt={image.alt}
+      fill
+      sizes={sizes}
+      priority={priority}
+      className={className}
+    />
+  );
 }
 
 function safeHref(href: string, prefixes = TEASER_PREFIXES): string | null {
@@ -67,6 +151,12 @@ function dateLabel(value: string | null, precision: string | null): string | nul
   if (precision === "year") return value.slice(0, 4);
   if (precision === "month") return value.slice(0, 7);
   return value;
+}
+
+function SectionNote({ children }: { children: ReactNode }) {
+  return (
+    <p className="border-l-2 border-line pl-4 text-sm leading-relaxed text-ink-muted">{children}</p>
+  );
 }
 
 function SectionShell({
@@ -93,19 +183,18 @@ function SectionShell({
       <h2 id={`about-${type}-heading`} className="text-2xl font-semibold text-ink sm:text-3xl">
         {heading}
       </h2>
-      {section?.subtitle ? <p className="mt-2 max-w-measure text-base text-ink-muted">{section.subtitle}</p> : null}
+      {section?.subtitle ? (
+        <p className="mt-2 max-w-measure whitespace-pre-line text-base text-ink-muted">{section.subtitle}</p>
+      ) : null}
       <div className="mt-5">{children}</div>
     </section>
   );
 }
 
-function PeopleCards({ people, emptyTitle = "No published items yet" }: { people: AboutPerson[]; emptyTitle?: string }) {
+function PeopleCards({ people }: { people: AboutPerson[] }) {
   if (people.length === 0) {
     return (
-      <EmptyState
-        title={emptyTitle}
-        message="People appear only after their profile and consent are published."
-      />
+      <SectionNote>People profiles appear only after the person record and consent are published.</SectionNote>
     );
   }
   return (
@@ -148,10 +237,9 @@ function PeopleCards({ people, emptyTitle = "No published items yet" }: { people
 function BranchLanes({ data }: { data: AboutData }) {
   if (data.branches.length === 0) {
     return (
-      <EmptyState
-        title="Organization will be published once confirmed"
-        message="The organization view is generated from published Branches records, never from a second org chart."
-      />
+      <SectionNote>
+        The organization view is generated from published Branches records. No branch is published yet.
+      </SectionNote>
     );
   }
   return (
@@ -219,7 +307,7 @@ function PresenceMap({ rows }: { rows: AboutPresence[] }) {
 
 function MetricCards({ metrics }: { metrics: AboutImpactMetric[] }) {
   if (metrics.length === 0) {
-    return <EmptyState title="Impact data will be published once verified" message="Every metric requires an as-of date and a source note before publication." />;
+    return <SectionNote>Impact metrics appear only when a figure has an as-of date and a source note.</SectionNote>;
   }
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -241,7 +329,7 @@ function MetricCards({ metrics }: { metrics: AboutImpactMetric[] }) {
 
 function MilestoneList({ milestones }: { milestones: AboutMilestone[] }) {
   if (milestones.length === 0) {
-    return <EmptyState title="No published items yet" message="Milestones appear only after a confirmed date and approval." />;
+    return <SectionNote>Milestones appear only after a confirmed date and approval.</SectionNote>;
   }
   return (
     <ol className="space-y-4 border-l border-line pl-5">
@@ -265,10 +353,9 @@ function PlatformGrid({ data, limit = 8 }: { data: AboutData; limit?: number }) 
   const platforms = data.platformMenu.flatMap((category) => category.platforms).slice(0, limit);
   if (platforms.length === 0) {
     return (
-      <EmptyState
-        title="Technology will be published once confirmed"
-        message="Platform records appear here only after publication. ModelForge and ModelGateway remain standalone entries."
-      />
+      <SectionNote>
+        Platform records appear here once they are published. ModelForge and ModelGateway remain standalone entries.
+      </SectionNote>
     );
   }
   return (
@@ -290,10 +377,9 @@ function ResearchTeaser({ data }: { data: AboutData }) {
   const projects = data.researchProjects.slice(0, 2);
   if (departments.length === 0 && projects.length === 0) {
     return (
-      <EmptyState
-        title="Research will be published once confirmed"
-        message="Research departments and projects are teasers only. Their authoritative detail lives on the Research site."
-      />
+      <SectionNote>
+        Research departments and projects are teasers only. Their authoritative detail lives on the Research site.
+      </SectionNote>
     );
   }
   return (
@@ -320,7 +406,7 @@ function ResearchTeaser({ data }: { data: AboutData }) {
 
 function NewsTeaser({ data }: { data: AboutData }) {
   if (data.news.length === 0) {
-    return <EmptyState title="No published news yet" message="News and insights appear here only after publication." />;
+    return <SectionNote>News and insights appear here once they are published.</SectionNote>;
   }
   const hrefFor = (item: AboutData["news"][number]): string => {
     const map: Record<string, string> = {
@@ -357,10 +443,11 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
     const long = text(body, "long_body");
     const areas = strings(body, "primary_areas");
     if (!heading && !short && !long && areas.length === 0) {
-      return <EmptyState title="Company profile will be published once approved" message="The company introduction is CMS-managed and stays empty until approved." />;
+      return <SectionNote>The company introduction has not been published yet.</SectionNote>;
     }
     return (
       <div className="space-y-5">
+        {heading ? <h3 className="text-xl font-semibold text-ink">{heading}</h3> : null}
         {short ? <p className="max-w-measure text-base leading-relaxed text-ink-muted">{short}</p> : null}
         {long ? <p className="max-w-measure whitespace-pre-line text-base leading-relaxed text-ink-muted">{long}</p> : null}
         {areas.length > 0 ? (
@@ -375,14 +462,18 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
   if (type === "mission" || type === "vision") {
     const bodyText = text(body, "body") || text(body, "statement");
     if (!bodyText) {
-      return <EmptyState title={`${type === "mission" ? "Mission" : "Vision"} will be published once approved`} message="This statement is CMS-managed and never invented." />;
+      return (
+        <SectionNote>
+          The {type === "mission" ? "mission" : "vision"} statement has not been published yet.
+        </SectionNote>
+      );
     }
     return <p className="max-w-measure whitespace-pre-line text-base leading-relaxed text-ink-muted">{bodyText}</p>;
   }
 
   if (type === "values_grid") {
     if (data.values.length === 0) {
-      return <EmptyState title="No published values yet" message="Values are published only after confirmation." />;
+      return <SectionNote>Values have not been published yet.</SectionNote>;
     }
     return (
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -399,7 +490,7 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
   if (type === "story_timeline") {
     const story = data.milestones.filter((item) => item.kind === "story");
     if (story.length === 0) {
-      return <EmptyState title="No published story milestones yet" message="Story entries appear only after confirmation." />;
+      return <SectionNote>Story stages have not been published yet.</SectionNote>;
     }
     return <MilestoneList milestones={story} />;
   }
@@ -407,13 +498,14 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
   if (type === "what_we_build") {
     const items = records(body, "items");
     if (items.length === 0) {
-      return <EmptyState title="What we build will be published once confirmed" message="Category cards link to their authoritative Platform, Research or Branch pages." />;
+      return <SectionNote>Category cards have not been published yet.</SectionNote>;
     }
     return (
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {items.map((item, index) => {
           const label = text(item, "label");
           const description = text(item, "description");
+          const platform = text(item, "platform");
           const href = safeHref(text(item, "href"));
           return (
             <li key={`${label}-${index}`} className="rounded-lg border border-line bg-white p-5">
@@ -423,6 +515,9 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
                 <p className="font-semibold text-ink">{label}</p>
               )}
               {description ? <p className="mt-2 text-sm leading-relaxed text-ink-muted">{description}</p> : null}
+              {platform ? (
+                <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ink-muted">{platform}</p>
+              ) : null}
             </li>
           );
         })}
@@ -459,7 +554,9 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
         {nodes.length > 0 ? (
           <RelationshipGraph nodes={nodes} edges={edges} categories={categories} />
         ) : (
-          <EmptyState title="Scientific ecosystem will be published once confirmed" message="Branches and platform relationships are read from their authoritative records." />
+          <SectionNote>
+            The ecosystem view appears when branches and platform relationships are published.
+          </SectionNote>
         )}
       </div>
     );
@@ -497,7 +594,7 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
 
   if (type === "global_presence") {
     if (data.presence.length === 0) {
-      return <EmptyState title="Locations will be published once confirmed" message="No location is shown until an official confirmation exists." />;
+      return <SectionNote>No location is shown until it is officially confirmed.</SectionNote>;
     }
     return (
       <div className="space-y-5">
@@ -562,33 +659,80 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
         {heading ? <p className="text-xl font-semibold text-ink">{heading}</p> : null}
         {bodyText ? <p className="mt-2 max-w-measure text-sm leading-relaxed text-ink-muted">{bodyText}</p> : null}
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link href={primary.href} className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric">
+          <SmartLink
+            href={primary.href}
+            className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric"
+          >
             {primary.label}
-          </Link>
+          </SmartLink>
           {secondary ? (
-            <Link href={secondary.href} className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-brand-deep">
+            <SmartLink
+              href={secondary.href}
+              className="rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold text-ink hover:border-brand-deep"
+            >
               {secondary.label}
-            </Link>
+            </SmartLink>
           ) : null}
         </div>
       </div>
     );
   }
 
-  if (type === "rich_text" || type === "image_text") {
+  if (type === "rich_text") {
     const bodyText = text(body, "body");
-    return bodyText ? <p className="max-w-measure whitespace-pre-line text-base leading-relaxed text-ink-muted">{bodyText}</p> : <EmptyState title="No published content yet" message="This section is CMS-managed." />;
+    return bodyText ? (
+      <p className="max-w-measure whitespace-pre-line text-base leading-relaxed text-ink-muted">{bodyText}</p>
+    ) : (
+      <SectionNote>This section has not been published yet.</SectionNote>
+    );
+  }
+
+  if (type === "image_text") {
+    const bodyText = text(body, "body");
+    const heading = text(body, "heading");
+    const image = imageData(body.image);
+    if (!bodyText && !image && !heading) {
+      return <SectionNote>This section has not been published yet.</SectionNote>;
+    }
+    const layout = text(body, "layout") === "left" ? "left" : "right";
+    const textBlock = (
+      <div className="space-y-3">
+        {heading ? <h3 className="text-xl font-semibold text-ink">{heading}</h3> : null}
+        {bodyText ? (
+          <p className="whitespace-pre-line text-base leading-relaxed text-ink-muted">{bodyText}</p>
+        ) : null}
+      </div>
+    );
+    if (!image) return textBlock;
+    return (
+      <div className="grid gap-6 md:grid-cols-2 md:items-center">
+        <div
+          className={`relative aspect-[4/3] overflow-hidden rounded-lg bg-gradient-to-br from-brand-navy via-brand-deep to-brand-cyan/60 ${
+            layout === "left" ? "md:order-1" : "md:order-2"
+          }`}
+        >
+          <AboutImage image={image} sizes="(min-width: 768px) 50vw, 100vw" />
+        </div>
+        <div className={layout === "left" ? "md:order-2" : "md:order-1"}>{textBlock}</div>
+      </div>
+    );
   }
 
   if (type === "statistics") {
     const items = records(body, "items");
-    if (items.length === 0) return <EmptyState title="Statistics will be published once verified" message="No value is shown without a verified source." />;
+    if (items.length === 0) return <SectionNote>No figure is shown without a verified source.</SectionNote>;
     return (
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {items.map((item, index) => (
           <li key={index} className="rounded-lg border border-line bg-white p-5">
             <p className="text-2xl font-semibold text-ink">{text(item, "value")}</p>
             <p className="mt-1 text-sm text-ink-muted">{text(item, "label")}</p>
+            {text(item, "source") ? (
+              <p className="mt-2 text-xs text-ink-muted">
+                Source: {text(item, "source")}
+                {text(item, "as_of") ? ` (${text(item, "as_of")})` : ""}
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -597,15 +741,37 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
 
   if (type === "logo_wall" || type === "partner_grid") {
     const items = records(body, "items");
-    if (items.length === 0) return <EmptyState title="Partners will be published once confirmed" message="No partner is shown without a confirmed record." />;
+    if (items.length === 0) return <SectionNote>No partner is shown without a confirmed record.</SectionNote>;
     return (
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {items.map((item, index) => {
           const label = text(item, "label");
-          const href = safeHref(text(item, "href"));
+          const rawHref = text(item, "href");
+          const href = isExternalHref(rawHref) ? rawHref : safeHref(rawHref);
+          const logo = imageData(item.logo);
           return (
-            <li key={`${label}-${index}`} className="rounded-lg border border-line bg-white p-5">
-              {href ? <Link href={href} className="font-semibold text-brand-deep hover:text-brand-electric">{label}</Link> : <p className="font-semibold text-ink">{label}</p>}
+            <li key={`${label}-${index}`} className="flex flex-col items-center gap-3 rounded-lg border border-line bg-white p-5 text-center">
+              {logo ? (
+                <div className="relative h-12 w-full">
+                  <AboutImage
+                    image={logo}
+                    sizes="(min-width: 1280px) 18vw, (min-width: 640px) 40vw, 90vw"
+                    className="object-contain"
+                  />
+                </div>
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="h-12 w-full rounded bg-gradient-to-br from-brand-navy/10 to-brand-cyan/25"
+                />
+              )}
+              {href ? (
+                <SmartLink href={href} className="font-semibold text-brand-deep hover:text-brand-electric">
+                  {label}
+                </SmartLink>
+              ) : (
+                <p className="font-semibold text-ink">{label}</p>
+              )}
             </li>
           );
         })}
@@ -616,19 +782,27 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
   if (type === "platform_grid" || type === "technology_grid") return <PlatformGrid data={data} limit={8} />;
 
   if (type === "map") {
-    if (data.presence.length === 0) return <EmptyState title="Locations will be published once confirmed" message="No location is shown until an official confirmation exists." />;
+    if (data.presence.length === 0) return <SectionNote>No location is shown until it is officially confirmed.</SectionNote>;
     return <PresenceMap rows={data.presence} />;
   }
 
   if (type === "video") {
     const url = text(body, "url");
-    if (!url.startsWith("https://")) return <EmptyState title="Video will be published once approved" message="Only approved HTTPS video URLs are rendered." />;
+    if (!url.startsWith("https://")) return <SectionNote>Only an approved https video link is rendered.</SectionNote>;
+    const poster = imageData(body.poster);
     return (
-      <p>
-        <a href={url} rel="noopener noreferrer" target="_blank" className="font-semibold text-brand-deep hover:text-brand-electric">
-          Watch the approved video<span className="sr-only"> (opens in a new tab)</span>
-        </a>
-      </p>
+      <div className="space-y-3">
+        {poster ? (
+          <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-line">
+            <AboutImage image={poster} sizes="(min-width: 1024px) 60vw, 100vw" />
+          </div>
+        ) : null}
+        <p>
+          <a href={url} rel="noopener noreferrer" target="_blank" className="font-semibold text-brand-deep hover:text-brand-electric">
+            Watch the approved video<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </div>
     );
   }
 
@@ -663,20 +837,40 @@ export function AboutSections({
         if (type === "hero") {
           const body = content(section?.content);
           const eyebrow = text(body, "eyebrow") || "ABOUT INNOVASCI";
-          const heading = text(body, "heading") || `About ${SITE_NAME}`;
-          const statement = text(body, "statement") || text(body, "body");
+          const heading = text(body, "heading") || section?.title?.trim() || `About ${SITE_NAME}`;
+          const statement = text(body, "statement") || text(body, "body") || section?.subtitle?.trim() || "";
           const steps = strings(body, "visual_steps");
+          const images = imagesData(body);
           const primary = cta(body, "primary_cta") ?? { label: "Explore Our Ecosystem", href: "/platforms" };
           const secondary = cta(body, "secondary_cta") ?? { label: "Explore Our Research", href: "/research" };
           return (
-            <section key={type} id="about-hero" data-about-section="hero" className="bg-brand-navy text-white">
-              <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+            <section
+              key={type}
+              id="about-hero"
+              data-about-section="hero"
+              className="relative isolate overflow-hidden bg-brand-navy text-white"
+            >
+              {images[0] ? (
+                <>
+                  <AboutImage image={images[0]} sizes="100vw" priority />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-r from-brand-navy via-brand-navy/90 to-brand-navy/50"
+                  />
+                </>
+              ) : (
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-br from-brand-navy via-[#123a8f] to-brand-cyan/40"
+                />
+              )}
+              <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
                 {breadcrumbs ? <Breadcrumbs tone="dark" items={breadcrumbs} /> : null}
                 <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{eyebrow}</p>
                 <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">{heading}</h1>
                 {statement ? <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{statement}</p> : null}
                 <ol className="mt-7 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-white/80" aria-label="Impact pathway">
-                  {(steps.length > 0 ? steps : ["Education", "Research", "Technology", "Innovation", "Impact"]).map((step, index) => (
+                  {(steps.length > 0 ? steps : ["Education", "Research", "Technology", "Commercialisation", "Impact"]).map((step, index) => (
                     <li key={step} className="flex items-center gap-2">
                       {index > 0 ? <span aria-hidden="true">→</span> : null}
                       <span>{step}</span>
@@ -684,9 +878,31 @@ export function AboutSections({
                   ))}
                 </ol>
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <Link href={primary.href} className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-brand-cyan">{primary.label}</Link>
-                  <Link href={secondary.href} className="rounded-md border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10">{secondary.label}</Link>
+                  <SmartLink
+                    href={primary.href}
+                    className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-brand-cyan"
+                  >
+                    {primary.label}
+                  </SmartLink>
+                  <SmartLink
+                    href={secondary.href}
+                    className="rounded-md border border-white/40 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10"
+                  >
+                    {secondary.label}
+                  </SmartLink>
                 </div>
+                {images.length > 1 ? (
+                  <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {images.slice(1).map((image) => (
+                      <li
+                        key={image.src}
+                        className="relative aspect-[3/2] overflow-hidden rounded-md border border-white/20"
+                      >
+                        <AboutImage image={image} sizes="(min-width: 640px) 30vw, 45vw" />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </section>
           );

@@ -217,6 +217,7 @@ export type AboutData = {
   researchDepartments: Row[];
   researchProjects: Row[];
   news: AboutNewsItem[];
+  ogImageUrl: string | null;
 };
 
 function client(): LooseClient | null {
@@ -313,6 +314,7 @@ async function fetchAboutData(): Promise<AboutData> {
     researchDepartments: [],
     researchProjects: [],
     news: [],
+    ogImageUrl: null,
   };
 
   const supabase = client();
@@ -395,9 +397,20 @@ async function fetchAboutData(): Promise<AboutData> {
     selectOne("seo_meta", (query) => query.eq("content_type", "about").eq("content_id", page.id)),
   ]);
 
+  let ogImageUrl: string | null = null;
+  const ogImageId = seo?.og_image_id;
+  const supabaseBase = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (typeof ogImageId === "string" && supabaseBase) {
+    const asset = await selectOne("media_assets", (query) => query.eq("id", ogImageId));
+    if (asset && typeof asset.bucket === "string" && typeof asset.path === "string") {
+      ogImageUrl = `${supabaseBase.replace(/\/$/, "")}/storage/v1/object/public/${asset.bucket}/${asset.path}`;
+    }
+  }
+
   return {
     page,
     seo,
+    ogImageUrl,
     sections: sectionRows.map(section),
     values: valueRows.map((row) => ({
       id: String(row.id),

@@ -4,6 +4,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { validateAboutContent } from "@innovasci/db/about-content";
 import { requireAdmin } from "@/lib/auth";
 import { revalidateWeb } from "@/lib/web-service";
 
@@ -72,6 +73,16 @@ async function refresh() {
   await revalidateWeb(["about", "nav", "home"], [...ABOUT_PATHS, "/"]);
 }
 
+function mediaHost(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!raw) return null;
+  try {
+    return new URL(raw).host;
+  } catch {
+    return null;
+  }
+}
+
 function jsonValue(form: FormData, key: string, fallback: unknown): unknown {
   const raw = text(form, key);
   if (!raw) return fallback;
@@ -137,6 +148,8 @@ export async function saveAboutSection(form: FormData) {
   if (!content || typeof content !== "object" || Array.isArray(content)) {
     fail("/about", "Section content must be a JSON object");
   }
+  const validation = validateAboutContent(sectionType, content, { mediaHost: mediaHost() });
+  if (!validation.ok) fail("/about", validation.errors.join("; "));
 
   const payload: Record<string, unknown> = {
     page_id: pageId,
