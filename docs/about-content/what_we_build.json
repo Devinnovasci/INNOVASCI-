@@ -18,7 +18,8 @@
       {
         "label": "Clean Technology and Advanced Materials",
         "description": "AI-powered research and development for photovoltaic materials and for energy storage.",
-        "href": "/platforms"
+        "href": "/platforms",
+        "platform": "Materia42™"
       },
       {
         "label": "Commercialisation",

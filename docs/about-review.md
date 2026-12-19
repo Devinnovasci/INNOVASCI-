@@ -40,7 +40,10 @@ port 3000/3001).
 | `apps/admin/app/(dashboard)/about/page.tsx` | Uses the editor, adds section source map and a media URL list |
 | `apps/admin/app/about-actions.ts` | Validates content before saving |
 | `supabase/migrations/0821_about_content_seed.sql` | Fills empty title/subtitle/content only |
+| `supabase/migrations/0822_about_content_followup.sql` | Names Materia42 on the clean technology card, adds the confirmed office as a draft presence row |
+| `supabase/migrations/0823_about_content_ensure.sql` | Creates the page shell and 18 sections when absent, then fills content, so migration and seed order no longer matter |
 | `supabase/tests/0821_about_content_test.sql` | Proves owner text is exact and edits are never overwritten |
+| `supabase/tests/0822_about_content_followup_test.sql` | Proves Materia42, the office row and the single introduction heading |
 | `apps/web/tests/unit/about-content.test.ts` | 14 validator tests |
 | `apps/web/e2e/about.spec.ts` | 4 new tests, cleaner state between tests |
 | `docs/about-content/*.json` | One file per section (19 files) |
@@ -51,7 +54,9 @@ port 3000/3001).
 - Fills `title` only when null, `subtitle` only when null, `content` only when `'{}'`.
 - Never changes status, visibility, audience, order or schedule.
 - Rollback note in the file header. Re-running it changes nothing.
-- 844 pgTAP assertions pass, including 15 new ones.
+- 851 pgTAP assertions pass, including the new About tests.
+- 0823 exists because the structure seed runs after the migrations on a fresh
+  database. 0821 alone saw no rows there and did nothing.
 
 ## 4. Verified results
 
@@ -61,7 +66,7 @@ port 3000/3001).
 | `npm run typecheck -w @innovasci/admin` / `lint` | PASS |
 | `npm test` | 32 PASS |
 | `npm run build` / `build:admin` | PASS |
-| `supabase test db` | 844 PASS |
+| `supabase test db` | 851 PASS on a clean database |
 | About e2e (13 tests) | 13 PASS |
 | Lighthouse mobile `/about` | Performance 99, Accessibility 100, Best practices 100, SEO 100 |
 | Console errors at 360/768/1440 | 0 |

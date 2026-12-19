@@ -148,3 +148,33 @@ principle and the existing repo labels?
 The section title is "Who we are" and the introduction body follows it. I removed
 the separate content heading because it repeated the title word for word.
 Say if you want a different heading inside the section.
+
+## Answers received
+
+Recorded after the Gate A2 review. Everything below is applied or blocked as
+stated.
+
+| Question | Your answer | What I did |
+| --- | --- | --- |
+| Q1 platform count | 8 | The statistics pack now reads 8 scientific platforms. It stays a document until Q13 is answered |
+| Q2 factories | No | No factory layer is added. The principle stays verbatim as written |
+| Q3 departments | Department of AI-Powered Drug Discovery and Precision Medicine; Department of Smart Agriculture and Food System; Department of AI and Scientific Technology | Recorded here only. `departments` belongs to the organisation module, not About, so I did not create rows. See the note below |
+| Q5 clean technology platform | Materia42 | The Clean Technology and Advanced Materials card now names Materia42™. The platform record itself still has to be created by a Super Admin in CPMS |
+| Q9 four cards | Confirmed | The What we build section keeps the four cards |
+| Q10 ModelGateway | Model registry platform | Recorded. The platform record has no tagline, so About shows the name only until a tagline is set in CPMS |
+| Q11 office | Gagarawa-Gumel-Maigatari Road, Gumel, Nigeria | Added as one draft presence row, filed under `headquarters`, officially confirmed, not published |
+
+### Note on departments
+
+`departments` is used by the organisation module and by people records, not by the
+About page itself. About shows branches in the organisation section. To create the
+three departments, a Super Admin adds them in the CPMS organisation area; they
+then become selectable on people records. Nothing in About needs to change.
+
+### Still open
+
+- Q13 statistics position. The call to action must stay last, so statistics need
+  a slot before it.
+- Q15 section title spelling: "Organisation" or "Organization".
+- Q4, Q6, Q7, Q8: publishing platforms and branches, spelling convention, values
+  wording, partner categories.

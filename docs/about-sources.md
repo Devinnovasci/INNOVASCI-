@@ -106,3 +106,13 @@ No sentence is copied from the repo, and no claim is added.
 Routes checked for every link in this content: `/platforms`, `/research`,
 `/collaborations`, `/contact`, `/media-insights`, `/branches`. All return 200 in the
 local production build.
+
+## Follow-up answers (owner, Gate A2)
+
+| Fact | Source | Status |
+| --- | --- | --- |
+| Materia42™ is the materials-discovery platform for clean technology and advanced materials | Owner answer; `BRANCH_01_IIRD.md:99` ("Materials Discovery R&D (Solar PV, High-Performance Battery, Sensor Instrument Materials)"); `BRANCH_04_IAIST.md:43` ("Materia42™ (materials discovery R&D)") | spec, not a database row. Needs a `platforms` row |
+| The company has 8 scientific platforms | Owner answer. The database holds 7 rows; Materia42 is the eighth and is not seeded | owner fact |
+| ModelGateway is the model registry platform | Owner answer. The repo gives ModelGateway no tagline (`supabase/seed.sql:45-49`) | owner fact, not yet in a record |
+| Office: Gagarawa-Gumel-Maigatari Road, Gumel, Nigeria | Owner answer | draft `about_presence` row from `0822_about_content_followup.sql` |
+| Departments: AI-Powered Drug Discovery and Precision Medicine; Smart Agriculture and Food System; AI and Scientific Technology | Owner answer | not created. `departments` is outside About scope |
