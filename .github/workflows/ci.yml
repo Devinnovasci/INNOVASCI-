@@ -48,6 +48,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+          github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: npm ci
       - name: Start Supabase
         run: supabase start
