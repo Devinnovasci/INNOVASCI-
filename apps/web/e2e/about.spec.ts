@@ -57,13 +57,19 @@ test("About landing renders the 18 locked sections in order with honest empty st
   await expect(sections).toHaveCount(18);
   const order = await sections.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-about-section")));
   expect(order).toEqual(LOCKED_ORDER);
-  await expect(page.getByRole("heading", { level: 1, name: /About/ })).toBeVisible();
-  await expect(page.getByText("Company profile will be published once approved")).toBeVisible();
-  await expect(page.getByText("No published values yet")).toBeVisible();
-  await expect(page.getByText("No published story milestones yet")).toBeVisible();
-  await expect(page.getByText("Locations will be published once confirmed")).toBeVisible();
-  await expect(page.getByText("Impact data will be published once verified")).toBeVisible();
-  await expect(page.getByText("No published items yet").first()).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Intelligence for Life|About INNOVASCI/ }),
+  ).toBeVisible();
+  await expect(page.getByText("The company introduction has not been published yet.")).toBeVisible();
+  await expect(page.getByText("Values have not been published yet.")).toBeVisible();
+  await expect(page.getByText("Story stages have not been published yet.")).toBeVisible();
+  await expect(page.getByText("No location is shown until it is officially confirmed.").first()).toBeVisible();
+  await expect(
+    page.getByText("Impact metrics appear only when a figure has an as-of date and a source note."),
+  ).toBeVisible();
+  await expect(
+    page.getByText("People profiles appear only after the person record and consent are published."),
+  ).toBeVisible();
 });
 
 test("About mega-menu has four database groups and every link resolves", async ({ page, baseURL }) => {
@@ -108,6 +114,9 @@ test("About JSON-LD contains only confirmed organization fields", async ({ page 
   expect(organization).not.toHaveProperty("numberOfEmployees");
   expect(organization).not.toHaveProperty("award");
   expect(organization).not.toHaveProperty("address");
+  expect(organization.legalName).toBe("INNOVASCI LIMITED");
+  expect(organization.slogan).toBe("Intelligence for Life, Innovation for Tomorrow");
+  expect(String(organization.logo)).toContain("/brand/innovasci-logo.svg");
 });
 
 test("Teasers link only to allowed authoritative areas", async ({ page, baseURL }) => {
@@ -163,7 +172,7 @@ test("Published About records render on landing and sub-pages", async ({ page, r
     status: "published",
     audience: "public",
     is_visible: true,
-  });
+  }).select("id").single();
   if (section.error) throw section.error;
 
   const value = await supabase.from("about_values").insert({
@@ -171,7 +180,7 @@ test("Published About records render on landing and sub-pages", async ({ page, r
     description: "Published value",
     display_order: 200,
     status: "published",
-  });
+  }).select("id").single();
   if (value.error) throw value.error;
 
   const milestone = await supabase.from("about_milestones").insert({
@@ -182,7 +191,7 @@ test("Published About records render on landing and sub-pages", async ({ page, r
     description: "Published milestone",
     display_order: 200,
     status: "published",
-  });
+  }).select("id").single();
   if (milestone.error) throw milestone.error;
 
   const person = await supabase.from("about_people").insert({
@@ -214,7 +223,7 @@ test("Published About records render on landing and sub-pages", async ({ page, r
     officially_confirmed: true,
     status: "published",
     display_order: 200,
-  });
+  }).select("id").single();
   if (presence.error) throw presence.error;
 
   const metric = await supabase.from("about_impact_metrics").insert({
@@ -226,7 +235,7 @@ test("Published About records render on landing and sub-pages", async ({ page, r
     source_note: "E2E approved source",
     status: "published",
     display_order: 200,
-  });
+  }).select("id").single();
   if (metric.error) throw metric.error;
 
   await refresh(request);
@@ -252,6 +261,15 @@ test("Published About records render on landing and sub-pages", async ({ page, r
   await page.goto("/about/impact");
   await expect(page.getByText("E2E Metric")).toBeVisible();
   await expect(page.getByText("E2E Milestone")).toBeVisible();
+
+  await supabase.from("about_leadership").delete().eq("person_id", person.data.id);
+  await supabase.from("about_people").delete().eq("id", person.data.id);
+  await supabase.from("about_sections").delete().eq("id", section.data.id);
+  await supabase.from("about_values").delete().eq("id", value.data.id);
+  await supabase.from("about_milestones").delete().eq("id", milestone.data.id);
+  await supabase.from("about_presence").delete().eq("id", presence.data.id);
+  await supabase.from("about_impact_metrics").delete().eq("id", metric.data.id);
+  await refresh(request);
 });
 
 test("About sub-pages render and the hidden awards route stays 404", async ({ page }) => {
@@ -284,5 +302,120 @@ test("About pages pass axe accessibility checks", async ({ page }) => {
       (violation) => violation.impact === "serious" || violation.impact === "critical",
     );
     expect(serious, `${path}: ${JSON.stringify(serious, null, 2)}`).toEqual([]);
+  }
+});
+
+const MISSION_TEXT =
+  "INNOVASCI LIMITED is a scientific and technological enterprise dedicated to the convergence of artificial intelligence and empirical research — translating computational insight into validated discovery across medicine, agriculture, and scientific technology, and forming the scholars who will extend that work beyond us.";
+const VISION_TEXT =
+  "A world in which the translation of knowledge into benefit — a molecule into a medicine, a model into a harvest, an idea into an instrument — is limited only by the ambition of the question, never by the pace of the method.";
+const PRINCIPLE_TEXT =
+  "People own responsibilities. Departments own functions. Laboratories execute scientific work. Platforms provide technology. Factories commercialize validated products. Corporate leadership governs the organization.";
+
+test("Owner-approved Mission, Vision and Governing Principle render verbatim", async ({ page, request }) => {
+  const supabase = serviceClient();
+  const { data, error } = await supabase
+    .from("about_sections")
+    .select("id,section_type,status")
+    .in("section_type", ["mission", "vision", "organization_tree"]);
+  if (error) throw error;
+  const ids = (data ?? []).map((row) => row.id);
+
+  await supabase.from("about_sections").update({ status: "published" }).in("id", ids);
+  await refresh(request);
+
+  await page.goto("/about");
+  await expect(page.locator('[data-about-section="mission"]').getByText(MISSION_TEXT)).toBeVisible();
+  await expect(page.locator('[data-about-section="vision"]').getByText(VISION_TEXT)).toBeVisible();
+  await expect(
+    page.locator('[data-about-section="organization_tree"]').getByText(PRINCIPLE_TEXT),
+  ).toBeVisible();
+
+  await supabase.from("about_sections").update({ status: "draft" }).in("id", ids);
+  await refresh(request);
+});
+
+test("Hero images and external calls to action render safely", async ({ page, request }) => {
+  const supabase = serviceClient();
+  const { data, error } = await supabase
+    .from("about_sections")
+    .select("id,content,status")
+    .eq("section_type", "hero")
+    .single();
+  if (error) throw error;
+  const original = data.content as Record<string, unknown>;
+
+  const content = {
+    ...original,
+    images: [
+      { src: "/brand/innovasci-logo-on-dark.svg", alt: "E2E hero image" },
+      { src: "/brand/innovasci-icon-on-dark.svg", alt: "E2E second image" },
+    ],
+    primary_cta: { label: "External E2E", href: "https://example.com/e2e" },
+  };
+
+  await supabase.from("about_sections").update({ content, status: "published" }).eq("id", data.id);
+  await refresh(request);
+
+  await page.goto("/about");
+  await expect(page.locator('[data-about-section="hero"] img[alt="E2E hero image"]')).toHaveCount(1);
+  await expect(page.locator('[data-about-section="hero"] img[alt="E2E second image"]')).toHaveCount(1);
+  const link = page.getByRole("link", { name: /External E2E/ });
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+  await supabase.from("about_sections").update({ content: original, status: "draft" }).eq("id", data.id);
+  await refresh(request);
+});
+
+test("image_text renders an image with alt text and a text column", async ({ page, request }) => {
+  const supabase = serviceClient();
+  const pageRow = await supabase.from("pages").select("id").eq("slug", "about").single();
+  if (pageRow.error) throw pageRow.error;
+
+  const inserted = await supabase
+    .from("about_sections")
+    .insert({
+      page_id: pageRow.data.id,
+      section_type: "image_text",
+      title: "E2E image text",
+      content: {
+        body: "E2E image text body",
+        layout: "left",
+        image: { src: "/brand/innovasci-icon.svg", alt: "E2E inline image" },
+      },
+      display_order: 201,
+      status: "published",
+      audience: "public",
+      is_visible: true,
+    })
+    .select("id")
+    .single();
+  if (inserted.error) throw inserted.error;
+
+  await refresh(request);
+  await page.goto("/about");
+  await expect(page.locator('img[alt="E2E inline image"]')).toBeVisible();
+  await expect(page.getByText("E2E image text body")).toBeVisible();
+
+  await supabase.from("about_sections").delete().eq("id", inserted.data.id);
+  await refresh(request);
+});
+
+test("About pages pass axe checks at 360, 768 and 1440 pixels", async ({ page }) => {
+  for (const viewport of [
+    { width: 360, height: 800 },
+    { width: 768, height: 900 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/about");
+    const results = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    const serious = results.violations.filter(
+      (violation) => violation.impact === "serious" || violation.impact === "critical",
+    );
+    expect(serious, `${viewport.width}px: ${JSON.stringify(serious, null, 2)}`).toEqual([]);
   }
 });

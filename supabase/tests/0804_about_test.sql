@@ -24,7 +24,8 @@ select is((select count(distinct group_label) from public.about_menu_items), 4::
 select is((select count(*) from public.about_milestones where kind = 'story'), 5::bigint, 'five story stages are seeded without dates');
 select is((select count(*) from public.about_values), 0::bigint, 'no value is fabricated');
 select is((select count(*) from public.about_people), 0::bigint, 'no person is fabricated');
-select is((select count(*) from public.about_presence), 0::bigint, 'no location is fabricated');
+select is((select count(*) from public.about_presence where status = 'published'), 0::bigint, 'no location is published without the owner publish step');
+select is((select count(*) from public.about_presence where not officially_confirmed), 0::bigint, 'every location row is owner-confirmed');
 select is((select count(*) from public.about_impact_metrics), 0::bigint, 'no impact metric is fabricated');
 select is((select count(*) from public.pages where slug = 'about' and status = 'published'), 1::bigint, 'the About page shell is published');
 

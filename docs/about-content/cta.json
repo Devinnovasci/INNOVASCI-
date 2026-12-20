@@ -1,0 +1,16 @@
+{
+  "title": "Work with us",
+  "subtitle": null,
+  "content": {
+    "heading": "Work with INNOVASCI",
+    "body": "Talk to us about research collaboration, platform access or commercialisation.",
+    "primary_cta": {
+      "label": "Contact InnovaSci",
+      "href": "/contact"
+    },
+    "secondary_cta": {
+      "label": "Explore Collaborations",
+      "href": "/collaborations"
+    }
+  }
+}

@@ -388,6 +388,10 @@ export function buildAboutJsonLd(input: {
   route: string;
   subpage?: string | null;
   headquarters?: { city: string | null; country: string | null } | null;
+  legalName?: string | null;
+  logo?: string | null;
+  slogan?: string | null;
+  sameAs?: string[];
 }): JsonLdGraph {
   const organization: Record<string, unknown> = {
     "@type": "Organization",
@@ -395,6 +399,10 @@ export function buildAboutJsonLd(input: {
     name: SITE_NAME,
     url: absoluteUrl("/about"),
   };
+  if (input.legalName) organization.legalName = input.legalName;
+  if (input.logo) organization.logo = input.logo;
+  if (input.slogan) organization.slogan = input.slogan;
+  if (input.sameAs && input.sameAs.length > 0) organization.sameAs = input.sameAs;
   if (input.headquarters && (input.headquarters.city || input.headquarters.country)) {
     organization.address = {
       "@type": "PostalAddress",

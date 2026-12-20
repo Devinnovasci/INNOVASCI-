@@ -1,0 +1,31 @@
+{
+  "title": "What we build",
+  "subtitle": null,
+  "content": {
+    "items": [
+      {
+        "label": "Biotechnology",
+        "description": "AI-powered drug discovery, applying computational methods to therapeutic research.",
+        "platform": "LifeSynthara™",
+        "href": "/platforms"
+      },
+      {
+        "label": "Agritechnology",
+        "description": "AI-powered seed development, cross-breeding, biological crop protection and biological crop nutrition.",
+        "platform": "AgriIntelliX™",
+        "href": "/platforms"
+      },
+      {
+        "label": "Clean Technology and Advanced Materials",
+        "description": "AI-powered research and development for photovoltaic materials and for energy storage.",
+        "href": "/platforms",
+        "platform": "Materia42™"
+      },
+      {
+        "label": "Commercialisation",
+        "description": "Products developed on our platforms, and the platforms themselves, are brought to market through our commercial branches.",
+        "href": "/branches"
+      }
+    ]
+  }
+}

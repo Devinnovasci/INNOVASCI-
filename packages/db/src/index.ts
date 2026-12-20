@@ -89,3 +89,5 @@ export type MediaPressResource = Views<"v_media_press_resources">;
 export type MediaRelation = Views<"v_media_relations">;
 export type MediaSearchResult =
   Database["public"]["Functions"]["search_media"]["Returns"][number];
+
+export * from "./about-content";

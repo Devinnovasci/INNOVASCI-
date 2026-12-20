@@ -1,0 +1,13 @@
+{
+  "title": "Who we are",
+  "subtitle": null,
+  "content": {
+    "body": "INNOVASCI is a scientific and technological enterprise. We combine artificial intelligence with empirical research in biotechnology, agritechnology, and clean technology and advanced materials.",
+    "long_body": "Our methods include artificial intelligence, machine learning, bioinformatics, computational biology, computational chemistry and cheminformatics. We apply them to research and development, alongside experimental work.\n\nAll research and development runs on scientific platforms that we design and operate, with workflows and pipelines built for structured, efficient work. We commercialise the products developed on those platforms, and the platforms themselves.",
+    "primary_areas": [
+      "Biotechnology",
+      "Agritechnology",
+      "Clean Technology and Advanced Materials"
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { requireAdmin } from "@/lib/auth";
+import { ContentEditor } from "./content-editor";
 import {
   deleteAboutRecord,
   restoreAboutRevision,
@@ -24,6 +25,23 @@ const SECTION_TYPES = [
   "partner_grid", "image_text", "video", "custom_embed",
 ];
 
+const SECTION_SOURCES: Record<string, string> = {
+  values_grid: "Edit in Values, below.",
+  story_timeline: "Edit in Story and milestones, below (kind = story).",
+  milestones: "Edit in Story and milestones, below (kind = milestone).",
+  scientific_ecosystem: "Built from published Branches (BPMS /branches) and platform relationships (CPMS /relationships).",
+  organization_tree: "Built from published Branches. Edit at /branches.",
+  people_grid: "Edit in People and Leadership groups, below.",
+  research_teaser: "Built from published research records. Edit in CPMS /research.",
+  technology_teaser: "Built from published platforms. Edit in CPMS /platforms.",
+  platform_grid: "Built from published platforms. Edit in CPMS /platforms.",
+  technology_grid: "Built from published platforms. Edit in CPMS /platforms.",
+  global_presence: "Edit in Global presence, below.",
+  map: "Edit in Global presence, below.",
+  impact_metrics: "Edit in Impact metrics, below.",
+  latest_news: "Built from published Media & Insights content. Edit in CPMS /media-insights.",
+};
+
 const PEOPLE_GROUPS = [
   "leadership", "scientific_leadership", "engineering_leadership",
   "research_team", "operations", "advisory_board",
@@ -43,6 +61,12 @@ type FieldConfig = {
   options?: Array<{ value: string; label: string }>;
   rows?: number;
 };
+
+function mediaUrl(asset: Row): string {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const path = `${String(asset.bucket)}/${String(asset.path)}`;
+  return base ? `${base}/storage/v1/object/public/${path}` : path;
+}
 
 function datetimeLocal(value: unknown): string {
   return typeof value === "string" && value ? value.slice(0, 16) : "";
@@ -167,7 +191,7 @@ export default async function AboutAdminPage({
   const canEdit = profile.role !== "system_admin";
   const isSuper = profile.role === "super_admin";
 
-  const [pageResult, sectionsResult, valuesResult, milestonesResult, peopleResult, leadershipResult, presenceResult, metricsResult, menuResult, revisionsResult, settingsResult] = await Promise.all([
+  const [pageResult, sectionsResult, valuesResult, milestonesResult, peopleResult, leadershipResult, presenceResult, metricsResult, menuResult, revisionsResult, settingsResult, mediaResult] = await Promise.all([
     client.from("pages").select("*").eq("slug", "about").maybeSingle(),
     client.from("about_sections").select("*").order("display_order", { ascending: true }),
     client.from("about_values").select("*").order("display_order", { ascending: true }),
@@ -179,6 +203,7 @@ export default async function AboutAdminPage({
     client.from("about_menu_items").select("*").order("group_order").order("display_order"),
     client.from("content_revisions").select("id,content_type,content_id,change_kind,created_at,snapshot").eq("content_type", "about_sections").order("created_at", { ascending: false }).limit(12),
     client.from("about_settings").select("*").order("key"),
+    client.from("media_assets").select("id,file_name,bucket,path,alt_text,status,is_public").eq("is_public", true).order("created_at", { ascending: false }).limit(12),
   ]);
 
   const page = pageResult.data as Row | null;
@@ -192,6 +217,7 @@ export default async function AboutAdminPage({
   const menu = (menuResult.data ?? []) as Row[];
   const revisions = (revisionsResult.data ?? []) as Row[];
   const settings = (settingsResult.data ?? []) as Row[];
+  const media = (mediaResult.data ?? []) as Row[];
   const embedHosts = settings.find((row) => row.key === "embed_hosts")?.value ?? [];
 
   const seoResult = page
@@ -212,6 +238,22 @@ export default async function AboutAdminPage({
       </div>
 
       <Notice error={params.error} ok={params.ok} />
+
+      <details className="rounded-lg border border-line bg-white p-5">
+        <summary className="cursor-pointer text-sm font-semibold text-ink">Media library URLs</summary>
+        <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+          Paste a URL into an image <code>src</code> field. Only public assets are listed. Upload new files in Media.
+        </p>
+        <ul className="mt-3 space-y-2 text-xs">
+          {media.map((asset) => (
+            <li key={String(asset.id)}>
+              <p className="font-medium text-ink">{String(asset.file_name ?? asset.path)}</p>
+              <code className="block break-all text-ink-muted">{mediaUrl(asset)}</code>
+            </li>
+          ))}
+          {media.length === 0 ? <li className="text-ink-muted">No public media assets yet.</li> : null}
+        </ul>
+      </details>
 
       {!canEdit ? (
         <p className="rounded-lg border border-line bg-white p-5 text-sm text-ink-muted">
@@ -261,6 +303,15 @@ export default async function AboutAdminPage({
               <span className="ml-2"><StatusBadge status={String(section.status)} /></span>
               <span className="ml-2 text-xs font-normal text-ink-muted">v{section.version}</span>
             </summary>
+            <p className="mt-2 text-xs leading-relaxed text-ink-muted">
+              {section.status === "published"
+                ? "Public: visible while the row is visible, public and inside its publish window."
+                : "Public: hidden until a Super Admin publishes this row."}
+              {Object.keys((section.content ?? {}) as Record<string, unknown>).length === 0 ? " Content is empty." : ""}
+              {SECTION_SOURCES[String(section.section_type)]
+                ? ` ${SECTION_SOURCES[String(section.section_type)]}`
+                : ""}
+            </p>
             <form action={saveAboutSection} className="mt-4 space-y-4">
               <input type="hidden" name="id" value={String(section.id)} />
               <input type="hidden" name="page_id" value={String(section.page_id)} />
@@ -306,10 +357,11 @@ export default async function AboutAdminPage({
                   <input type="checkbox" name="is_featured" defaultChecked={Boolean(section.is_featured)} disabled={!canEdit} /> Featured
                 </label>
               </div>
-              <label className="block">
-                <span className={labelClass}>Content JSON</span>
-                <textarea className={`${inputClass} font-mono`} name="content" rows={10} defaultValue={JSON.stringify(section.content ?? {}, null, 2)} disabled={!canEdit} />
-              </label>
+              <ContentEditor
+                sectionType={String(section.section_type)}
+                defaultValue={JSON.stringify(section.content ?? {}, null, 2)}
+                disabled={!canEdit}
+              />
               {canEdit ? <button className={buttonClass} type="submit">Save section</button> : null}
             </form>
           </details>

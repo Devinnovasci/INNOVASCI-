@@ -218,6 +218,14 @@ embeds require an allow-listed host. `about_publish_validation()` blocks
 incomplete publishing, and pg_cron promotes scheduled approved sections while
 RLS still applies the publish window.
 
+Content validation lives in `packages/db/src/about-content.ts`
+(`validateAboutContent`), used by the admin save action; the same module exports
+per-section field guides and examples shown in the admin content editor. Section
+bodies render a quiet `SectionNote` when empty, so locked sections stay on the page
+without placeholder copy. `docs/about-content/*.json` holds the draft content pack,
+`0821_about_content_seed.sql` fills only empty fields, and
+`docs/about-review.md` records the upgrade decisions.
+
 Revalidate with tags `about` and `nav` through
 `supabase/functions/revalidate-about`; admin server actions also call
 `/api/revalidate` directly. Database rules:
