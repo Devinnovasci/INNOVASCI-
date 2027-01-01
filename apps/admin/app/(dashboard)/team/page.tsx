@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/app/link";
 import { createServiceClient } from "@innovasci/db/service";
 import { isAdminRole, requireAdmin, type AdminRole } from "@/lib/auth";
 import { createAdmin, revokeAdminAccess, updateAdminRole } from "../../team-actions";

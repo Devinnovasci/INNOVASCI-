@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { Link } from "@/app/link";
 import { requireAdmin } from "@/lib/auth";
+import { webServiceBase } from "@/lib/web-service";
 import { StatusBadge } from "../ui";
 
 export const metadata = { title: "Overview" };
@@ -46,6 +47,12 @@ export default async function OverviewPage() {
             { href: "/media", label: "Open media library" },
           ];
 
+  // Without a shared secret every publish leaves the public pages on their old
+  // copy, so say so on the page an administrator opens first.
+  const deliveryWarning = process.env.REVALIDATE_SECRET
+    ? null
+    : `Public cache invalidation is not configured on this admin service. Publishing saves to the database but ${webServiceBase()} keeps serving cached pages until REVALIDATE_SECRET is set on both services.`;
+
   return (
     <div className="space-y-8">
       <div>
@@ -54,6 +61,12 @@ export default async function OverviewPage() {
           Public visibility is driven by record status. Drafts never leave the admin domain.
         </p>
       </div>
+
+      {deliveryWarning ? (
+        <p role="alert" className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {deliveryWarning}
+        </p>
+      ) : null}
 
       <section className="rounded-lg border border-line bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

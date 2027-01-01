@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/app/link";
 import { requireAdmin } from "@/lib/auth";
 import { PLATFORM_TYPES, PLATFORM_TYPE_LABELS, CONTENT_STATUSES } from "@/lib/constants";
 import { createPlatform } from "../../actions";

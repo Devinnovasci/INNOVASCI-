@@ -6,7 +6,7 @@ import { LEGAL_NAME, TAGLINE } from "@/lib/about-owner-text";
 import { buildAboutJsonLd } from "@/lib/seo";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 function contentText(value: unknown, key: string): string | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;

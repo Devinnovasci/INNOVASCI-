@@ -9,7 +9,12 @@ import { getPlatformMenu, type MenuCategory } from "./data";
 type Row = Record<string, any>;
 type LooseClient = { from: (table: string) => any };
 
-const ABOUT_CACHE_SECONDS = 300;
+/**
+ * Ceiling on how long an About page can stay stale. Publishing invalidates the
+ * `about` tag immediately; this window only bounds the damage when an
+ * invalidation never arrives, so it is kept short.
+ */
+const ABOUT_CACHE_SECONDS = 60;
 
 export const ABOUT_LOCKED_SECTIONS = [
   "hero",
@@ -320,10 +325,13 @@ async function fetchAboutData(): Promise<AboutData> {
   const supabase = client();
   if (!supabase) return empty;
 
-  const [branches, platformMenu] = await Promise.all([getBranchGroups(), getPlatformMenu()]);
-  const page = await selectOne("pages", (query) =>
-    query.eq("slug", "about").eq("status", "published").eq("is_visible", true).is("archived_at", null),
-  );
+  const [branches, platformMenu, page] = await Promise.all([
+    getBranchGroups(),
+    getPlatformMenu(),
+    selectOne("pages", (query) =>
+      query.eq("slug", "about").eq("status", "published").eq("is_visible", true).is("archived_at", null),
+    ),
+  ]);
 
   if (!page) return { ...empty, branches, platformMenu };
 

@@ -8,16 +8,16 @@ export const buttonClass =
 export const secondaryButtonClass =
   "rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold text-ink hover:border-brand-deep";
 
-export function Notice({ error, ok }: { error?: string; ok?: string }) {
-  if (!error && !ok) return null;
+export function Notice({ error, ok, warn }: { error?: string; ok?: string; warn?: string }) {
+  if (!error && !ok && !warn) return null;
+  const tone = error
+    ? "border-red-300 bg-red-50 text-red-800"
+    : warn
+      ? "border-amber-300 bg-amber-50 text-amber-900"
+      : "border-emerald-300 bg-emerald-50 text-emerald-800";
   return (
-    <p
-      role={error ? "alert" : "status"}
-      className={`rounded-md border px-4 py-3 text-sm ${
-        error ? "border-red-300 bg-red-50 text-red-800" : "border-emerald-300 bg-emerald-50 text-emerald-800"
-      }`}
-    >
-      {error ?? ok}
+    <p role={error ? "alert" : "status"} className={`rounded-md border px-4 py-3 text-sm ${tone}`}>
+      {error ?? warn ?? ok}
     </p>
   );
 }

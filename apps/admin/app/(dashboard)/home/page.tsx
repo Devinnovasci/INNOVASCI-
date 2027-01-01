@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import Link from "next/link";
+import { Link } from "@/app/link";
 import { requireAdmin } from "@/lib/auth";
 import { publicSiteBase } from "@/lib/public-site";
 import {

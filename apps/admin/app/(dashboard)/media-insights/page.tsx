@@ -1,3 +1,4 @@
+import { toDateTimeLocalValue } from "@innovasci/db/datetime";
 import { requireAdmin } from "@/lib/auth";
 import { Notice, StatusBadge, buttonClass, inputClass, labelClass, secondaryButtonClass } from "../../ui";
 import {
@@ -198,7 +199,7 @@ export default async function MediaAdminPage({
                       <label className={`${labelClass} md:col-span-2`}>Excerpt<textarea name="excerpt" rows={2} defaultValue={item.excerpt ?? ""} className={inputClass} /></label>
                       <label className={`${labelClass} md:col-span-2`}>Body JSON<textarea name="body" rows={8} defaultValue={JSON.stringify(item.body ?? [], null, 2)} className={inputClass} /></label>
                       <label className={labelClass}>Tags<input name="tags" defaultValue={(item.tags ?? []).join(", ")} className={inputClass} /></label>
-                      <label className={labelClass}>Scheduled for<input type="datetime-local" name="scheduled_for" defaultValue={item.scheduled_for?.slice(0, 16) ?? ""} className={inputClass} disabled={!canManage} /></label>
+                      <label className={labelClass}>Scheduled for<input type="datetime-local" name="scheduled_for" defaultValue={toDateTimeLocalValue(typeof item.scheduled_for === "string" ? item.scheduled_for : null)} className={inputClass} disabled={!canManage} /></label>
                       <label className={labelClass}>SEO title<input name="seo_title" defaultValue={item.seo_title ?? ""} className={inputClass} /></label>
                       <label className={labelClass}>SEO description<input name="seo_description" defaultValue={item.seo_description ?? ""} className={inputClass} /></label>
                       <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" name="featured" defaultChecked={item.featured} /> Featured</label>

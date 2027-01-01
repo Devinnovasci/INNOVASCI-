@@ -2,12 +2,14 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { validateAboutContent } from "@innovasci/db/about-content";
+import { fromDateTimeLocalValue } from "@innovasci/db/datetime";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { checkPubliclyVisible, type PublicVisibility } from "@/lib/public-visibility";
+import { revalidateWeb, type RevalidationResult } from "@/lib/web-service";
 
+type Row = Record<string, any>;
 type LooseClient = { from: (table: string) => any };
 
 const CONTENT_TABLES = new Set([
@@ -40,10 +42,7 @@ function checked(form: FormData, key: string): boolean {
 }
 
 function timestamp(form: FormData, key: string): string | null {
-  const value = text(form, key);
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+  return fromDateTimeLocalValue(text(form, key));
 }
 
 function fail(path: string, message: string): never {
@@ -52,6 +51,29 @@ function fail(path: string, message: string): never {
 
 function done(path: string, message: string): never {
   redirect(`${path}?ok=${encodeURIComponent(message)}`);
+}
+
+function warn(path: string, message: string): never {
+  redirect(`${path}?warn=${encodeURIComponent(message)}`);
+}
+
+/**
+ * A write is only "done" once the public site can see it. Draft-only saves skip
+ * the public round trip; anything that can change public output reports the
+ * cache refresh and the anonymous read-back.
+ */
+type Delivery = { revalidation: RevalidationResult | null; visibility: PublicVisibility | null };
+
+function finish(path: string, saved: string, delivery: Delivery): never {
+  const problems: string[] = [];
+  if (delivery.visibility && !delivery.visibility.visible) {
+    problems.push(`not visible on the public site (${delivery.visibility.reason})`);
+  }
+  if (delivery.revalidation && !delivery.revalidation.ok) {
+    problems.push(`public cache not refreshed: ${delivery.revalidation.detail}`);
+  }
+  if (problems.length > 0) warn(path, `${saved}, but ${problems.join(". ")}`);
+  done(path, saved);
 }
 
 const ABOUT_PATHS = [
@@ -67,10 +89,14 @@ const ABOUT_PATHS = [
   "/about/impact",
 ];
 
-async function refresh() {
-  for (const path of ABOUT_PATHS) revalidatePath(path);
-  revalidatePath("/");
-  await revalidateWeb(["about", "nav", "home"], [...ABOUT_PATHS, "/"]);
+/**
+ * The public pages are a separate deployment, so `revalidatePath` in this app
+ * cannot reach them; `revalidateWeb` is the only path that clears their cache.
+ * A draft-only save changes nothing public and skips the round trip.
+ */
+async function refresh(publiclyVisible: boolean): Promise<RevalidationResult | null> {
+  if (!publiclyVisible) return null;
+  return revalidateWeb(["about", "nav", "home"], [...ABOUT_PATHS, "/"]);
 }
 
 function mediaHost(): string | null {
@@ -169,12 +195,27 @@ export async function saveAboutSection(form: FormData) {
 
   const client = supabase as unknown as LooseClient;
   const result = id
-    ? await client.from("about_sections").update(payload).eq("id", id).select("id")
-    : await client.from("about_sections").insert({ ...payload, created_by: user.id }).select("id").single();
+    ? await client.from("about_sections").update(payload).eq("id", id).select("id,status,updated_at")
+    : await client
+        .from("about_sections")
+        .insert({ ...payload, created_by: user.id })
+        .select("id,status,updated_at")
+        .single();
   if (result.error) fail("/about", result.error.message);
   if (id && !result.data?.length) fail("/about", "You do not have permission to change this section");
-  await refresh();
-  done("/about", id ? "About section saved" : "About section created");
+
+  const written = (Array.isArray(result.data) ? result.data[0] : result.data) as Row | undefined;
+  if (!written?.id) fail("/about", "The About section was not written back; nothing was saved");
+  if (String(written.status) !== status) {
+    fail("/about", `The About section is still "${String(written.status)}", not "${status}". Nothing was published.`);
+  }
+
+  const intendedPublic = status === "published" && payload.audience === "public";
+  const visibility = intendedPublic
+    ? await checkPubliclyVisible("about_sections", String(written.id), client)
+    : null;
+  const revalidation = await refresh(intendedPublic);
+  finish("/about", id ? "About section saved" : "About section created", { visibility, revalidation });
 }
 
 export async function saveAboutRecord(form: FormData) {
@@ -208,11 +249,21 @@ export async function saveAboutRecord(form: FormData) {
   const client = supabase as unknown as LooseClient;
   const result = id
     ? await client.from(table).update(payload).eq("id", id).select("id")
-    : await client.from(table).insert({ ...payload, ...(audited.has(table) ? { created_by: user.id } : {}) }).select("id").single();
+    : await client
+        .from(table)
+        .insert({ ...payload, ...(audited.has(table) ? { created_by: user.id } : {}) })
+        .select("id")
+        .single();
   if (result.error) fail("/about", result.error.message);
   if (id && !result.data?.length) fail("/about", "You do not have permission to change this record");
-  await refresh();
-  done("/about", id ? "About record saved" : "About record created");
+
+  const written = (Array.isArray(result.data) ? result.data[0] : result.data) as Row | undefined;
+  if (!written?.id) fail("/about", "The About record was not written back; nothing was saved");
+
+  const publishable = table !== "about_menu_items" && payload.status === "published";
+  const visibility = publishable ? await checkPubliclyVisible(table, String(written.id), client) : null;
+  const revalidation = await refresh(publishable);
+  finish("/about", id ? "About record saved" : "About record created", { visibility, revalidation });
 }
 
 export async function deleteAboutRecord(form: FormData) {
@@ -224,8 +275,8 @@ export async function deleteAboutRecord(form: FormData) {
   const client = supabase as unknown as LooseClient;
   const { error } = await client.from(table).delete().eq("id", id);
   if (error) fail("/about", error.message);
-  await refresh();
-  done("/about", "About record deleted");
+  const revalidation = await refresh(true);
+  finish("/about", "About record deleted", { visibility: null, revalidation });
 }
 
 export async function saveAboutSeo(form: FormData) {
@@ -252,8 +303,8 @@ export async function saveAboutSeo(form: FormData) {
     ? await client.from("seo_meta").update(payload).eq("id", existing.data[0].id)
     : await client.from("seo_meta").insert({ ...payload, created_by: user.id }).select("id").single();
   if (result.error) fail("/about", result.error.message);
-  await refresh();
-  done("/about", "About SEO saved");
+  const revalidation = await refresh(true);
+  finish("/about", "About SEO saved", { visibility: null, revalidation });
 }
 
 export async function restoreAboutRevision(form: FormData) {
@@ -284,8 +335,8 @@ export async function restoreAboutRevision(form: FormData) {
   }).eq("id", row.id).select("id");
   if (restored.error) fail("/about", restored.error.message);
   if (!restored.data?.length) fail("/about", "The About section no longer exists");
-  await refresh();
-  done("/about", "Revision restored as a new draft version");
+  const revalidation = await refresh(true);
+  finish("/about", "Revision restored as a new draft version", { visibility: null, revalidation });
 }
 
 export async function saveAboutSettings(form: FormData) {
@@ -301,6 +352,6 @@ export async function saveAboutSettings(form: FormData) {
     { onConflict: "key" },
   );
   if (error) fail("/about", error.message);
-  await refresh();
-  done("/about", "About settings saved");
+  const revalidation = await refresh(true);
+  finish("/about", "About settings saved", { visibility: null, revalidation });
 }
