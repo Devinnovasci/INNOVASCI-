@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/app/link";
 import { requireAdmin } from "@/lib/auth";
 import { createPipeline, createStageTemplate } from "../../actions";
 import { Notice, StatusBadge, buttonClass, inputClass, labelClass } from "../../ui";

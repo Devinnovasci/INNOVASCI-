@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { signOut } from "../actions";
+import { NavLinks } from "./nav-links";
 
 const links = [
   { href: "/", label: "Overview" },
@@ -56,18 +56,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
         <nav aria-label="CPMS" className="mx-auto max-w-7xl overflow-x-auto px-4 pb-3 sm:px-6 lg:px-8">
-          <ul className="flex gap-1">
-            {visible.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="inline-flex rounded-md px-3 py-2 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <NavLinks links={visible} />
         </nav>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">{children}</main>

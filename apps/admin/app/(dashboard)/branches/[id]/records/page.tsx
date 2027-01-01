@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import Link from "next/link";
+import { Link } from "@/app/link";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { CONTENT_STATUSES } from "@/lib/constants";

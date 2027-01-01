@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { toDateTimeLocalValue } from "@innovasci/db/datetime";
 import { requireAdmin } from "@/lib/auth";
 import { ContentEditor } from "./content-editor";
 import {
@@ -69,7 +70,7 @@ function mediaUrl(asset: Row): string {
 }
 
 function datetimeLocal(value: unknown): string {
-  return typeof value === "string" && value ? value.slice(0, 16) : "";
+  return toDateTimeLocalValue(typeof value === "string" ? value : null);
 }
 
 function statusOptions(role: string): string[] {
@@ -183,7 +184,7 @@ function RecordForm({
 export default async function AboutAdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; ok?: string }>;
+  searchParams: Promise<{ error?: string; ok?: string; warn?: string }>;
 }) {
   const params = await searchParams;
   const { supabase, profile } = await requireAdmin();
@@ -237,7 +238,7 @@ export default async function AboutAdminPage({
         </p>
       </div>
 
-      <Notice error={params.error} ok={params.ok} />
+      <Notice error={params.error} ok={params.ok} warn={params.warn} />
 
       <details className="rounded-lg border border-line bg-white p-5">
         <summary className="cursor-pointer text-sm font-semibold text-ink">Media library URLs</summary>

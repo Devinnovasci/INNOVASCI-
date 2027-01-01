@@ -86,6 +86,14 @@ if the check cannot run. Create an Auth user, then set `profiles.role`. The medi
 library uploads to the `public-media` bucket and the profile editor selects
 logo/thumbnail assets from it.
 
+`requireAdmin()` is React-`cache`d, so the dashboard layout and the page inside
+it share one session lookup and one profile read per request. Admin links use
+`app/link.tsx` (prefetch off) and `app/(dashboard)/nav-links.tsx` for pending
+feedback; a `loading.tsx` under `(dashboard)` breaks every `redirect("...?ok=")`
+notice because the action response becomes a tree patch instead of a root render.
+Server actions report delivery, not just the write: `revalidateWeb()` returns a
+result and the page shows a warning when the public cache was not refreshed.
+
 Super Admin also has `/team` (Team & Access) to create an Auth user with a
 temporary password or invite one by email, assign `system_admin` or
 `content_admin`, change roles and revoke access. All three roles use the same

@@ -11,7 +11,7 @@ import {
 } from "@/lib/about";
 import { buildAboutJsonLd } from "@/lib/seo";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 type Params = { section: string[] };
 
