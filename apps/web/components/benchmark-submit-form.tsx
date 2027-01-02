@@ -107,10 +107,10 @@ export function BenchmarkSubmitForm({
           <input required type="checkbox" name="consent" value="true" className="mt-1" />
           <span>I consent to InnovaSci processing this submission for scientific evaluation and contacting me about it.</span>
         </label>
-        {turnstileSiteKey ? <div className="cf-turnstile md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
+        {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px] md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
         {state.kind === "error" ? <p role="alert" className="md:col-span-2 rounded-md bg-red-50 p-3 text-sm text-red-800">{state.message}</p> : null}
         <div className="md:col-span-2">
-          <button disabled={state.kind === "sending"} className="rounded-md bg-brand-deep px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-electric disabled:opacity-60" type="submit">
+          <button disabled={state.kind === "sending"} className="btn btn-primary disabled:opacity-60" type="submit">
             {state.kind === "sending" ? "Submitting…" : "Submit model"}
           </button>
         </div>

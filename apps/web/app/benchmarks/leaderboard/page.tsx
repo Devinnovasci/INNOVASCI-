@@ -24,11 +24,11 @@ export default async function BenchmarkLeaderboardPage({ searchParams }: { searc
   const { dimensions, rows } = await getBenchmarkLeaderboard();
   const active = dimensions.find((dimension) => dimension.slug === requested) ?? dimensions.find((dimension) => !dimension.is_overall) ?? dimensions[0];
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-layout space-y-8 px-4 py-12 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Benchmarks", href: "/benchmarks" }, { label: "Leaderboard" }]} />
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-deep">BENCHMARKS</p>
-        <h1 className="mt-3 text-4xl font-semibold text-ink">Leaderboard</h1>
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">BENCHMARKS</p>
+        <h1 className="mt-3 type-h1 text-ink">Leaderboard</h1>
         <p className="mt-3 max-w-measure text-base leading-relaxed text-ink-muted">
           Each dimension ranks only comparable published results. Every score shows its metric, benchmark version, dataset version and evaluation environment.
         </p>

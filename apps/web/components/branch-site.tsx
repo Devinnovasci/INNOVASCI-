@@ -44,12 +44,12 @@ export function BranchNav({ site, nav, currentRoute }: { site: BranchSite; nav: 
 
   return (
     <nav aria-label={`${site.name} sections`} className="border-b border-line bg-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap gap-x-5 gap-y-2 py-4">
           {Object.entries(groups).map(([group, entries]) => (
             <div key={group} className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {Object.keys(groups).length > 1 ? (
-                <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-ink-muted">{group}</span>
+                <span className="text-2xs font-semibold uppercase tracking-wide text-ink-muted">{group}</span>
               ) : null}
               {entries.map((item) => {
                 const active = item.route === currentRoute;
@@ -84,7 +84,7 @@ function SectionBody({ section }: { section: PageSection }) {
 
   return (
     <section className="space-y-4">
-      {heading ? <h2 className="text-2xl font-semibold text-ink">{heading}</h2> : null}
+      {heading ? <h2 className="type-h2 text-ink">{heading}</h2> : null}
       {body ? <p className="max-w-measure whitespace-pre-line text-base leading-relaxed text-ink-muted">{body}</p> : null}
       {entries.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -131,12 +131,12 @@ export function BranchPageFrame({
   return (
     <>
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <Breadcrumbs
             tone="dark"
             items={[{ label: "Home", href: "/" }, { label: site.name, href: site.internalRoute ?? "/branches" }, { label: page.title }]}
           />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
             {site.shortName ?? site.name}
           </p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">{page.title}</h1>
@@ -144,7 +144,7 @@ export function BranchPageFrame({
         </div>
       </section>
       <BranchNav site={site} nav={nav} currentRoute={currentRoute} />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:px-8">
+      <div className="mx-auto grid max-w-layout gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_18rem] lg:px-8">
         <div className="space-y-12">
           {visibleSections.map((section) => (
             <SectionBody key={section.id} section={section} />

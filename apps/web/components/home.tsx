@@ -36,17 +36,17 @@ function Heading({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep">{eyebrow}</p>
-        <h2 id={id} className="mt-2 text-2xl font-semibold text-ink">
+      <div className="max-w-2xl">
+        <p className="type-eyebrow">{eyebrow}</p>
+        <h2 id={id} className="mt-2 type-h2">
           {heading}
         </h2>
-        {body ? <p className="mt-2 max-w-measure text-sm text-ink-muted">{body}</p> : null}
+        {body ? <p className="mt-3 max-w-measure text-sm leading-relaxed text-ink-muted">{body}</p> : null}
       </div>
       {action ? (
         <Link
           href={action.href}
-          className="rounded-sm text-xs font-semibold uppercase tracking-wide text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
         >
           {action.label} →
         </Link>
@@ -76,22 +76,22 @@ function Hero({ section }: { section: HomeSection }) {
           className="absolute inset-0 h-full w-full object-cover opacity-35"
         />
       ) : null}
-      <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-cyan">{SITE_NAME}</p>
-        <h1 className="mt-4 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
+      <div className="relative mx-auto max-w-layout px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-cyan">{SITE_NAME}</p>
+        <h1 className="mt-4 max-w-4xl type-display">
           {heading}
         </h1>
-        {body ? <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{body}</p> : null}
-        <div className="mt-8 flex flex-wrap gap-3">
+        {body ? <p className="mt-5 max-w-measure text-lg leading-relaxed text-white/80">{body}</p> : null}
+        <div className="mt-9 flex flex-wrap gap-3">
           <Link
             href={sectionText(section.data, "primary_cta_href") || "/platforms"}
-            className="inline-flex rounded-md bg-brand-cyan px-5 py-3 text-sm font-semibold text-brand-navy hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
+            className="inline-flex min-h-control items-center rounded-md bg-brand-cyan px-5 text-sm font-semibold text-brand-navy transition-colors hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
           >
             {sectionText(section.data, "primary_cta_label") || "Explore Platforms"}
           </Link>
           <Link
             href={sectionText(section.data, "secondary_cta_href") || "/pipelines"}
-            className="inline-flex rounded-md border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
+            className="inline-flex min-h-control items-center rounded-md border border-white/40 px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-navy"
           >
             {sectionText(section.data, "secondary_cta_label") || "Explore Pipelines"}
           </Link>
@@ -590,7 +590,7 @@ function ContactCta({ section, contact }: { section: HomeSection; contact: any }
   const categories = Array.isArray(contact?.categories) ? contact.categories : [];
   return (
     <section data-home-section="contact_cta" aria-labelledby="home-contact-heading" className="rounded-lg bg-gradient-to-br from-brand-deep via-brand-electric to-brand-purple px-6 py-10 text-white sm:px-10">
-      <h2 id="home-contact-heading" className="text-2xl font-semibold">
+      <h2 id="home-contact-heading" className="type-h2">
         {sectionText(section.data, "heading") || "CONTACT"}
       </h2>
       <p className="mt-3 max-w-measure text-sm text-white/85">

@@ -16,7 +16,7 @@ function MegaMenu({ categories, compact = false }: { categories: MenuCategory[];
       className={
         compact
           ? "mt-2 space-y-4 border-l border-line pl-4"
-          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,74rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,74rem)] rounded-xl border border-line-subtle bg-white p-6 shadow-lg"
       }
     >
       {categories.length === 0 ? (
@@ -25,7 +25,7 @@ function MegaMenu({ categories, compact = false }: { categories: MenuCategory[];
         <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-6">
           {categories.map((category) => (
             <div key={category.id}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <p className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">
                 <Link
                   href={`/platforms?category=${encodeURIComponent(category.slug)}`}
                   className="rounded-sm hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
@@ -38,7 +38,7 @@ function MegaMenu({ categories, compact = false }: { categories: MenuCategory[];
                   <li key={platform.id}>
                     <Link
                       href={`/platforms/${platform.slug}`}
-                      className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                      className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                     >
                       {platform.name}
                     </Link>
@@ -52,7 +52,7 @@ function MegaMenu({ categories, compact = false }: { categories: MenuCategory[];
       <div className="mt-5 border-t border-line pt-4">
         <Link
           href="/platforms"
-          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
         >
           VIEW ALL PLATFORMS →
         </Link>
@@ -73,7 +73,7 @@ function PipelinesMegaMenu({
       className={
         compact
           ? "mt-2 space-y-4 border-l border-line pl-4"
-          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,54rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,54rem)] rounded-xl border border-line-subtle bg-white p-6 shadow-lg"
       }
     >
       {items.length === 0 ? (
@@ -82,7 +82,7 @@ function PipelinesMegaMenu({
         <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-6">
           {items.map((platform) => (
             <div key={platform.platformSlug}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <p className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">
                 <Link
                   href={`/pipelines/${platform.platformSlug}`}
                   className="rounded-sm hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
@@ -99,7 +99,7 @@ function PipelinesMegaMenu({
                     <li key={pipeline.id}>
                       <Link
                         href={href}
-                        className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                        className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                       >
                         {pipeline.domain ?? pipeline.name}
                         {pipeline.endProductType ? (
@@ -119,7 +119,7 @@ function PipelinesMegaMenu({
       <div className="mt-5 border-t border-line pt-4">
         <Link
           href="/pipelines"
-          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
         >
           VIEW ALL PIPELINES →
         </Link>
@@ -143,13 +143,13 @@ function BenchmarksMegaMenu({ domains, compact = false }: { domains: BenchmarkDo
       className={
         compact
           ? "mt-2 space-y-4 border-l border-line pl-4"
-          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,58rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,58rem)] rounded-xl border border-line-subtle bg-white p-6 shadow-lg"
       }
     >
       <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-6">
         {domains.map((domain) => (
           <div key={domain.id}>
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+            <p className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">
               <Link href={`/benchmarks/explorer?domain=${encodeURIComponent(domain.slug)}`} className="rounded-sm hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">
                 {domain.name}
               </Link>
@@ -157,7 +157,7 @@ function BenchmarksMegaMenu({ domains, compact = false }: { domains: BenchmarkDo
             <ul className="mt-3 space-y-2">
               {domain.categories.slice(0, 6).map((category) => (
                 <li key={category.id}>
-                  <Link href={`/benchmarks/explorer?domain=${encodeURIComponent(domain.slug)}&category=${encodeURIComponent(category.slug)}`} className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">
+                  <Link href={`/benchmarks/explorer?domain=${encodeURIComponent(domain.slug)}&category=${encodeURIComponent(category.slug)}`} className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">
                     {category.name}
                   </Link>
                 </li>
@@ -166,17 +166,17 @@ function BenchmarksMegaMenu({ domains, compact = false }: { domains: BenchmarkDo
           </div>
         ))}
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">CROSS-DOMAIN</p>
+          <p className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">CROSS-DOMAIN</p>
           <ul className="mt-3 space-y-2">
             {links.map(([label, href]) => (
-              <li key={href}><Link href={href} className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">{label}</Link></li>
+              <li key={href}><Link href={href} className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">{label}</Link></li>
             ))}
           </ul>
         </div>
       </div>
       {domains.length === 0 ? <p className="mt-4 text-sm text-ink-muted">Benchmark domains appear here once published.</p> : null}
       <div className="mt-5 border-t border-line pt-4">
-        <Link href="/benchmarks" className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">VIEW ALL BENCHMARKS →</Link>
+        <Link href="/benchmarks" className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric">VIEW ALL BENCHMARKS →</Link>
       </div>
     </div>
   );
@@ -208,7 +208,7 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
       className={
         compact
           ? "mt-2 space-y-4 border-l border-line pl-4"
-          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,60rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,60rem)] rounded-xl border border-line-subtle bg-white p-6 shadow-lg"
       }
     >
       {groups.length === 0 ? (
@@ -217,7 +217,7 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-6">
           {groups.map((group) => (
             <div key={group.id}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+              <p className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">
                 <Link
                   href="/branches"
                   className="rounded-sm hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
@@ -230,7 +230,7 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
                   <li key={branch.id}>
                     {branch.destinationType === "EXTERNAL" && branch.launchStatus !== "live" ? (
                       <span className="block text-sm font-medium text-ink-muted" aria-disabled="true">
-                        {branch.name} <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-[0.6rem] uppercase tracking-wide">Launching soon</span>
+                        {branch.name} <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-2xs uppercase tracking-wide">Launching soon</span>
                       </span>
                     ) : branch.destinationType === "EXTERNAL" && branch.externalUrl ? (
                       <BranchTrackedLink
@@ -238,7 +238,7 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
                         href={branch.externalUrl}
                         external
                         newTab={branch.launchBehavior === "new_tab"}
-                        className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                        className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                       >
                         {branch.name} <span aria-hidden="true">↗</span>
                         {branch.launchBehavior === "new_tab" ? (
@@ -250,7 +250,7 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
                         id={branch.id}
                         href={branch.internalRoute}
                         external={false}
-                        className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                        className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                       >
                         {branch.name} <span aria-hidden="true">→</span>
                       </BranchTrackedLink>
@@ -265,7 +265,7 @@ function BranchesMegaMenu({ groups, compact = false }: { groups: BranchGroup[]; 
       <div className="mt-5 border-t border-line pt-4">
         <Link
           href="/branches"
-          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
         >
           VIEW ALL BRANCHES →
         </Link>
@@ -280,7 +280,7 @@ function MediaMegaMenu({ categories, compact = false }: { categories: ContentCat
       className={
         compact
           ? "mt-2 space-y-4 border-l border-line pl-4"
-          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,46rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,46rem)] rounded-xl border border-line-subtle bg-white p-6 shadow-lg"
       }
     >
       {categories.length === 0 ? (
@@ -302,7 +302,7 @@ function MediaMegaMenu({ categories, compact = false }: { categories: ContentCat
       <div className="mt-5 border-t border-line pt-4">
         <Link
           href="/media-insights"
-          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
         >
           VIEW ALL MEDIA &amp; INSIGHTS →
         </Link>
@@ -319,7 +319,7 @@ function AboutMegaMenu({ groups, compact = false }: { groups: AboutMenuGroup[]; 
       className={
         compact
           ? "mt-2 space-y-4 border-l border-line pl-4"
-          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,60rem)] rounded-lg border border-line bg-white p-6 shadow-xl"
+          : "absolute left-0 top-full z-50 mt-2 w-[min(92vw,60rem)] rounded-xl border border-line-subtle bg-white p-6 shadow-lg"
       }
     >
       {groups.length === 0 ? (
@@ -328,13 +328,13 @@ function AboutMegaMenu({ groups, compact = false }: { groups: AboutMenuGroup[]; 
         <div className="grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-6">
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{group.label}</p>
+              <p className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">{group.label}</p>
               <ul className="mt-3 space-y-2">
                 {group.items.map((item) => (
                   <li key={item.id}>
                     <Link
                       href={item.route}
-                      className="block rounded-sm text-sm font-medium text-ink hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                      className="block rounded-sm text-sm font-normal leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                     >
                       {item.label}
                     </Link>
@@ -348,7 +348,7 @@ function AboutMegaMenu({ groups, compact = false }: { groups: AboutMenuGroup[]; 
       <div className="mt-5 border-t border-line pt-4">
         <Link
           href="/about"
-          className="inline-flex rounded-sm text-sm font-semibold text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+          className="inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold uppercase tracking-wider text-brand-deep transition-colors hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
         >
           VIEW ABOUT INNOVASCI →
         </Link>
@@ -382,9 +382,9 @@ function DesktopNav({
             return (
               <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
-                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                    <span aria-hidden="true" className="text-2xs">▼</span>
                   </summary>
                   <AboutMegaMenu groups={aboutMenu} />
                 </details>
@@ -395,9 +395,9 @@ function DesktopNav({
             return (
               <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
-                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                    <span aria-hidden="true" className="text-2xs">▼</span>
                   </summary>
                   <MegaMenu categories={categories} />
                 </details>
@@ -408,9 +408,9 @@ function DesktopNav({
             return (
               <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
-                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                    <span aria-hidden="true" className="text-2xs">▼</span>
                   </summary>
                   <PipelinesMegaMenu items={pipelineMenu} />
                 </details>
@@ -421,9 +421,9 @@ function DesktopNav({
             return (
               <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
-                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                    <span aria-hidden="true" className="text-2xs">▼</span>
                   </summary>
                   <BranchesMegaMenu groups={branchMenu} />
                 </details>
@@ -434,9 +434,9 @@ function DesktopNav({
             return (
               <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
-                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                    <span aria-hidden="true" className="text-2xs">▼</span>
                   </summary>
                   <BenchmarksMegaMenu domains={benchmarkMenu} />
                 </details>
@@ -447,9 +447,9 @@ function DesktopNav({
             return (
               <li key={item.href} data-nav-href={item.href} className="relative">
                 <details className="group">
-                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
                     {item.label}
-                    <span aria-hidden="true" className="text-[0.6rem]">▼</span>
+                    <span aria-hidden="true" className="text-2xs">▼</span>
                   </summary>
                   <MediaMegaMenu categories={mediaMenu} />
                 </details>
@@ -460,7 +460,7 @@ function DesktopNav({
             <li key={item.href} data-nav-href={item.href}>
               <Link
                 href={item.href}
-                className="block rounded-md px-2.5 py-2 text-xs font-semibold text-ink hover:bg-muted data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                className="flex items-center gap-1.5 rounded-md px-2.5 py-2 text-xs font-medium leading-normal tracking-tight text-ink transition-colors hover:bg-muted hover:text-brand-deep data-[active=true]:bg-muted data-[active=true]:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
               >
                 {item.label}
               </Link>
@@ -491,10 +491,10 @@ function MobileNav({
 }) {
   return (
     <details className="lg:hidden">
-      <summary className="cursor-pointer list-none rounded-md border border-line px-3 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
+      <summary className="btn btn-secondary btn-sm cursor-pointer list-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric [&::-webkit-details-marker]:hidden">
         Menu
       </summary>
-      <nav aria-label="Primary mobile" className="absolute left-0 right-0 top-full z-50 border-b border-line bg-white p-4 shadow-lg">
+      <nav aria-label="Primary mobile" className="absolute left-0 right-0 top-full z-50 max-h-[80vh] overflow-y-auto border-b border-line bg-white p-4 shadow-lg">
         <ul className="space-y-1">
           {navItems.map((item) => {
             if (item.megaMenu === "about") {
@@ -604,10 +604,10 @@ export function SiteHeader({
   benchmarkMenu: BenchmarkDomain[];
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line-subtle bg-white/90 backdrop-blur">
       <NavKeyboard />
       <NavActive />
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-layout items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <Logo />
         <div className="ml-auto flex items-center gap-2">
           <DesktopNav navItems={navItems} categories={categories} pipelineMenu={pipelineMenu} branchMenu={branchMenu} mediaMenu={mediaMenu} aboutMenu={aboutMenu} benchmarkMenu={benchmarkMenu} />

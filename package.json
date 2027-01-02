@@ -16,6 +16,7 @@
     "test:db": "bash scripts/db/run_local.sh",
     "test:e2e": "npm run test:e2e -w @innovasci/web",
     "lighthouse": "lhci autorun --config=apps/web/lighthouserc.json",
+    "lighthouse:static": "lhci autorun --config=apps/web/lighthouserc.static.json",
     "build:admin": "npm run build -w @innovasci/admin"
   },
   "devDependencies": {

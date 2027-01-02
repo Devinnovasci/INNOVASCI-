@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 import { ADMIN_BASE_PATH } from "./lib/base-path";
 
 const nextConfig: NextConfig = {
+  // The sandbox preview host reaches the dev server as 127.0.0.1 instead of
+  // localhost; without this Next logs a cross-origin warning on every page.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   basePath: ADMIN_BASE_PATH,
   reactStrictMode: true,
   poweredByHeader: false,

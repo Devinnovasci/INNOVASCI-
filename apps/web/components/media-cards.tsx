@@ -45,7 +45,7 @@ export function MediaCard({ item, compact = false }: { item: MediaCardItem; comp
         <p className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-deep">
           <span>{item.categoryName ?? MEDIA_CONTENT_TYPE_LABELS[item.contentType] ?? "Media"}</span>
           {item.source ? (
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[0.65rem] text-ink-muted">
+            <span className="rounded-full bg-muted px-2 py-0.5 text-2xs text-ink-muted">
               External coverage
             </span>
           ) : null}
@@ -233,8 +233,8 @@ export function MediaSectionHeading({ id, eyebrow, title, description }: {
 }) {
   return (
     <div className="max-w-3xl">
-      {eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-deep">{eyebrow}</p> : null}
-      <h2 id={id} className="mt-2 text-2xl font-semibold text-ink">{title}</h2>
+      {eyebrow ? <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">{eyebrow}</p> : null}
+      <h2 id={id} className="mt-2 type-h2 text-ink">{title}</h2>
       {description ? <p className="mt-3 text-sm leading-relaxed text-ink-muted">{description}</p> : null}
     </div>
   );

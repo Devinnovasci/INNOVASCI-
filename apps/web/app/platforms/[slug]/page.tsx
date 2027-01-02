@@ -76,7 +76,7 @@ export default async function PlatformDetailPage({ params }: { params: Promise<P
       <ViewTracker slug={platform.slug} />
 
       <div className="border-b border-line bg-muted">
-        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-6 sm:px-6 lg:px-8">
           <Breadcrumbs
             items={[
               { label: "Home", href: "/" },
@@ -88,11 +88,11 @@ export default async function PlatformDetailPage({ params }: { params: Promise<P
       </div>
 
       <header className="border-b border-line bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
           {category ? (
             <Link
               href={`/platforms?category=${encodeURIComponent(category.slug)}`}
-              className="rounded-sm text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+              className="rounded-sm text-xs font-semibold uppercase tracking-widest text-brand-deep hover:text-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
             >
               {category.name}
             </Link>
@@ -137,7 +137,7 @@ export default async function PlatformDetailPage({ params }: { params: Promise<P
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         {platform.short_description?.trim() || platform.long_description?.trim() ? (
           <section aria-labelledby="platform-description-heading" className="space-y-4">
             <h2 id="platform-description-heading" className="text-xl font-semibold text-ink">

@@ -29,8 +29,17 @@ function supabaseImagePatterns() {
 }
 
 const nextConfig: NextConfig = {
+  // The sandbox preview host reaches the dev server as 127.0.0.1 instead of
+  // localhost; without this Next logs a cross-origin warning on every page.
+  allowedDevOrigins: ["127.0.0.1", "localhost"],
   reactStrictMode: true,
   poweredByHeader: false,
+  experimental: {
+    // Public pages are revalidated on a 300s window, so the client may reuse a
+    // rendered route for a minute before asking the server again. Without this
+    // every back/forward gesture re-requests a page that has not changed.
+    staleTimes: { dynamic: 60, static: 300 },
+  },
   transpilePackages: ["@innovasci/ui", "@innovasci/db"],
   images: { dangerouslyAllowSVG: true, remotePatterns: supabaseImagePatterns() },
   async redirects() {

@@ -10,7 +10,7 @@ function LinkList({ links }: { links: Array<{ id: string; label: string; href: s
         <li key={link.id}>
           <Link
             href={link.href}
-            className="rounded-sm text-sm text-ink-muted hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+            className="rounded-sm text-sm leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
           >
             {link.label}
           </Link>
@@ -30,18 +30,18 @@ export function SiteFooter({
   navItems?: NavItem[];
 }) {
   return (
-    <footer className="mt-20 border-t border-line bg-muted">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <footer className="mt-20 border-t border-line-subtle bg-surface-muted">
+      <div className="mx-auto grid max-w-layout gap-10 px-4 py-14 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
-          <p className="text-base font-semibold text-ink">{SITE_NAME}</p>
-          <p className="mt-2 max-w-measure text-sm text-ink-muted">
+          <p className="type-subheading text-ink">{SITE_NAME}</p>
+          <p className="mt-2 max-w-measure text-sm leading-relaxed text-ink-muted">
             Scientific platforms, pipelines and research programs. Published content only.
           </p>
         </div>
 
         {groups.map((group) => (
           <div key={group.id}>
-            <h2 className="text-sm font-semibold text-ink">{group.title}</h2>
+            <h2 className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">{group.title}</h2>
             {group.links.length === 0 ? (
               <p className="mt-3 text-sm text-ink-muted">No links published yet.</p>
             ) : (
@@ -50,7 +50,7 @@ export function SiteFooter({
           </div>
         ))}
         <div>
-          <h2 className="text-sm font-semibold text-ink">Platforms</h2>
+          <h2 className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">Platforms</h2>
           {categories.length === 0 ? (
             <p className="mt-3 text-sm text-ink-muted">No published platform categories yet.</p>
           ) : (
@@ -59,7 +59,7 @@ export function SiteFooter({
                 <li key={category.id}>
                   <Link
                     href={`/platforms?category=${encodeURIComponent(category.slug)}`}
-                    className="rounded-sm text-sm text-ink-muted hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                    className="rounded-sm text-sm leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                   >
                     {category.name}
                   </Link>
@@ -70,13 +70,13 @@ export function SiteFooter({
         </div>
         {groups.length === 0 ? (
           <div>
-            <h2 className="text-sm font-semibold text-ink">Site</h2>
+            <h2 className="text-2xs font-semibold uppercase tracking-wider text-ink-subtle">Site</h2>
             <ul className="mt-3 grid grid-cols-2 gap-2">
               {navItems.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="rounded-sm text-sm text-ink-muted hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
+                    className="rounded-sm text-sm leading-snug text-ink-muted transition-colors hover:text-brand-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric"
                   >
                     {item.label}
                   </Link>

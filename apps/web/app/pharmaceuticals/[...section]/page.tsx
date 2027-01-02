@@ -85,7 +85,7 @@ export default async function PharmaceuticalSectionPage({ params }: { params: Pr
           ]}
         />
         <section className="space-y-3">
-          <h2 className="text-2xl font-semibold text-ink">Regulatory milestones</h2>
+          <h2 className="type-h2 text-ink">Regulatory milestones</h2>
           {milestones.length === 0 ? (
             <p className="text-sm text-ink-muted">No published regulatory milestones yet.</p>
           ) : (
@@ -210,7 +210,7 @@ export default async function PharmaceuticalSectionPage({ params }: { params: Pr
         />
         {first === "business-development" || first === "research-collaboration" ? (
           <section className="space-y-3">
-            <h2 className="text-2xl font-semibold text-ink">Published partners</h2>
+            <h2 className="type-h2 text-ink">Published partners</h2>
             <EntityList
               items={partners.map((partner) => ({
                 id: String(partner.id),

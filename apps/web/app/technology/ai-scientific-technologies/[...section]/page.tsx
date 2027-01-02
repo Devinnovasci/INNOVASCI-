@@ -111,7 +111,7 @@ export default async function IaistSectionPage({ params }: { params: Promise<Par
         />
         {line.description ? <p className="max-w-measure text-base text-ink-muted">{String(line.description)}</p> : null}
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-ink">Lifecycle</h2>
+          <h2 className="type-h2 text-ink">Lifecycle</h2>
           <LifecycleLanes stages={lifecycle} />
         </section>
         <EntityList

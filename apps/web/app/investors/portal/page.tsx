@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Investor Portal", robots: { index: f
 export default function InvestorPortalPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 py-16 sm:px-6 lg:px-8">
-      <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-deep">POST-MVP</p>
+      <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">POST-MVP</p>
       <h1 className="text-3xl font-semibold text-ink">Investor Portal</h1>
       <p className="text-sm text-ink-muted">The authenticated investor dashboard is reserved for a later phase. The data-room grant foundation is already in place.</p>
       <Link className="inline-flex rounded-md border border-line px-4 py-2 text-sm font-semibold hover:bg-muted" href="/investors">← Investor Relations</Link>

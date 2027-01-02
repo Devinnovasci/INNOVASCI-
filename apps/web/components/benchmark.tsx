@@ -42,7 +42,7 @@ export function BenchmarkDomainCards({ domains }: { domains: BenchmarkDomain[] }
     <ul className="grid gap-5 lg:grid-cols-3">
       {domains.map((domain) => (
         <li key={domain.id} className="rounded-lg border border-line bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-deep">{domain.name}</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand-deep">{domain.name}</p>
           {domain.description ? <p className="mt-2 text-sm leading-relaxed text-ink-muted">{domain.description}</p> : null}
           <ul className="mt-4 flex flex-wrap gap-2" aria-label={`${domain.name} categories`}>
             {domain.categories.slice(0, 6).map((category) => (
@@ -172,7 +172,7 @@ export function BenchmarkExplorer({
           </select>
         </label>
         <div className="flex items-end gap-2 xl:col-span-6">
-          <button className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric" type="submit">Apply filters</button>
+          <button className="btn btn-primary btn-sm" type="submit">Apply filters</button>
           <Link className="rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink hover:bg-muted" href="/benchmarks/explorer">Reset</Link>
           <p className="ml-auto text-sm text-ink-muted" role="status">{benchmarks.length} result{benchmarks.length === 1 ? "" : "s"}</p>
         </div>
@@ -272,7 +272,7 @@ export function ModelComparisonView({
             </select>
           </label>
         ))}
-        <button className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric" type="submit">Compare</button>
+        <button className="btn btn-primary btn-sm" type="submit">Compare</button>
       </form>
       {models.length < 2 ? (
         <EmptyState title="Comparison needs at least two evaluated models" message="The comparison uses only published results; no placeholder model is shown." />

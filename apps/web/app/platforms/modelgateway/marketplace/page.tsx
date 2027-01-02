@@ -32,7 +32,7 @@ export default async function MarketplacePage() {
   if (!platform) notFound();
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -40,7 +40,7 @@ export default async function MarketplacePage() {
           { label: platform.name },
         ]}
       />
-      <h1 className="mt-6 text-4xl font-semibold text-ink">{platform.name}</h1>
+      <h1 className="mt-6 type-h1 text-ink">{platform.name}</h1>
       {platform.tagline ? <p className="mt-4 max-w-measure text-lg text-ink-muted">{platform.tagline}</p> : null}
       {platform.short_description ? (
         <p className="mt-4 max-w-measure text-sm leading-relaxed text-ink-muted">

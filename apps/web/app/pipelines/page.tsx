@@ -138,9 +138,9 @@ export default async function PipelinesPage({
       <JsonLd data={buildPipelinesCollectionJsonLd(summaries)} />
 
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Pipelines" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">PIPELINES</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">PIPELINES</p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
             {heroHeading}
           </h1>
@@ -161,7 +161,7 @@ export default async function PipelinesPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <section aria-labelledby="pipeline-overview-heading" className="space-y-5">
           <div>
             <h2 id="pipeline-overview-heading" className="text-xl font-semibold text-ink">
@@ -241,10 +241,10 @@ export default async function PipelinesPage({
           return (
             <section key={platform.slug} aria-labelledby={headingId} className="space-y-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep">
+                <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">
                   Scientific platform
                 </p>
-                <h2 id={headingId} className="mt-1 text-2xl font-semibold text-ink">
+                <h2 id={headingId} className="mt-1 type-h2 text-ink">
                   {platform.name} Pipeline
                 </h2>
               </div>
@@ -451,7 +451,7 @@ export default async function PipelinesPage({
         </section>
 
         <section aria-labelledby="contact-heading" className="rounded-lg bg-gradient-to-br from-brand-deep via-brand-electric to-brand-purple px-6 py-12 text-white sm:px-10">
-          <h2 id="contact-heading" className="text-2xl font-semibold">
+          <h2 id="contact-heading" className="type-h2">
             {textField(ctaData, "heading") || "Partner with InnovaSci"}
           </h2>
           {textField(ctaData, "body") ? (

@@ -47,10 +47,10 @@ export default async function IirdPage() {
         })}
       />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Research", href: "/research" }, { label: "IIR&D" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">INSTITUTE</p>
-          <h1 className="mt-3 max-w-4xl text-4xl font-semibold leading-tight">{instituteName}</h1>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">INSTITUTE</p>
+          <h1 className="mt-3 max-w-4xl type-h1 leading-tight">{instituteName}</h1>
           <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{text("mission")}</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/research/iird/about" className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-brand-cyan">About IIR&amp;D</Link>
@@ -61,7 +61,7 @@ export default async function IirdPage() {
       {branchData.site ? (
         <BranchNav site={branchData.site} nav={branchData.nav} currentRoute="/research/iird" />
       ) : null}
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-8 px-4 py-12 sm:px-6 lg:px-8">
         {!text("institute_name") ? (
           <EmptyState title="Institute profile not published" message="The IIR&D profile appears once its research hub content is published." />
         ) : (

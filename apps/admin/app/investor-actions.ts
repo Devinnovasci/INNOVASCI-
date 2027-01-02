@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any; storage: any };
 const PATH = "/investors";
@@ -20,7 +20,7 @@ function done(message: string): never { redirect(`${PATH}?ok=${encodeURIComponen
 async function refresh() {
   const paths = ["/investors", "/investors/announcements", "/investors/reports-presentations", "/investors/contact", "/investors/data-room"];
   for (const path of paths) revalidatePath(path);
-  await revalidateWeb(["investors", "nav", "home"], [...paths, "/"]);
+  revalidateWebAfterResponse(["investors", "nav", "home"], [...paths, "/"]);
 }
 
 async function approval(client: LooseClient, contentType: string, contentId: string, userId: string) {

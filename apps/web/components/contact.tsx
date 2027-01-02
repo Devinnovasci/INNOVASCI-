@@ -43,7 +43,7 @@ export function ContactForm({ categories, initialCategory, options, turnstileSit
       <nav aria-label="Inquiry categories" className="rounded-lg border border-line bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Choose a topic</p><ul className="mt-3 space-y-1">{categories.filter((item) => item.showAsCard).map((item) => <li key={item.id}><button type="button" onClick={() => { setSelected(item.slug); setStatus("idle"); setMessage(""); }} className={`w-full rounded-md px-3 py-2 text-left text-sm font-medium ${selected === item.slug ? "bg-brand-deep text-white" : "hover:bg-muted"}`}>{item.name}</button></li>)}</ul></nav>
       <div>
         {!category ? <p className="text-sm text-ink-muted">No published inquiry category is configured.</p> : category.formVariant === "redirect" ? (
-          <div className="rounded-lg border border-line bg-white p-6"><h3 className="text-xl font-semibold">{category.name}</h3><p className="mt-2 text-sm text-ink-muted">{category.description ?? "This topic has a dedicated destination."}</p>{category.redirectHref ? <Link className="mt-4 inline-flex rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric" href={category.redirectHref}>Continue →</Link> : null}</div>
+          <div className="rounded-lg border border-line bg-white p-6"><h3 className="text-xl font-semibold">{category.name}</h3><p className="mt-2 text-sm text-ink-muted">{category.description ?? "This topic has a dedicated destination."}</p>{category.redirectHref ? <Link className="mt-4 inline-flex btn btn-primary btn-sm" href={category.redirectHref}>Continue →</Link> : null}</div>
         ) : (
           <form onSubmit={submit} action="/api/contact/submit" method="post" encType="multipart/form-data" className="grid gap-4 rounded-lg border border-line bg-white p-5 md:grid-cols-2" aria-label={`${category.name} form`}>
             <input type="hidden" name="category_slug" value={category.slug} />
@@ -51,8 +51,8 @@ export function ContactForm({ categories, initialCategory, options, turnstileSit
             {category.fields.map((field) => <FieldControl key={field.id} field={field} options={options} />)}
             <label className="flex items-start gap-2 text-sm md:col-span-2"><input required type="checkbox" name="consent" className="mt-1" /><span>I consent to InnovaSci processing this inquiry under the privacy notice.</span></label>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-            {turnstileSiteKey ? <div className="cf-turnstile md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
-            <div className="md:col-span-2"><button disabled={status === "sending"} className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric disabled:opacity-60" type="submit">{status === "sending" ? "Sending…" : "Send inquiry"}</button></div>
+            {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px] md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
+            <div className="md:col-span-2"><button disabled={status === "sending"} className="btn btn-primary btn-sm disabled:opacity-60" type="submit">{status === "sending" ? "Sending…" : "Send inquiry"}</button></div>
             <p role="status" className={`text-sm md:col-span-2 ${status === "error" ? "text-red-700" : "text-ink-muted"}`}>{message}</p>
           </form>
         )}

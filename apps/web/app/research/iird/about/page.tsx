@@ -24,7 +24,7 @@ export default async function IirdAboutPage() {
   return (
     <>
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Research", href: "/research" }, { label: "IIR&D", href: "/research/iird" }, { label: "About" }]} />
           <h1 className="mt-6 text-3xl font-semibold sm:text-4xl">About {text("institute_name") || "IIR&D"}</h1>
         </div>

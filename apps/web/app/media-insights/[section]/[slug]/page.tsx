@@ -138,7 +138,7 @@ export default async function MediaDetailPage({ params }: { params: Promise<Para
               { label: "Research & Publications", href: `${MEDIA_BASE}/publications` },
               { label: publication.title ?? "Publication" },
             ]} />
-            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+            <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
               {publication.publication_type?.replaceAll("_", " ")} · {publication.published_year}
             </p>
             <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{publication.title}</h1>
@@ -221,7 +221,7 @@ export default async function MediaDetailPage({ params }: { params: Promise<Para
               External coverage
             </p>
           ) : null}
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
             {content.category_name ?? content.content_type?.replaceAll("_", " ")}
           </p>
           <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">{content.title}</h1>

@@ -35,7 +35,7 @@ export default async function PressKitPage() {
   return (
     <>
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Media & Insights", href: MEDIA_BASE }, { label: "Press & Media Kit" }]} />
           <h1 className="mt-6 text-4xl font-semibold sm:text-5xl">Press &amp; Media Kit</h1>
           <p className="mt-4 max-w-measure text-base leading-relaxed text-white/80">
@@ -47,7 +47,7 @@ export default async function PressKitPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-10 px-4 py-10 sm:px-6 lg:px-8">
         <section aria-labelledby="press-canonical-heading" className="space-y-4">
           <MediaSectionHeading id="press-canonical-heading" eyebrow="Company information" title="Canonical company pages" description="These links point to the single source of truth for each topic." />
           <ul className="flex flex-wrap gap-2">

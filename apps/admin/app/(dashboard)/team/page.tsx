@@ -114,7 +114,7 @@ export default async function TeamPage({
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep">CPMS administration</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">CPMS administration</p>
         <h1 className="mt-2 text-3xl font-semibold text-ink">Team &amp; Access</h1>
         <p className="mt-2 max-w-3xl text-sm text-ink-muted">
           Create or invite System Admins and Content Admins, assign roles and revoke access. All three roles use the
@@ -221,7 +221,7 @@ export default async function TeamPage({
                     <td className="px-4 py-3">
                       <p className="font-medium text-ink">{account.fullName || account.email}</p>
                       <p className="text-xs text-ink-muted">{account.email}</p>
-                      <p className="mt-1 font-mono text-[10px] text-ink-muted">{account.id}</p>
+                      <p className="mt-1 font-mono text-2xs text-ink-muted">{account.id}</p>
                     </td>
                     <td className="px-4 py-3">
                       <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-ink">

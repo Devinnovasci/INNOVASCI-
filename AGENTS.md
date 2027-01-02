@@ -16,7 +16,8 @@ npm test                    # Vitest
 supabase db reset           # migrations + structure-only seed (all draft)
 supabase test db            # pgTAP
 npm run test:e2e            # Playwright; load apps/web/.env.local first
-npm run lighthouse          # production build + Lighthouse CI
+npm run lighthouse          # production build + Lighthouse CI (needs the local stack)
+npm run lighthouse:static   # same audits for routes that need no database
 ```
 
 Local e2e needs the fixture applied after reset:
@@ -324,3 +325,39 @@ scan, a production `next start` curl (13 sections, HTTP 200), axe (0 violations,
 0 console errors) and Lighthouse (performance 100, accessibility 100). The
 Playwright Home spec is discoverable but needs the Supabase local stack, which
 is unavailable in this container (no Docker/Supabase CLI).
+
+## Design system and interaction feedback
+
+`packages/ui` owns the visual language for both apps: `tokens.css` (colour,
+type scale, spacing, radii, shadows, control heights, layout width, motion),
+`typography.css` (`.type-*` composition classes, `.btn`, `.field*`, `.alert*`,
+`.page-shell`, `.surface-card`, `.spinner`, `.route-progress`) and
+`tailwind-preset.cjs`, which maps theme keys onto those tokens so `text-sm`,
+`rounded-md`, `shadow-sm` and `max-w-layout` resolve identically in web and
+admin. Both apps import the two CSS files at the top of `globals.css`.
+
+- Headings use the `.type-h1`/`.type-h2`/`.type-display` classes. The `@layer
+  base` heading rules set weight, tracking and line-height but **never colour**;
+  a colour there beats inheritance and renders ink on ink inside the navy hero
+  sections. Colour comes from the surface or an explicit `text-*` utility.
+- Body copy caps at `max-w-measure` (66ch) rather than a pixel width.
+- `RouteProgress`/`FormPending`/`PrefetchOnIntent`/`RouteAnnouncer` live in
+  `packages/ui/src/client` and are mounted once per app (`RouteAnnouncer` also in
+  the CPMS root layout so login and MFA announce route changes). Feedback must
+  start on the click, not on the response: server-rendered routes cannot paint
+  until the RSC payload arrives.
+- Forms mark themselves `data-pending-managed="true"` when they render their own
+  pending state, which opts them out of the generic `FormPending` handler.
+
+### Local pitfalls
+
+- `next dev` loads `tailwind.config.ts` as ESM. Use `import preset from
+  "../../packages/ui/tailwind-preset.cjs"`, not `require()`; the build tolerates
+  `require`, the dev server crashes with `require is not defined`.
+- Pages with `export const revalidate` keep their rendered HTML in
+  `.next/cache` across `next build`. After a rebuild, run
+  `rm -rf apps/web/.next/cache` before verifying in a browser, otherwise the old
+  build's HTML (and its CSS hash) is served until the entry expires.
+- Kill stale dev/prod servers by PID from `pgrep -af next-server`; `pkill -f
+  "next start"` leaves the `next-server (v15.5.x)` child alive and the new server
+  silently fails with `EADDRINUSE`, so you keep hitting the previous build.

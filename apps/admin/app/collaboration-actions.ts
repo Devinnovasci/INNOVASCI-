@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createServiceClient } from "@innovasci/db/service";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any; storage: any };
 
@@ -51,7 +51,7 @@ function done(message: string): never {
 
 async function refresh() {
   for (const path of ["/collaborations", "/collaborations/partners", "/collaborations/areas", "/collaborations/projects", "/collaborations/case-studies", "/collaborations/partner-with-us"]) revalidatePath(path);
-  await revalidateWeb(
+  revalidateWebAfterResponse(
     ["collaborations", "nav", "home"],
     ["/", "/collaborations", "/collaborations/partners", "/collaborations/areas", "/collaborations/projects", "/collaborations/case-studies"],
   );

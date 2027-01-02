@@ -114,8 +114,8 @@ export function ApplicationForm({ job, questions, turnstileSiteKey }: { job: Job
       {questions.map((question) => <label key={question.id} className="text-sm font-medium md:col-span-2">{question.prompt}{question.required ? " *" : ""}<textarea required={question.required} name={`question_${question.id}`} maxLength={question.maxLength} rows={3} className="mt-1 w-full rounded-md border border-line px-3 py-2" /></label>)}
       <label className="flex items-start gap-2 text-sm md:col-span-2"><input required type="checkbox" name="consent" className="mt-1" /><span>I consent to InnovaSci processing this application under the privacy notice.</span></label>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-      {turnstileSiteKey ? <div className="cf-turnstile md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
-      <div className="md:col-span-2"><button disabled={status === "sending"} className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric disabled:opacity-60" type="submit">{status === "sending" ? "Submitting…" : "Submit application"}</button></div>
+      {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px] md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
+      <div className="md:col-span-2"><button disabled={status === "sending"} className="btn btn-primary btn-sm disabled:opacity-60" type="submit">{status === "sending" ? "Submitting…" : "Submit application"}</button></div>
       <p role="status" className={`text-sm md:col-span-2 ${status === "error" ? "text-red-700" : "text-ink-muted"}`}>{message}</p>
     </form>
   );
@@ -146,8 +146,8 @@ export function TalentForm({ areas, turnstileSiteKey }: { areas: CareerArea[]; t
       <label className="text-sm font-medium">LinkedIn<input name="linkedin_url" type="url" placeholder="https://" className="mt-1 w-full rounded-md border border-line px-3 py-2" /></label>
       <label className="flex items-start gap-2 text-sm md:col-span-2"><input required type="checkbox" name="consent" className="mt-1" /><span>I consent to InnovaSci retaining this profile in the private Talent Community.</span></label>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-      {turnstileSiteKey ? <div className="cf-turnstile md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
-      <div className="md:col-span-2"><button disabled={status === "sending"} className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric disabled:opacity-60" type="submit">{status === "sending" ? "Submitting…" : "Join Talent Community"}</button></div>
+      {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px] md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
+      <div className="md:col-span-2"><button disabled={status === "sending"} className="btn btn-primary btn-sm disabled:opacity-60" type="submit">{status === "sending" ? "Submitting…" : "Join Talent Community"}</button></div>
       <p role="status" className={`text-sm md:col-span-2 ${status === "error" ? "text-red-700" : "text-ink-muted"}`}>{message}</p>
     </form>
   );

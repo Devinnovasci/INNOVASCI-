@@ -47,10 +47,9 @@ export async function consumeSignInRateLimit(email: string): Promise<boolean> {
     [`admin-signin:pair:${digest(`${ip}|${normalized}`)}`, SIGN_IN_PAIR_LIMIT, SIGN_IN_WINDOW_SECONDS],
   ] as const;
 
-  for (const [bucket, limit, windowSeconds] of checks) {
-    if (!(await consume(bucket, limit, windowSeconds))) return false;
-  }
-  return true;
+  // One round trip instead of three: the buckets are independent counters.
+  const results = await Promise.all(checks.map(([bucket, limit, windowSeconds]) => consume(bucket, limit, windowSeconds)));
+  return results.every(Boolean);
 }
 
 export async function consumeMfaRateLimit(userId: string): Promise<boolean> {
@@ -60,8 +59,6 @@ export async function consumeMfaRateLimit(userId: string): Promise<boolean> {
     [`admin-mfa:ip:${digest(ip)}`, MFA_IP_LIMIT, MFA_WINDOW_SECONDS],
   ] as const;
 
-  for (const [bucket, limit, windowSeconds] of checks) {
-    if (!(await consume(bucket, limit, windowSeconds))) return false;
-  }
-  return true;
+  const results = await Promise.all(checks.map(([bucket, limit, windowSeconds]) => consume(bucket, limit, windowSeconds)));
+  return results.every(Boolean);
 }

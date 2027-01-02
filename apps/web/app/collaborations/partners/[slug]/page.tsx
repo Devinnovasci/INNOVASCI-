@@ -37,7 +37,7 @@ export default async function PartnerProfilePage({ params }: { params: Params })
     <>
       <JsonLd data={buildPartnerJsonLd(partner)} />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Collaborations & Partnerships", href: "/collaborations" }, { label: "Partners", href: "/collaborations/partners" }, { label: partner.name }]} />
           {unlisted ? <p className="mt-6 inline-flex rounded-full border border-white/30 px-3 py-1 text-xs font-semibold uppercase tracking-wide">Unlisted profile</p> : null}
           <div className="mt-6 flex flex-wrap items-start gap-6">
@@ -46,8 +46,8 @@ export default async function PartnerProfilePage({ params }: { params: Params })
               <img src={partner.logoUrl} alt={partner.logoAlt ?? `${partner.name} logo`} width={96} height={96} className="h-24 w-24 rounded-lg bg-white object-contain p-2" />
             ) : null}
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{partner.partnerTypeName}</p>
-              <h1 className="mt-2 text-4xl font-semibold">{partner.name}</h1>
+              <p className="text-xs font-semibold uppercase tracking-widest text-brand-cyan">{partner.partnerTypeName}</p>
+              <h1 className="mt-2 type-h1">{partner.name}</h1>
               {partner.acronym ? <p className="mt-1 text-sm text-white/70">{partner.acronym}</p> : null}
               {partner.shortDescription ? <p className="mt-4 max-w-measure text-base leading-relaxed text-white/80">{partner.shortDescription}</p> : null}
             </div>
@@ -61,21 +61,21 @@ export default async function PartnerProfilePage({ params }: { params: Params })
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
-        {partner.longDescription ? <section><h2 className="text-2xl font-semibold">About {partner.name}</h2><div className="mt-4"><JsonProse value={partner.longDescription} /></div></section> : null}
+      <div className="mx-auto max-w-layout space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+        {partner.longDescription ? <section><h2 className="type-h2">About {partner.name}</h2><div className="mt-4"><JsonProse value={partner.longDescription} /></div></section> : null}
 
         <section>
-          <h2 className="text-2xl font-semibold">Collaborations</h2>
+          <h2 className="type-h2">Collaborations</h2>
           {collaborations.length === 0 ? <div className="mt-4"><EmptyState title="No public collaboration yet" message="Published collaborations with this partner will appear here." /></div> : <ul className="mt-4 grid gap-5 md:grid-cols-2">{collaborations.map((collaboration) => <CollaborationCard key={collaboration.id} collaboration={collaboration} />)}</ul>}
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold">Related branches, platforms, research and pipelines</h2>
+          <h2 className="type-h2">Related branches, platforms, research and pipelines</h2>
           <div className="mt-4"><RelationshipLinks collaborations={collaborations} /></div>
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold">Joint projects and publications</h2>
+          <h2 className="type-h2">Joint projects and publications</h2>
           {projects.length === 0 && publications.length === 0 ? <div className="mt-4"><EmptyState title="No public joint projects yet" message="Joint projects and publications appear only when published." /></div> : (
             <>
               {projects.length > 0 ? <ul className="mt-4 grid gap-5 md:grid-cols-2">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</ul> : null}
@@ -85,25 +85,25 @@ export default async function PartnerProfilePage({ params }: { params: Params })
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold">Case studies</h2>
+          <h2 className="type-h2">Case studies</h2>
           {caseStudies.length === 0 ? <div className="mt-4"><EmptyState title="No public case study yet" message="Approved case studies will appear here." /></div> : <ul className="mt-4 grid gap-5 md:grid-cols-2">{caseStudies.map((study) => <CaseStudyCard key={study.id} study={study} />)}</ul>}
         </section>
 
         <section>
-          <h2 className="text-2xl font-semibold">Relationship timeline</h2>
+          <h2 className="type-h2">Relationship timeline</h2>
           <div className="mt-4"><PartnerTimeline events={timeline} /></div>
         </section>
 
         {documents.length > 0 ? (
           <section>
-            <h2 className="text-2xl font-semibold">Public documents</h2>
+            <h2 className="type-h2">Public documents</h2>
             <ul className="mt-4 space-y-2">{documents.map((document) => <li key={String(document.id)} className="rounded-lg border border-line bg-white p-4 text-sm"><a className="font-semibold text-brand-deep hover:text-brand-electric" href={`/api/collaborations/documents/${document.id}`}>{String(document.title)}</a><span className="ml-2 text-ink-muted">{String(document.document_type).replaceAll("_", " ")}</span></li>)}</ul>
           </section>
         ) : null}
 
         {media.length > 0 ? (
           <section>
-            <h2 className="text-2xl font-semibold">Media & Insights</h2>
+            <h2 className="type-h2">Media & Insights</h2>
             <ul className="mt-4 space-y-2">{media.map((item) => <li key={String(item.id)} className="rounded-lg border border-line bg-white p-4 text-sm">{String(item.title)}</li>)}</ul>
           </section>
         ) : null}

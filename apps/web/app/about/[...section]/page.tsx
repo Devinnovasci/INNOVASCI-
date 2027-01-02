@@ -56,12 +56,12 @@ export default async function AboutSubpage({ params }: { params: Promise<Params>
     <>
       <JsonLd data={buildAboutJsonLd({ title, route: `/about/${current.slug}`, subpage: title })} />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <Breadcrumbs
             tone="dark"
             items={[{ label: "Home", href: "/" }, { label: "About", href: "/about" }, { label: title }]}
           />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">ABOUT INNOVASCI</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">ABOUT INNOVASCI</p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">{title}</h1>
         </div>
       </section>

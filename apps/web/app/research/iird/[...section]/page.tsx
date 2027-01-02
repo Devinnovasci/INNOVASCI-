@@ -178,7 +178,7 @@ export default async function IirdSectionPage({
           </ul>
         ) : null}
         <section className="space-y-3">
-          <h2 className="text-2xl font-semibold text-ink">Team members</h2>
+          <h2 className="type-h2 text-ink">Team members</h2>
           <EntityList
             items={members.map((member) => ({
               id: String(member.researcher_id),
@@ -274,7 +274,7 @@ export default async function IirdSectionPage({
         ) : null}
         {Array.isArray(row.research_areas) && row.research_areas.length > 0 ? (
           <section className="space-y-3">
-            <h2 className="text-2xl font-semibold text-ink">Research areas</h2>
+            <h2 className="type-h2 text-ink">Research areas</h2>
             <ul className="flex flex-wrap gap-2">
               {row.research_areas.map((area: unknown) => (
                 <li key={String(area)} className="rounded-full bg-muted px-3 py-1 text-sm text-ink-muted">
@@ -286,7 +286,7 @@ export default async function IirdSectionPage({
         ) : null}
         {areas.length > 0 ? (
           <section className="space-y-3">
-            <h2 className="text-2xl font-semibold text-ink">Research areas</h2>
+            <h2 className="type-h2 text-ink">Research areas</h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {areas.map((area) => (
                 <li key={String(area.id)} className="rounded-lg border border-line bg-white p-4">
@@ -390,7 +390,7 @@ export default async function IirdSectionPage({
     body = (
       <div className="space-y-8">
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-ink">Three transfer routes</h2>
+          <h2 className="type-h2 text-ink">Three transfer routes</h2>
           <ul className="grid gap-4 sm:grid-cols-3">
             {targets.map((target) => (
               <li key={String(target.route)} className="rounded-lg border border-line bg-white p-5">
@@ -401,7 +401,7 @@ export default async function IirdSectionPage({
           </ul>
         </section>
         <section className="space-y-4">
-          <h2 className="text-2xl font-semibold text-ink">Published transfers</h2>
+          <h2 className="type-h2 text-ink">Published transfers</h2>
           <EntityList
             items={transfers.map((transfer) => ({
               id: String(transfer.id),
@@ -423,7 +423,7 @@ export default async function IirdSectionPage({
       <div className="space-y-8">
         <LifecycleLanes stages={nodes} />
         <section className="space-y-3">
-          <h2 className="text-2xl font-semibold text-ink">Transitions</h2>
+          <h2 className="type-h2 text-ink">Transitions</h2>
           {edges.length === 0 ? (
             <p className="text-sm text-ink-muted">No published lifecycle transitions yet.</p>
           ) : (

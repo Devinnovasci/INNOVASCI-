@@ -155,7 +155,7 @@ function dateLabel(value: string | null, precision: string | null): string | nul
 
 function SectionNote({ children }: { children: ReactNode }) {
   return (
-    <p className="border-l-2 border-line pl-4 text-sm leading-relaxed text-ink-muted">{children}</p>
+    <p className="section-note">{children}</p>
   );
 }
 
@@ -266,7 +266,7 @@ function BranchLanes({ data, view = "organization" }: { data: AboutData; view?: 
                       <span className="font-semibold text-ink">{branch.name}</span>
                     )}
                     {branch.destinationType === "EXTERNAL" ? (
-                      <span className="rounded-full border border-line px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-ink-muted">
+                      <span className="rounded-full border border-line px-2 py-0.5 text-2xs font-semibold uppercase tracking-wide text-ink-muted">
                         Independent platform
                       </span>
                     ) : null}
@@ -663,7 +663,7 @@ function sectionBody(type: AboutSectionType, data: AboutData, section: AboutSect
         <div className="mt-4 flex flex-wrap gap-3">
           <SmartLink
             href={primary.href}
-            className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric"
+            className="btn btn-primary btn-sm"
           >
             {primary.label}
           </SmartLink>
@@ -866,9 +866,9 @@ export function AboutSections({
                   className="absolute inset-0 bg-gradient-to-br from-brand-navy via-[#123a8f] to-brand-cyan/40"
                 />
               )}
-              <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+              <div className="relative mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
                 {breadcrumbs ? <Breadcrumbs tone="dark" items={breadcrumbs} /> : null}
-                <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{eyebrow}</p>
+                <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">{eyebrow}</p>
                 <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">{heading}</h1>
                 {statement ? <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{statement}</p> : null}
                 <ol className="mt-7 flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-white/80" aria-label="Impact pathway">
@@ -910,7 +910,7 @@ export function AboutSections({
           );
         }
         return (
-          <SectionShell key={type} type={type} section={section} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionShell key={type} type={type} section={section} className="mx-auto max-w-layout px-4 sm:px-6 lg:px-8">
             {sectionBody(type, data, section, peopleGroups)}
           </SectionShell>
         );

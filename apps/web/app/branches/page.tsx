@@ -70,9 +70,9 @@ export default async function BranchesPage() {
       <JsonLd data={buildBranchesCollectionJsonLd(groups)} />
 
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Branches" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
             {heroEyebrow}
           </p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
@@ -84,7 +84,7 @@ export default async function BranchesPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         {branches.length === 0 ? (
           <EmptyState
             title="Branches will be published soon"
@@ -96,7 +96,7 @@ export default async function BranchesPage() {
 
         {ctaSection ? (
           <section className="rounded-lg bg-gradient-to-br from-brand-deep via-brand-electric to-brand-purple px-6 py-12 text-white sm:px-10">
-            <h2 className="text-2xl font-semibold">{textField(ctaData, "heading")}</h2>
+            <h2 className="type-h2">{textField(ctaData, "heading")}</h2>
             {textField(ctaData, "body") ? (
               <p className="mt-3 max-w-measure text-sm leading-relaxed text-white/85">
                 {textField(ctaData, "body")}

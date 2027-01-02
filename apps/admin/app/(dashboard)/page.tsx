@@ -82,7 +82,7 @@ export default async function OverviewPage() {
         <ul className="mt-4 flex flex-wrap gap-2">
           {quickLinks.map((link) => (
             <li key={link.href}>
-              <Link className="inline-flex rounded-md border border-line bg-white px-3 py-2 text-sm font-semibold text-brand-deep hover:border-brand-deep" href={link.href}>
+              <Link className="btn btn-secondary btn-sm" href={link.href}>
                 {link.label}
               </Link>
             </li>
