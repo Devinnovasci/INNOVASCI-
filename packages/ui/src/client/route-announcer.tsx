@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * Announces the new page title after a client-side navigation.
@@ -12,12 +12,19 @@ import { useEffect, useState } from "react";
  */
 export function RouteAnnouncer() {
   const pathname = usePathname();
+  const entryPath = useRef(pathname);
   const [message, setMessage] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
+    if (!mounted || pathname === entryPath.current) return;
     const id = setTimeout(() => setMessage(document.title), 150);
     return () => clearTimeout(id);
-  }, [pathname]);
+  }, [mounted, pathname]);
+
+  if (!mounted) return null;
 
   return (
     <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
