@@ -10,6 +10,8 @@ platforms, capabilities or relationships. Public pages render only rows that RLS
 ```bash
 npm run dev                 # public web app, port 3000
 npm run dev:admin           # CPMS at /admin, port 3001
+npm run preview             # build, clear the ISR cache, serve both apps on 3000/3001
+npm run preview -- --no-build  # restart only, against the current build
 npm run lint
 npm run typecheck
 npm test                    # Vitest

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "npm run dev -w @innovasci/web",
     "dev:admin": "npm run dev -w @innovasci/admin",
+    "preview": "bash scripts/dev/prod-preview.sh",
     "build": "npm run build -w @innovasci/web",
     "lint": "npm run lint -w @innovasci/web",
     "typecheck": "npm run typecheck -w @innovasci/web",
