@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 type LooseClient = {
   from: (table: string) => {
@@ -50,7 +50,7 @@ function done(path: string, message: string): never {
 async function refresh(path: string) {
   revalidatePath(path);
   revalidatePath("/branches");
-  await revalidateWeb(
+  revalidateWebAfterResponse(
     ["branches", "nav", "research", "home", "platforms"],
     ["/", "/branches", "/platforms", "/research/iird", "/pharmaceuticals", "/technology/smart-agriculture-food-safety", "/technology/ai-scientific-technologies"],
   );

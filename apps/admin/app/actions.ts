@@ -1,13 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin, requireAdminBase } from "@/lib/auth";
 import { COMMON_DOMAIN_METADATA_FIELDS, DOMAIN_METADATA_FIELDS } from "@/lib/constants";
+import { LOGIN_EMAIL_COOKIE, LOGIN_EMAIL_MAX_AGE } from "@/lib/login-cookie";
 import { consumeMfaRateLimit, consumeSignInRateLimit } from "@/lib/rate-limit";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 function text(form: FormData, key: string): string {
   const value = form.get(key);
@@ -36,6 +38,23 @@ function done(path: string, message: string): never {
   redirect(`${path}?ok=${encodeURIComponent(message)}`);
 }
 
+async function rememberLoginEmail(email: string) {
+  if (!email) return;
+  const store = await cookies();
+  store.set(LOGIN_EMAIL_COOKIE, email, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: LOGIN_EMAIL_MAX_AGE,
+  });
+}
+
+async function failLogin(message: string, email: string): Promise<never> {
+  await rememberLoginEmail(email);
+  return fail("/login", message);
+}
+
 async function refresh(web = true) {
   revalidatePath("/");
   revalidatePath("/platforms");
@@ -48,7 +67,7 @@ async function refresh(web = true) {
   revalidatePath("/research/iird");
   revalidatePath("/research/iird/about");
   if (!web) return;
-  await revalidateWeb(
+  revalidateWebAfterResponse(
     ["platforms", "nav", "pipelines", "research", "media", "home", "footer", "about", "branches", "benchmarks", "collaborations"],
     ["/", "/platforms", "/pipelines", "/research", "/media-insights", "/branches", "/benchmarks", "/collaborations", "/about"],
   );
@@ -57,7 +76,7 @@ async function refresh(web = true) {
 export async function signIn(form: FormData) {
   const email = text(form, "email");
   const password = text(form, "password");
-  if (!email || !password) fail("/login", "Email and password are required");
+  if (!email || !password) await failLogin("Email and password are required", email);
 
   let allowed = false;
   try {
@@ -65,11 +84,11 @@ export async function signIn(form: FormData) {
   } catch {
     allowed = false;
   }
-  if (!allowed) fail("/login", "Too many sign-in attempts. Try again later.");
+  if (!allowed) await failLogin("Too many sign-in attempts. Try again later.", email);
 
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) fail("/login", error.message);
+  if (error) await failLogin(error.message, email);
   redirect("/");
 }
 
@@ -412,7 +431,7 @@ export type MfaVerifyState = { error?: string };
 
 export async function verifyMfa(_previous: MfaVerifyState, form: FormData): Promise<MfaVerifyState> {
   void _previous;
-  const { supabase, user } = await requireAdminBase();
+  const { supabase, user, profile } = await requireAdminBase();
   const factorId = text(form, "factor_id");
   const code = text(form, "code");
   if (!factorId) return { error: "Start authenticator setup again." };
@@ -436,7 +455,10 @@ export async function verifyMfa(_previous: MfaVerifyState, form: FormData): Prom
   });
   if (verify.error) return { error: verify.error.message };
 
-  await supabase.from("profiles").update({ mfa_enrolled: true }).eq("id", user.id);
+  // One less round trip on every sign-in: the flag only needs writing once.
+  if (!profile.mfa_enrolled) {
+    await supabase.from("profiles").update({ mfa_enrolled: true }).eq("id", user.id);
+  }
   await refresh(false);
   redirect("/");
 }

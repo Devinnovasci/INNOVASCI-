@@ -35,7 +35,7 @@ function sectionByType(sections: BenchmarkSection[], type: string) {
 
 function Heading({ section, fallback }: { section: BenchmarkSection | undefined; fallback: string }) {
   const data = sectionData(section);
-  return <h2 className="text-2xl font-semibold text-ink">{textField(data, "heading") || fallback}</h2>;
+  return <h2 className="type-h2 text-ink">{textField(data, "heading") || fallback}</h2>;
 }
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -66,9 +66,9 @@ export default async function BenchmarksPage({ searchParams }: { searchParams: S
       <JsonLd data={buildBenchmarksCollectionJsonLd(benchmarks)} />
 
       <section data-benchmark-section="hero" className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Benchmarks" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
             {textField(heroData, "eyebrow") || "BENCHMARKS"}
           </p>
           <h1 className="mt-3 max-w-5xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
@@ -90,7 +90,7 @@ export default async function BenchmarksPage({ searchParams }: { searchParams: S
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <section data-benchmark-section="categories" aria-labelledby="benchmark-categories-heading">
           <Heading section={sectionByType(sections, "categories")} fallback="BENCHMARK CATEGORIES" />
           <p className="mt-2 max-w-measure text-sm leading-relaxed text-ink-muted">Domains link to their platform and engine records. Benchmarks measure; engines perform the scientific work.</p>
@@ -154,12 +154,12 @@ export default async function BenchmarksPage({ searchParams }: { searchParams: S
           <Heading section={sectionByType(sections, "submit")} fallback="SUBMIT A MODEL" />
           <div className="mt-4 flex flex-wrap items-center gap-4 rounded-lg border border-line bg-white p-6">
             <p className="max-w-measure text-sm leading-relaxed text-ink-muted">Submit a model, agent or workflow for governed evaluation on ISCF. Artifacts are private and scanned before evaluation.</p>
-            <Link className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric" href="/benchmarks/submit">Submit / evaluate a model →</Link>
+            <Link className="btn btn-primary btn-sm" href="/benchmarks/submit">Submit / evaluate a model →</Link>
           </div>
         </section>
 
         <section data-benchmark-section="cta" className="rounded-lg bg-gradient-to-br from-brand-deep via-brand-electric to-brand-purple px-6 py-12 text-white sm:px-10">
-          <h2 className="text-2xl font-semibold">{textField(ctaData, "heading") || "EVALUATE WITH INNOVASCI"}</h2>
+          <h2 className="type-h2">{textField(ctaData, "heading") || "EVALUATE WITH INNOVASCI"}</h2>
           {textField(ctaData, "body") ? <p className="mt-3 max-w-measure text-sm leading-relaxed text-white/85">{textField(ctaData, "body")}</p> : null}
           {ctaItems.length > 0 ? (
             <ul className="mt-6 flex flex-wrap gap-3">

@@ -39,9 +39,9 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
     <>
       <JsonLd data={buildBenchmarkJsonLd(benchmark)} />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Benchmarks", href: "/benchmarks" }, { label: benchmark.domainName, href: `/benchmarks/explorer?domain=${encodeURIComponent(benchmark.domainSlug)}` }, { label: benchmark.name }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{benchmark.domainName} · {benchmark.categoryName}</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">{benchmark.domainName} · {benchmark.categoryName}</p>
           <h1 className="mt-3 text-balance text-4xl font-semibold sm:text-5xl">{benchmark.name}</h1>
           {benchmark.acronym ? <p className="mt-2 text-sm text-white/70">{benchmark.acronym}</p> : null}
           {benchmark.description ? <p className="mt-4 max-w-measure text-base leading-relaxed text-white/80">{benchmark.description}</p> : null}
@@ -60,9 +60,9 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-10 px-4 py-12 sm:px-6 lg:px-8">
         <section aria-labelledby="benchmark-specification">
-          <h2 id="benchmark-specification" className="text-2xl font-semibold">Specification</h2>
+          <h2 id="benchmark-specification" className="type-h2">Specification</h2>
           <dl className="mt-4 grid gap-5 rounded-lg border border-line bg-white p-6 md:grid-cols-2">
             <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Task</dt><dd className="mt-1 text-sm">{benchmark.task ?? "Not specified"}</dd></div>
             <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Dataset</dt><dd className="mt-1 text-sm">{benchmark.datasetName ?? "Not set"} {benchmark.datasetVersion ? `v${benchmark.datasetVersion}` : ""} {benchmark.datasetKind ? `(${benchmark.datasetKind})` : ""}</dd></div>
@@ -77,7 +77,7 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
         </section>
 
         <section aria-labelledby="benchmark-dataset">
-          <h2 id="benchmark-dataset" className="text-2xl font-semibold">Dataset and governance</h2>
+          <h2 id="benchmark-dataset" className="type-h2">Dataset and governance</h2>
           <dl className="mt-4 grid gap-5 rounded-lg border border-line bg-white p-6 md:grid-cols-2">
             <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Dataset</dt><dd className="mt-1 text-sm">{benchmark.datasetName ?? "Not set"} {benchmark.datasetVersion ? `v${benchmark.datasetVersion}` : ""}</dd></div>
             <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Access level</dt><dd className="mt-1 text-sm">{benchmark.datasetAccessLevel ?? "Not recorded"}</dd></div>
@@ -93,7 +93,7 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
         </section>
 
         <section aria-labelledby="benchmark-protocol">
-          <h2 id="benchmark-protocol" className="text-2xl font-semibold">Evaluation protocol</h2>
+          <h2 id="benchmark-protocol" className="type-h2">Evaluation protocol</h2>
           <div className="mt-4 rounded-lg border border-line bg-white p-6">
             <p className="font-semibold">{benchmark.protocolName ?? "Not set"}</p>
             {benchmark.protocolDescription ? <p className="mt-2 text-sm leading-relaxed text-ink-muted">{benchmark.protocolDescription}</p> : null}
@@ -108,18 +108,18 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
         </section>
 
         <section aria-labelledby="benchmark-results">
-          <h2 id="benchmark-results" className="text-2xl font-semibold">Published results</h2>
+          <h2 id="benchmark-results" className="type-h2">Published results</h2>
           <div className="mt-4"><BenchmarkResultsTable results={results} /></div>
         </section>
 
         <section aria-labelledby="benchmark-leaderboard">
-          <h2 id="benchmark-leaderboard" className="text-2xl font-semibold">Leaderboard by dimension</h2>
+          <h2 id="benchmark-leaderboard" className="type-h2">Leaderboard by dimension</h2>
           <p className="mt-2 text-sm text-ink-muted">No overall-only ranking is shown. Every score carries its metric, benchmark version, dataset version, environment and date.</p>
           <div className="mt-4"><LeaderboardView dimensions={dimensions} rows={leaderboard} activeDimension={activeDimension} /></div>
         </section>
 
         <section aria-labelledby="benchmark-reproducibility">
-          <h2 id="benchmark-reproducibility" className="text-2xl font-semibold">Reproducibility</h2>
+          <h2 id="benchmark-reproducibility" className="type-h2">Reproducibility</h2>
           <dl className="mt-4 grid gap-4 rounded-lg border border-line bg-white p-6 text-sm md:grid-cols-3">
             <div><dt className="font-semibold text-ink-muted">Benchmark version</dt><dd>{benchmark.version}</dd></div>
             <div><dt className="font-semibold text-ink-muted">Dataset version</dt><dd>{benchmark.datasetVersion ?? "Not set"}</dd></div>
@@ -131,7 +131,7 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
         </section>
 
         <section aria-labelledby="benchmark-metrics">
-          <h2 id="benchmark-metrics" className="text-2xl font-semibold">Metrics</h2>
+          <h2 id="benchmark-metrics" className="type-h2">Metrics</h2>
           {metrics.length === 0 ? <div className="mt-4"><EmptyState title="No metrics configured" message="A published benchmark always has a primary metric." /></div> : (
             <ul className="mt-4 grid gap-3 md:grid-cols-2">
               {metrics.map((row) => (
@@ -147,7 +147,7 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
 
         {baselines.length > 0 ? (
           <section aria-labelledby="benchmark-baselines">
-            <h2 id="benchmark-baselines" className="text-2xl font-semibold">Baselines</h2>
+            <h2 id="benchmark-baselines" className="type-h2">Baselines</h2>
             <ul className="mt-4 space-y-2">
               {baselines.map((baseline) => <li key={String(baseline.id)} className="rounded-lg border border-line bg-white p-4 text-sm"><strong>{String(baseline.label)}</strong>{baseline.description ? ` — ${String(baseline.description)}` : ""}{baseline.score !== null && baseline.score !== undefined ? ` · ${String(baseline.score)}` : ""}</li>)}
             </ul>
@@ -156,7 +156,7 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
 
         {versions.length > 0 ? (
           <section aria-labelledby="benchmark-versions">
-            <h2 id="benchmark-versions" className="text-2xl font-semibold">Versions</h2>
+            <h2 id="benchmark-versions" className="type-h2">Versions</h2>
             <ul className="mt-4 space-y-2">
               {versions.map((version) => <li key={String(version.id)} className="rounded-lg border border-line bg-white p-4 text-sm"><strong>v{String(version.version)}</strong>{version.released_at ? ` · ${String(version.released_at).slice(0, 10)}` : ""}{version.changelog ? ` — ${String(version.changelog)}` : ""}</li>)}
             </ul>
@@ -165,7 +165,7 @@ export default async function BenchmarkDetailPage({ params }: { params: Params }
 
         {related.length > 0 ? (
           <section aria-labelledby="benchmark-related">
-            <h2 id="benchmark-related" className="text-2xl font-semibold">Related benchmarks</h2>
+            <h2 id="benchmark-related" className="type-h2">Related benchmarks</h2>
             <ul className="mt-4 flex flex-wrap gap-3">
               {related.map((item) => <li key={item.id}><Link className="text-sm font-semibold text-brand-deep hover:text-brand-electric" href={`/benchmarks/${item.domainSlug}/${item.slug}`}>{item.name} →</Link></li>)}
             </ul>

@@ -117,7 +117,7 @@ export default async function MediaAdminPage({
   return (
     <div className="space-y-8">
       <header className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep">Media &amp; Insights Management System</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">Media &amp; Insights Management System</p>
         <h1 className="text-2xl font-semibold text-ink">Media &amp; Insights</h1>
         <p className="max-w-3xl text-sm text-ink-muted">
           Governed content for the public Media &amp; Insights hub. Drafts are invisible publicly; publishing requires the approval matrix and a Super Admin. Publications stay canonical in the RMS; this system stores only the media-facing presentation.

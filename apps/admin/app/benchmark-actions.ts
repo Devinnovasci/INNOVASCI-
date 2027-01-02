@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any };
 
@@ -53,7 +53,7 @@ async function refresh() {
   revalidatePath("/benchmarks/explorer");
   revalidatePath("/benchmarks/leaderboard");
   revalidatePath("/benchmarks/methodology");
-  await revalidateWeb(
+  revalidateWebAfterResponse(
     ["benchmarks", "nav", "home"],
     ["/", "/benchmarks", "/benchmarks/explorer", "/benchmarks/leaderboard", "/benchmarks/methodology"],
   );

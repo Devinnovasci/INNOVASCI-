@@ -36,7 +36,7 @@ function sectionByType(sections: CollaborationSection[], type: string) {
 
 function Heading({ section, fallback }: { section: CollaborationSection | undefined; fallback: string }) {
   const data = sectionData(section);
-  return <h2 className="text-2xl font-semibold text-ink">{textField(data, "heading") || fallback}</h2>;
+  return <h2 className="type-h2 text-ink">{textField(data, "heading") || fallback}</h2>;
 }
 
 export default async function CollaborationsPage() {
@@ -63,9 +63,9 @@ export default async function CollaborationsPage() {
     <>
       <JsonLd data={buildCollaborationsCollectionJsonLd(partners)} />
       <section data-collaboration-section="collab_hero" className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Collaborations & Partnerships" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{textField(heroData, "eyebrow") || "COLLABORATIONS & PARTNERSHIPS"}</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">{textField(heroData, "eyebrow") || "COLLABORATIONS & PARTNERSHIPS"}</p>
           <h1 className="mt-3 max-w-5xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">{textField(heroData, "heading") || "COLLABORATIONS & PARTNERSHIPS"}</h1>
           {textField(heroData, "body") ? <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{textField(heroData, "body")}</p> : null}
           <div className="mt-7 flex flex-wrap gap-3">
@@ -74,7 +74,7 @@ export default async function CollaborationsPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         <section data-collaboration-section="collab_why">
           <Heading section={why} fallback="WHY WE COLLABORATE" />
           {whyItems.length === 0 ? <div className="mt-5"><EmptyState title="Collaboration principles will be published" message="The approved reasons to collaborate appear here." /></div> : (
@@ -119,11 +119,11 @@ export default async function CollaborationsPage() {
           <Heading section={sectionByType(sections, "partner_with_us")} fallback="PARTNER WITH INNOVASCI" />
           <p className="mt-3 max-w-measure text-sm leading-relaxed text-ink-muted">Tell us about your organization, scientific or technology area, and the collaboration you want to build. Applications are reviewed by the partnerships team.</p>
           {models.length > 0 ? <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{models.slice(0, 9).map((model) => <li key={String(model.id)} className="rounded-lg border border-line bg-muted p-4"><h3 className="font-semibold">{String(model.name)}</h3>{model.description ? <p className="mt-1 text-sm text-ink-muted">{String(model.description)}</p> : null}<Link className="mt-2 inline-flex text-sm font-semibold text-brand-deep hover:text-brand-electric" href={`/collaborations/partner-with-us?model=${model.slug}`}>Discuss this model →</Link></li>)}</ul> : null}
-          <Link className="mt-5 inline-flex rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric" href="/collaborations/partner-with-us">Start a partnership conversation →</Link>
+          <Link className="mt-5 inline-flex btn btn-primary btn-sm" href="/collaborations/partner-with-us">Start a partnership conversation →</Link>
         </section>
 
         <section data-collaboration-section="contact" className="rounded-lg bg-gradient-to-br from-brand-deep via-brand-electric to-brand-purple px-6 py-12 text-white sm:px-10">
-          <h2 className="text-2xl font-semibold">{textField(contactData, "heading") || "CONTACT"}</h2>
+          <h2 className="type-h2">{textField(contactData, "heading") || "CONTACT"}</h2>
           {textField(contactData, "body") ? <p className="mt-3 max-w-measure text-sm leading-relaxed text-white/85">{textField(contactData, "body")}</p> : null}
           <Link className="mt-5 inline-flex rounded-md bg-white px-4 py-2 text-sm font-semibold text-brand-navy hover:bg-brand-cyan" href={textField(contactData, "cta_href") || "/contact"}>{textField(contactData, "cta_label") || "Contact InnovaSci"} →</Link>
         </section>

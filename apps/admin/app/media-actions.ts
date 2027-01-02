@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 function text(form: FormData, key: string): string {
   const value = form.get(key);
@@ -79,7 +79,7 @@ async function refresh() {
     "/media-insights/design-kit",
   ];
   for (const path of paths) revalidatePath(path);
-  await revalidateWeb(["media", "nav", "research", "home", "platforms", "pipelines"], paths);
+  revalidateWebAfterResponse(["media", "nav", "research", "home", "platforms", "pipelines"], paths);
 }
 
 function jsonArray(form: FormData, key: string): unknown[] | null {

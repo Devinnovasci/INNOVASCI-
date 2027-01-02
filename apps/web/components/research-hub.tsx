@@ -31,7 +31,7 @@ function cta(value: unknown): { label: string; href: string } | null {
 function SectionHeading({ id, title, body }: { id: string; title: string; body?: string }) {
   return (
     <div>
-      <h2 id={id} className="text-2xl font-semibold text-ink">{title}</h2>
+      <h2 id={id} className="type-h2 text-ink">{title}</h2>
       {body ? <p className="mt-2 max-w-measure text-sm leading-relaxed text-ink-muted">{body}</p> : null}
     </div>
   );
@@ -40,7 +40,7 @@ function ResearchNav({ links }: { links: ResearchLink[] }) {
   if (links.length === 0) return null;
   return (
     <nav aria-label="Research sections" className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-layout gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8">
         {links.map((link) => (
           <Link key={link.href} href={link.href} className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-ink-muted hover:bg-surface hover:text-brand-deep">
             {link.label}
@@ -95,16 +95,16 @@ export function ResearchHub({ landing }: { landing: ResearchLanding }) {
   return (
     <>
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Research" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{text(hero, "eyebrow") || "RESEARCH & DEVELOPMENT"}</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">{text(hero, "eyebrow") || "RESEARCH & DEVELOPMENT"}</p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">{text(hero, "headline") || "Research that moves from question to impact"}</h1>
           <p className="mt-5 max-w-measure text-base leading-relaxed text-white/80">{text(hero, "statement") || "Explore the published research of the InnovaSci Institute of Research & Development."}</p>
           <CtaButtons primary={heroPrimary} secondary={heroSecondary} />
         </div>
       </section>
       <ResearchNav links={navigation.links} />
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         {!hasAny ? <EmptyState title="Research will be published here once confirmed" message="Research records appear only after they are published in the Research Management System." /> : null}
         {overview.heading || overview.body || pillars.length > 0 ? (
           <section aria-labelledby="research-overview-heading" className="space-y-6">
@@ -248,7 +248,7 @@ export function ResearchHub({ landing }: { landing: ResearchLanding }) {
         ) : null}
         {text(ctaContent, "heading") ? (
           <section aria-labelledby="research-cta-heading" className="rounded-xl bg-brand-navy p-8 text-white lg:p-10">
-            <h2 id="research-cta-heading" className="text-2xl font-semibold">{text(ctaContent, "heading")}</h2>
+            <h2 id="research-cta-heading" className="type-h2">{text(ctaContent, "heading")}</h2>
             {text(ctaContent, "body") ? <p className="mt-3 max-w-measure text-sm leading-relaxed text-white/80">{text(ctaContent, "body")}</p> : null}
             <CtaButtons primary={ctaPrimary} secondary={ctaSecondary} />
           </section>

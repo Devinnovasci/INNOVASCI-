@@ -50,7 +50,7 @@ export default async function PharmaceuticalsPage() {
     >
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold text-ink">Lifecycle</h2>
+          <h2 className="type-h2 text-ink">Lifecycle</h2>
           <Link href="/pharmaceuticals/pipeline" className="text-sm font-semibold text-brand-deep hover:text-brand-electric">
             View pipeline →
           </Link>
@@ -59,7 +59,7 @@ export default async function PharmaceuticalsPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold text-ink">Pipeline</h2>
+        <h2 className="type-h2 text-ink">Pipeline</h2>
         <EntityList
           items={assets.slice(0, 6).map((asset) => ({
             id: asset.id,

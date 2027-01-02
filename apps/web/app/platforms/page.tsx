@@ -108,9 +108,9 @@ export default async function PlatformsPage({
       <JsonLd data={buildPlatformsCollectionJsonLd(listing)} />
 
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Platforms" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
             PLATFORMS
           </p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
@@ -122,7 +122,7 @@ export default async function PlatformsPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         {menu.length === 0 ? (
           <EmptyState
             title="No published platforms yet"
@@ -243,7 +243,7 @@ export default async function PlatformsPage({
         )}
 
         <section className="rounded-lg bg-gradient-to-br from-brand-deep via-brand-electric to-brand-purple px-6 py-12 text-white sm:px-10">
-          <h2 className="text-2xl font-semibold">
+          <h2 className="type-h2">
             {textField(ctaData, "heading") || "Collaborations and contact"}
           </h2>
           {textField(ctaData, "body") ? (

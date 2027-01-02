@@ -56,13 +56,13 @@ export default async function SafsPage() {
       aside={<BranchSidebar site={site} note="Products and testing arrangements appear only when confirmed. No placeholder product or approval is shown." />}
     >
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold text-ink">Lifecycle</h2>
+        <h2 className="type-h2 text-ink">Lifecycle</h2>
         <LifecycleLanes stages={lifecycle} />
       </section>
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold text-ink">Portfolio</h2>
+          <h2 className="type-h2 text-ink">Portfolio</h2>
           <Link href="/technology/smart-agriculture-food-safety/portfolio" className="text-sm font-semibold text-brand-deep hover:text-brand-electric">
             Explore portfolio →
           </Link>
@@ -80,7 +80,7 @@ export default async function SafsPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold text-ink">Products</h2>
+        <h2 className="type-h2 text-ink">Products</h2>
         <EntityList
           items={products.slice(0, 6).map((product) => ({
             id: String(product.id),

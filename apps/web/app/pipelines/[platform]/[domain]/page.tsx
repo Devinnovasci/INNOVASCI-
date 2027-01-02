@@ -83,7 +83,7 @@ export default async function PipelineDomainPage({
     <>
       <JsonLd data={buildPipelineHubJsonLd(hub.platform, [pipeline])} />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <Breadcrumbs
             tone="dark"
             items={[
@@ -93,7 +93,7 @@ export default async function PipelineDomainPage({
               { label: pipeline.domain ?? pipeline.name ?? "Domain" },
             ]}
           />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">
             {hub.platform.name} PIPELINE
           </p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
@@ -108,7 +108,7 @@ export default async function PipelineDomainPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-10 px-4 py-12 sm:px-6 lg:px-8">
         <section aria-labelledby="domain-stages-heading" className="space-y-4">
           <h2 id="domain-stages-heading" className="text-xl font-semibold text-ink">
             Development stages

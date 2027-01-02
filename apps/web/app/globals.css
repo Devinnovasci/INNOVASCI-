@@ -1,3 +1,6 @@
+@import "@innovasci/ui/tokens.css";
+@import "@innovasci/ui/typography.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,26 +8,98 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
   }
 
   body {
     @apply bg-surface text-ink antialiased;
     font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    font-optical-sizing: auto;
+    font-synthesis-weight: none;
   }
 
-  :focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+  /* Element defaults mirror the type tokens so CMS copy that arrives without
+     classes still lands on the same scale. No colour here: headings must inherit
+     the surface they sit on, or dark sections render ink on ink. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-snug);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-4xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tighter);
+  }
+
+  h2 {
+    font-size: var(--text-2xl);
+  }
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  h4 {
+    font-size: var(--text-base);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  small {
+    font-size: var(--text-xs);
   }
 
   ::selection {
     background: var(--brand-cyan);
     color: var(--brand-navy);
   }
+
+  /* Tables read as data: even-width digits, quiet rules. */
+  th {
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+  }
+
+  td,
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  /* Keep anchors on the brand ink so links in CMS prose inherit text colour
+     unless a component sets one. */
+  a {
+    color: inherit;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Hide horizontal overflow from decorative positioning without clipping
+     sticky headers, which `overflow-hidden` on a parent would break. */
+  .bleed-x {
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
   }
 }

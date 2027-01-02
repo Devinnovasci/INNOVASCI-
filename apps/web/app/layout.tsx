@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import "@innovasci/ui/tokens.css";
+import { FormPending } from "@innovasci/ui/client/form-pending";
+import { PrefetchOnIntent } from "@innovasci/ui/client/prefetch-on-intent";
+import { RouteAnnouncer } from "@innovasci/ui/client/route-announcer";
+import { RouteProgress } from "@innovasci/ui/client/route-progress";
 import "./globals.css";
+import { fontSans } from "./fonts";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getAboutMenu } from "@/lib/about";
@@ -53,8 +57,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   ]);
 
   return (
-    <html lang="en">
+    <html lang="en" className={fontSans.variable}>
       <body className="flex min-h-screen flex-col">
+        <RouteProgress />
+        <RouteAnnouncer />
+        <FormPending />
+        <PrefetchOnIntent />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-brand-navy focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"

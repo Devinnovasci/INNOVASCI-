@@ -246,7 +246,7 @@ export function ProgramDetailView({ detail }: { detail: ProgramDetail }) {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/contact"
-              className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric"
+              className="btn btn-primary btn-sm"
             >
               Contact
             </Link>
@@ -266,7 +266,7 @@ export function ProgramDetailView({ detail }: { detail: ProgramDetail }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-layout px-4 py-10 sm:px-6 lg:px-8">
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -281,7 +281,7 @@ export function ProgramDetailView({ detail }: { detail: ProgramDetail }) {
 
       <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-deep">
+          <p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">
             {pipeline?.domain ?? pipeline?.name ?? "Research program"}
           </p>
           <h1 className="mt-2 max-w-4xl text-balance text-3xl font-semibold text-ink sm:text-4xl">

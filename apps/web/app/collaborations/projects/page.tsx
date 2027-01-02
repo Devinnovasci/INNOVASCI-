@@ -22,9 +22,9 @@ export default async function CollaborationProjectsPage({ searchParams }: { sear
   const status = typeof params.status === "string" && STATUSES.includes(params.status as (typeof STATUSES)[number]) ? params.status : "";
   const projects = await getProjects(status || undefined);
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-layout space-y-8 px-4 py-12 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Collaborations & Partnerships", href: "/collaborations" }, { label: "Projects" }]} />
-      <div><p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-deep">COLLABORATIONS & PARTNERSHIPS</p><h1 className="mt-3 text-4xl font-semibold text-ink">Collaboration Projects</h1><p className="mt-3 max-w-measure text-base leading-relaxed text-ink-muted">Status tabs use stored project state. No project is shown before its collaboration and partner are public.</p></div>
+      <div><p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">COLLABORATIONS & PARTNERSHIPS</p><h1 className="mt-3 type-h1 text-ink">Collaboration Projects</h1><p className="mt-3 max-w-measure text-base leading-relaxed text-ink-muted">Status tabs use stored project state. No project is shown before its collaboration and partner are public.</p></div>
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Project status">
         <Link role="tab" aria-selected={!status} className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${!status ? "border-brand-deep bg-brand-deep text-white" : "border-line bg-white hover:bg-muted"}`} href="/collaborations/projects">All</Link>
         {STATUSES.map((item) => <Link key={item} role="tab" aria-selected={status === item} className={`rounded-full border px-3 py-1.5 text-sm font-semibold capitalize ${status === item ? "border-brand-deep bg-brand-deep text-white" : "border-line bg-white hover:bg-muted"}`} href={`/collaborations/projects?status=${item}`}>{item}</Link>)}

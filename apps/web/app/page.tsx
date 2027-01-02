@@ -78,7 +78,7 @@ export default async function HomePage() {
     <>
       <JsonLd data={jsonLd} />
       {hero ? <HomeSectionView section={hero} home={home} /> : null}
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         {rest.map((section) => (
           <HomeSectionView key={section.id} section={section} home={home} />
         ))}

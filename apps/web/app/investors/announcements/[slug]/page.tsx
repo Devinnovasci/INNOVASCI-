@@ -26,7 +26,7 @@ export default async function InvestorAnnouncementPage({ params }: { params: Par
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Investor Relations", href: "/investors" }, { label: "Announcements", href: "/investors/announcements" }, { label: item.title }]} />
       <article>
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-deep">{item.category.replaceAll("_", " ")}{item.publicationDate ? ` · ${item.publicationDate.slice(0, 10)}` : ""}</p>
-        <h1 className="mt-2 text-4xl font-semibold text-ink">{item.title}</h1>
+        <h1 className="mt-2 type-h1 text-ink">{item.title}</h1>
         {item.summary ? <p className="mt-4 text-lg leading-relaxed text-ink-muted">{item.summary}</p> : null}
         <div className="mt-6">{item.fullContent ? <JsonProse value={item.fullContent} /> : null}</div>
         <div className="mt-6 flex flex-wrap gap-2 text-sm">

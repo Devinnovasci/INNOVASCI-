@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { TableInsert, TableUpdate } from "@innovasci/db";
 import { requireAdmin } from "@/lib/auth";
 import { createServerSupabase } from "@/lib/supabase/server";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 function text(form: FormData, key: string): string {
   const value = form.get(key);
@@ -52,12 +52,12 @@ const BRANCH_PUBLIC_PATHS = [
 
 async function refresh() {
   revalidatePath("/branches");
-  await revalidateWeb(["branches", "nav", "home", "platforms"], [...BRANCH_PUBLIC_PATHS, "/", "/platforms"]);
+  revalidateWebAfterResponse(["branches", "nav", "home", "platforms"], [...BRANCH_PUBLIC_PATHS, "/", "/platforms"]);
 }
 
 async function refreshBranchPages() {
   revalidatePath("/", "layout");
-  await revalidateWeb(["branches", "nav", "home", "platforms"], [...BRANCH_PUBLIC_PATHS, "/", "/platforms"]);
+  revalidateWebAfterResponse(["branches", "nav", "home", "platforms"], [...BRANCH_PUBLIC_PATHS, "/", "/platforms"]);
 }
 
 export async function createBranchCategory(form: FormData) {

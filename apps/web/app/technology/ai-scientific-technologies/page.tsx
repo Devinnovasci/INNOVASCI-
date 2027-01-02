@@ -54,7 +54,7 @@ export default async function IaistPage() {
     >
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-2xl font-semibold text-ink">Product lines</h2>
+          <h2 className="type-h2 text-ink">Product lines</h2>
           <Link href={`${ROUTE}/products`} className="text-sm font-semibold text-brand-deep hover:text-brand-electric">
             View products →
           </Link>
@@ -73,12 +73,12 @@ export default async function IaistPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold text-ink">Lab to market</h2>
+        <h2 className="type-h2 text-ink">Lab to market</h2>
         <LifecycleLanes stages={lifecycle} />
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-semibold text-ink">Featured products</h2>
+        <h2 className="type-h2 text-ink">Featured products</h2>
         <EntityList
           items={products.slice(0, 6).map((product) => ({
             id: String(product.id),

@@ -122,8 +122,8 @@ export function InvestorContactForm({ turnstileSiteKey }: { turnstileSiteKey?: s
       <label className="text-sm font-medium md:col-span-2">Message *<textarea required name="message" rows={5} className="mt-1 w-full rounded-md border border-line px-3 py-2" /></label>
       <label className="flex items-start gap-2 text-sm md:col-span-2"><input required type="checkbox" name="consent" className="mt-1" /><span>I consent to InnovaSci processing this inquiry under the privacy notice.</span></label>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-      {turnstileSiteKey ? <div className="cf-turnstile md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
-      <div className="md:col-span-2"><button disabled={status === "sending"} className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric disabled:opacity-60" type="submit">{status === "sending" ? "Sending…" : "Send inquiry"}</button></div>
+      {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px] md:col-span-2" data-sitekey={turnstileSiteKey} /> : null}
+      <div className="md:col-span-2"><button disabled={status === "sending"} className="btn btn-primary btn-sm disabled:opacity-60" type="submit">{status === "sending" ? "Sending…" : "Send inquiry"}</button></div>
       <p role="status" className={`text-sm md:col-span-2 ${status === "error" ? "text-red-700" : "text-ink-muted"}`}>{message}</p>
     </form>
   );
@@ -146,8 +146,8 @@ export function AlertSubscribeForm({ turnstileSiteKey }: { turnstileSiteKey?: st
       <label className="text-sm font-medium">Email *<input required type="email" name="email" autoComplete="email" className="mt-1 w-full rounded-md border border-line px-3 py-2" /></label>
       <fieldset><legend className="text-sm font-medium">Categories</legend><div className="mt-2 grid gap-2 sm:grid-cols-2">{["funding","investment","partnerships","technology_milestone","scientific_milestone","corporate_update","investor_notice"].map((item) => <label key={item} className="flex items-center gap-2 text-sm"><input type="checkbox" name="categories" value={item} />{item.replaceAll("_", " ")}</label>)}</div></fieldset>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-      {turnstileSiteKey ? <div className="cf-turnstile" data-sitekey={turnstileSiteKey} /> : null}
-      <button disabled={status === "sending"} className="w-fit rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric disabled:opacity-60" type="submit">{status === "sending" ? "Subscribing…" : "Subscribe"}</button>
+      {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px]" data-sitekey={turnstileSiteKey} /> : null}
+      <button disabled={status === "sending"} className="w-fit btn btn-primary btn-sm disabled:opacity-60" type="submit">{status === "sending" ? "Subscribing…" : "Subscribe"}</button>
       <p role="status" className={`text-sm ${status === "error" ? "text-red-700" : "text-ink-muted"}`}>{message}</p>
     </form>
   );
@@ -229,8 +229,8 @@ export function DataRoomGate({ turnstileSiteKey }: { turnstileSiteKey?: string }
           <label className="text-sm font-medium">Email *<input required type="email" name="email" autoComplete="email" className="mt-1 w-full rounded-md border border-line px-3 py-2" /></label>
           <label className="text-sm font-medium">Purpose<textarea name="purpose" rows={3} className="mt-1 w-full rounded-md border border-line px-3 py-2" /></label>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-          {turnstileSiteKey ? <div className="cf-turnstile" data-sitekey={turnstileSiteKey} /> : null}
-          <button className="w-fit rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric" type="submit">Request access</button>
+          {turnstileSiteKey ? <div className="cf-turnstile min-h-[65px]" data-sitekey={turnstileSiteKey} /> : null}
+          <button className="w-fit btn btn-primary btn-sm" type="submit">Request access</button>
           <p role="status" className="text-sm text-ink-muted">{message}</p>
         </form>
         <form onSubmit={signIn} className="grid gap-3 rounded-lg border border-line bg-white p-5" aria-label="Investor sign in">

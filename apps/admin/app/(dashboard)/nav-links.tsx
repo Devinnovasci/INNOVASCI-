@@ -5,22 +5,28 @@ import { usePathname } from "next/navigation";
 
 export type NavLink = { href: string; label: string };
 
-function Pending() {
+/**
+ * `useLinkStatus` reports whether this link's navigation is in flight, which is
+ * the only honest way to show per-link progress during a server render.
+ */
+function PendingDot() {
   const { pending } = useLinkStatus();
   return (
     <span
       aria-hidden="true"
-      className={`ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-cyan transition-opacity ${pending ? "opacity-100" : "opacity-0"}`}
+      data-pending={pending ? "true" : "false"}
+      className="h-1 w-1 rounded-full bg-brand-cyan opacity-0 transition-opacity data-[pending=true]:opacity-100"
     />
   );
 }
 
 export function NavLinks({ links }: { links: NavLink[] }) {
   const pathname = usePathname() ?? "";
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  const isActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <ul className="flex gap-1">
+    <ul className="flex min-w-max items-center gap-0.5">
       {links.map((link) => {
         const active = isActive(link.href);
         return (
@@ -29,12 +35,14 @@ export function NavLinks({ links }: { links: NavLink[] }) {
               href={link.href}
               prefetch={false}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                active ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                active
+                  ? "bg-white text-brand-navy shadow-xs"
+                  : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
             >
               {link.label}
-              <Pending />
+              <PendingDot />
             </Link>
           </li>
         );

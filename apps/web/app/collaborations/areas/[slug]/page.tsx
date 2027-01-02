@@ -30,11 +30,11 @@ export default async function CollaborationAreaPage({ params }: { params: Params
   return (
     <>
       <JsonLd data={buildCollaborationPageJsonLd({ name: String(area.name), description: area.description ? String(area.description) : null, route: `/collaborations/areas/${slug}`, parentName: "Areas", parentRoute: "/collaborations/areas" })} />
-      <div className="mx-auto max-w-7xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-10 px-4 py-12 sm:px-6 lg:px-8">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Collaborations & Partnerships", href: "/collaborations" }, { label: "Areas", href: "/collaborations/areas" }, { label: String(area.name) }]} />
-        <div><p className="text-xs font-semibold uppercase tracking-[0.25em] text-brand-deep">COLLABORATION AREA</p><h1 className="mt-3 text-4xl font-semibold text-ink">{String(area.name)}</h1>{area.description ? <p className="mt-3 max-w-measure text-base leading-relaxed text-ink-muted">{String(area.description)}</p> : null}</div>
-        <section><h2 className="text-2xl font-semibold">Partners</h2>{partners.length === 0 ? <div className="mt-4"><EmptyState title="No public partners in this area yet" message="Only published partners appear." /></div> : <ul className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{partners.map((partner) => <PartnerCard key={partner.id} partner={partner} />)}</ul>}</section>
-        <section><h2 className="text-2xl font-semibold">Projects</h2>{projects.length === 0 ? <div className="mt-4"><EmptyState title="No public projects in this area yet" message="Only published projects appear." /></div> : <ul className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</ul>}</section>
+        <div><p className="text-xs font-semibold uppercase tracking-widest text-brand-deep">COLLABORATION AREA</p><h1 className="mt-3 type-h1 text-ink">{String(area.name)}</h1>{area.description ? <p className="mt-3 max-w-measure text-base leading-relaxed text-ink-muted">{String(area.description)}</p> : null}</div>
+        <section><h2 className="type-h2">Partners</h2>{partners.length === 0 ? <div className="mt-4"><EmptyState title="No public partners in this area yet" message="Only published partners appear." /></div> : <ul className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{partners.map((partner) => <PartnerCard key={partner.id} partner={partner} />)}</ul>}</section>
+        <section><h2 className="type-h2">Projects</h2>{projects.length === 0 ? <div className="mt-4"><EmptyState title="No public projects in this area yet" message="Only published projects appear." /></div> : <ul className="mt-4 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{projects.map((project) => <ProjectCard key={project.id} project={project} />)}</ul>}</section>
         <Link className="text-sm font-semibold text-brand-deep hover:text-brand-electric" href="/collaborations/areas">← All collaboration areas</Link>
       </div>
     </>

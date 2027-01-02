@@ -75,7 +75,7 @@ export function PlatformFilters({
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="rounded-md bg-brand-deep px-4 py-2 text-sm font-semibold text-white hover:bg-brand-electric focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric focus-visible:ring-offset-2"
+              className="btn btn-primary btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-electric focus-visible:ring-offset-2"
             >
               Apply
             </button>

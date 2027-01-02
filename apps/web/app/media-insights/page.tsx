@@ -90,9 +90,9 @@ export default async function MediaInsightsPage({
       <JsonLd data={buildMediaLandingJsonLd(allItems)} />
 
       <section className="bg-brand-navy text-white" aria-labelledby="media-hero-heading">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="mx-auto max-w-layout px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Media & Insights" }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">MEDIA & INSIGHTS</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">MEDIA & INSIGHTS</p>
           <h1 id="media-hero-heading" className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
             {heroHeading}
           </h1>
@@ -108,7 +108,7 @@ export default async function MediaInsightsPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-14 px-4 py-12 sm:px-6 lg:px-8">
         <MediaSearch filters={filters} options={landing.searchOptions} />
 
         {!filtersActive && !hasAnyContent ? (

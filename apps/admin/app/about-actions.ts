@@ -211,10 +211,12 @@ export async function saveAboutSection(form: FormData) {
   }
 
   const intendedPublic = status === "published" && payload.audience === "public";
-  const visibility = intendedPublic
-    ? await checkPubliclyVisible("about_sections", String(written.id), client)
-    : null;
-  const revalidation = await refresh(intendedPublic);
+  // Independent checks: the anon read-back and the cache refresh run together
+  // so a publish does not wait for the two of them in sequence.
+  const [visibility, revalidation] = await Promise.all([
+    intendedPublic ? checkPubliclyVisible("about_sections", String(written.id), client) : Promise.resolve(null),
+    refresh(intendedPublic),
+  ]);
   finish("/about", id ? "About section saved" : "About section created", { visibility, revalidation });
 }
 
@@ -261,8 +263,10 @@ export async function saveAboutRecord(form: FormData) {
   if (!written?.id) fail("/about", "The About record was not written back; nothing was saved");
 
   const publishable = table !== "about_menu_items" && payload.status === "published";
-  const visibility = publishable ? await checkPubliclyVisible(table, String(written.id), client) : null;
-  const revalidation = await refresh(publishable);
+  const [visibility, revalidation] = await Promise.all([
+    publishable ? checkPubliclyVisible(table, String(written.id), client) : Promise.resolve(null),
+    refresh(publishable),
+  ]);
   finish("/about", id ? "About record saved" : "About record created", { visibility, revalidation });
 }
 

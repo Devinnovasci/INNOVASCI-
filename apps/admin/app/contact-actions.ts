@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any; rpc: (name: string, args?: Record<string, unknown>) => any };
 const PATH = "/contact";
@@ -19,7 +19,7 @@ function done(message: string): never { redirect(`${PATH}?ok=${encodeURIComponen
 async function refresh() {
   const paths = ["/contact", "/contact?category=general"];
   for (const path of paths) revalidatePath(path);
-  await revalidateWeb(["contact", "nav", "home"], ["/contact", "/"]);
+  revalidateWebAfterResponse(["contact", "nav", "home"], ["/contact", "/"]);
 }
 
 export async function saveContactCategory(form: FormData) {

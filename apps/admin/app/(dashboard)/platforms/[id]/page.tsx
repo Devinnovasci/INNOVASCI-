@@ -55,7 +55,7 @@ export default async function PlatformEditorPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-muted">Platform profile</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-ink-muted">Platform profile</p>
           <h1 className="mt-1 text-2xl font-semibold text-ink">{platform.name}</h1>
           <p className="mt-1 font-mono text-sm text-ink-muted">{platform.slug}</p>
         </div>

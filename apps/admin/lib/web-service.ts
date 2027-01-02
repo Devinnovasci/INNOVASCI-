@@ -1,5 +1,7 @@
 import "server-only";
 
+import { after } from "next/server";
+
 /**
  * The public web app is a separate service. In a Vercel deployment the `web`
  * service binding injects its internal base URL as `WEB_URL`; on other hosts the
@@ -63,4 +65,20 @@ export async function revalidateWeb(tags: string[], paths: string[]): Promise<Re
     console.error(`[revalidate-web] ${detail}`);
     return { ok: false, reason: "unreachable", detail };
   }
+}
+
+/**
+ * Clear the public cache once the admin response has been sent.
+ *
+ * Every save button used to wait for this cross-service call before redirecting,
+ * which is what made the CMS feel slow. The write is already committed when the
+ * redirect happens, so the invalidation can run in the request's background
+ * scope instead of in front of the user. Callers that must report the result
+ * (for example About, which warns when the public cache did not refresh) keep
+ * awaiting `revalidateWeb` directly.
+ */
+export function revalidateWebAfterResponse(tags: string[], paths: string[]): void {
+  after(async () => {
+    await revalidateWeb(tags, paths);
+  });
 }

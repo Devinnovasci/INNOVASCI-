@@ -5,7 +5,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
-import { revalidateWeb } from "@/lib/web-service";
+import { revalidateWebAfterResponse } from "@/lib/web-service";
 
 type LooseClient = { from: (table: string) => any };
 
@@ -49,7 +49,7 @@ function done(message: string): never {
 async function refresh() {
   revalidatePath("/");
   revalidatePath("/home");
-  await revalidateWeb(["home", "nav", "footer"], ["/"]);
+  revalidateWebAfterResponse(["home", "nav", "footer"], ["/"]);
 }
 
 function contentStatus(form: FormData, role: string): string {

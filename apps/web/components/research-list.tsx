@@ -88,9 +88,9 @@ function PageHeader({ section, count }: { section: ResearchListSection; count: n
   const title = RESEARCH_SECTION_LABELS[section];
   return (
     <section className="bg-brand-navy text-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
         <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Research", href: "/research" }, { label: title }]} />
-        <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">RESEARCH</p>
+        <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">RESEARCH</p>
         <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{title}</h1>
         <p className="mt-3 max-w-measure text-sm leading-relaxed text-white/75">{count} published {count === 1 ? "record" : "records"} from the InnovaSci Institute of Research &amp; Development.</p>
       </div>
@@ -225,7 +225,7 @@ async function PublicationSearchBody({ filters, params }: { filters: ResearchPub
     <>
       <JsonLd data={buildResearchPublicationsJsonLd(all)} />
       <PageHeader section="publications" count={all.length} />
-      <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-6 px-4 py-10 sm:px-6 lg:px-8">
         <form method="get" className="grid gap-4 rounded-lg border border-line bg-white p-5 md:grid-cols-2 xl:grid-cols-4">
           <label className="block text-sm font-medium text-ink md:col-span-2 xl:col-span-4">Search publications
             <input type="search" name="q" defaultValue={first(params.q)} placeholder="Title, abstract or DOI" className="mt-1 w-full rounded-md border border-line px-3 py-2 text-sm text-ink" />
@@ -257,7 +257,7 @@ export async function ResearchListPage({ section, searchParams }: { section: Res
     return (
       <>
         <PageHeader section={section} count={landing.impact.length} />
-        <div className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout space-y-6 px-4 py-10 sm:px-6 lg:px-8">
           <p className="max-w-measure text-sm leading-relaxed text-ink-muted">Counts are calculated from published RMS records and refreshed on a schedule. A metric configured to show zero remains visible at zero.</p>
           <ResearchImpactGrid rows={landing.impact} config={landing.impactConfig} />
         </div>
@@ -269,7 +269,7 @@ export async function ResearchListPage({ section, searchParams }: { section: Res
     return (
       <>
         <PageHeader section={section} count={opportunities.length} />
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-10 sm:px-6 lg:px-8">
           {opportunities.length === 0 ? <EmptyState title="No published research opportunities" message="Opportunities appear here once configured in the Research hub." /> : (
             <ul className="grid gap-4 md:grid-cols-2">{opportunities.map((opportunity) => (
               <li key={`${opportunity.label}-${opportunity.href}`} className="rounded-lg border border-line bg-white p-5">
@@ -290,7 +290,7 @@ export async function ResearchListPage({ section, searchParams }: { section: Res
   return (
     <>
       <PageHeader section={section} count={filtered.length} />
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {defs.length > 0 ? <div className="grid gap-4 md:grid-cols-2">{defs.map((def) => <FilterChips key={def.name} basePath={basePath} params={searchParams} {...def} />)}</div> : null}
         {renderList(section as Exclude<ResearchListSection, "publications" | "impact" | "opportunities">, filtered)}
       </div>

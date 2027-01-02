@@ -62,7 +62,7 @@ export default async function PipelineHubPage({
     <>
       <JsonLd data={buildPipelineHubJsonLd(platform, pipelines)} />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <Breadcrumbs
             tone="dark"
             items={[
@@ -71,7 +71,7 @@ export default async function PipelineHubPage({
               { label: platform.name },
             ]}
           />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">PIPELINE</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">PIPELINE</p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-tight sm:text-5xl">
             {platform.name} Pipeline
           </h1>
@@ -91,7 +91,7 @@ export default async function PipelineHubPage({
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-12 px-4 py-12 sm:px-6 lg:px-8">
         {pipelines.length === 0 ? (
           <EmptyState
             title="Pipeline not published yet"

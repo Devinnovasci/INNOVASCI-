@@ -83,7 +83,7 @@ export function BranchCard({ branch }: { branch: BranchItem }) {
         ) : null}
 
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-          <span className="rounded-full border border-line px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-ink-muted">
+          <span className="rounded-full border border-line px-2.5 py-1 text-2xs font-semibold uppercase tracking-wide text-ink-muted">
             {statusLabel}
           </span>
           <BranchLaunchLink

@@ -41,17 +41,17 @@ export default async function CaseStudyPage({ params }: { params: Params }) {
     <>
       <JsonLd data={buildCaseStudyJsonLd(study, partner)} />
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Collaborations & Partnerships", href: "/collaborations" }, { label: "Case Studies", href: "/collaborations/case-studies" }, { label: study.title }]} />
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.25em] text-brand-cyan">{study.partnerName}</p>
+          <p className="mt-6 text-xs font-semibold uppercase tracking-widest text-brand-cyan">{study.partnerName}</p>
           <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold sm:text-5xl">{study.title}</h1>
           {study.seoDescription ? <p className="mt-4 max-w-measure text-base leading-relaxed text-white/80">{study.seoDescription}</p> : null}
         </div>
       </section>
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-8 px-4 py-12 sm:px-6 lg:px-8">
         {SECTIONS.map(([key, label]) => {
           const value = study[key];
-          return value ? <section key={key}><h2 className="text-2xl font-semibold">{label}</h2><div className="mt-3"><JsonProse value={value} /></div></section> : null;
+          return value ? <section key={key}><h2 className="type-h2">{label}</h2><div className="mt-3"><JsonProse value={value} /></div></section> : null;
         })}
         <div className="rounded-lg border border-line bg-muted p-6">
           <p className="text-sm text-ink-muted">Partner: <Link className="font-semibold text-brand-deep hover:text-brand-electric" href={`/collaborations/partners/${study.partnerSlug}`}>{study.partnerName}</Link></p>

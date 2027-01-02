@@ -108,14 +108,14 @@ export default async function MediaListPage({
       <JsonLd data={buildMediaCollectionJsonLd(meta.title, path, items)} />
 
       <section className="bg-brand-navy text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+        <div className="mx-auto max-w-layout px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <Breadcrumbs tone="dark" items={[{ label: "Home", href: "/" }, { label: "Media & Insights", href: MEDIA_BASE }, { label: meta.title }]} />
           <h1 className="mt-6 text-4xl font-semibold sm:text-5xl">{meta.title}</h1>
           <p className="mt-4 max-w-measure text-base leading-relaxed text-white/80">{meta.description}</p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-8 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-layout space-y-8 px-4 py-10 sm:px-6 lg:px-8">
         {section !== "events" ? (
           <MediaSearch action={path} filters={filters} options={options} />
         ) : null}
